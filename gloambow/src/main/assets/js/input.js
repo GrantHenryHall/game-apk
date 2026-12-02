@@ -2,7 +2,7 @@
 // GLOAMBOW input: keyboard, touch joystick and buttons, screen layout, main loop.
 (function () {
   const G = window.G;
-  const I = (G.input = { mx: 0, my: 0, shootHeld: false, shootDown: false, dash: false, swap: false, pause: false, map: false, confirm: false, back: false, up: false, down: false, tap: null });
+  const I = (G.input = { scrollY: 0, mx: 0, my: 0, shootHeld: false, shootDown: false, dash: false, swap: false, pause: false, map: false, confirm: false, back: false, up: false, down: false, tap: null });
 
   let game, over, octx, dpr = 1, vw = 0, vh = 0, scale = 1, gx = 0, gy = 0;
   let safeL = 0, safeR = 0;
@@ -36,6 +36,7 @@
 
   // ---------------------------------------------------------------- touch
   const touches = {}; // id -> role
+  const pend = {};    // id -> a touch that becomes a tap on release, or a drag that scrolls
   const joy = { id: null, bx: 0, by: 0, x: 0, y: 0, active: false };
   const btn = { shoot: { id: null }, dash: { id: null }, swap: { id: null }, map: { id: null }, pause: { id: null } };
   let touchUsed = false;
@@ -66,7 +67,7 @@
         else if (role === 'map') edge.map = true;
         else if (role === 'pause') edge.pause = true;
       } else {
-        I.tap = toGame(x, y);
+        pend[t.identifier] = { sx: x, sy: y, y, moved: false };
       }
       touches[t.identifier] = role;
     }
@@ -74,6 +75,11 @@
   }
   function onMove(e) {
     for (const t of e.changedTouches) {
+      const pd = pend[t.identifier];
+      if (pd) {
+        if (!pd.moved && Math.hypot(t.clientX - pd.sx, t.clientY - pd.sy) > 10) pd.moved = true;
+        if (pd.moved) { I.scrollY += (t.clientY - pd.y) / scale; pd.y = t.clientY; }
+      }
       if (t.identifier === joy.id) {
         joy.x = t.clientX; joy.y = t.clientY;
         // let the base follow a thumb that wanders far
@@ -86,6 +92,8 @@
   }
   function onEnd(e) {
     for (const t of e.changedTouches) {
+      const pd = pend[t.identifier];
+      if (pd) { if (!pd.moved && e.type === 'touchend') I.tap = toGame(pd.sx, pd.sy); delete pend[t.identifier]; }
       if (t.identifier === joy.id) { joy.id = null; joy.active = false; }
       Object.keys(btn).forEach((k) => { if (btn[k].id === t.identifier) btn[k].id = null; });
       delete touches[t.identifier];
@@ -135,6 +143,7 @@
   function clearEdges() {
     Object.keys(edge).forEach((k) => (edge[k] = false));
     I.tap = null;
+    I.scrollY = 0;
   }
 
   // ---------------------------------------------------------------- layout
@@ -289,6 +298,7 @@
     over.addEventListener('touchend', onEnd, opts);
     over.addEventListener('touchcancel', onEnd, opts);
     over.addEventListener('mousedown', onMouse);
+    over.addEventListener('wheel', (e) => { I.scrollY -= Math.sign(e.deltaY) * 8; e.preventDefault(); }, { passive: false });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) G.appPause(); else G.appResume();
     });

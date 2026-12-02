@@ -86,17 +86,37 @@
     if (room.boss && !G.flag('boss:' + key)) {
       S.boss = new G.Boss(room.boss, G.PW / 2, G.PH / 2 - 8);
       seal(room, true);
+      // the gate slams shut behind you: step off it into the arena first
+      const inset = 13;
+      p.x = G.clamp(p.x, inset, G.PW - inset);
+      p.y = G.clamp(p.y, inset, G.PH - inset);
       G.audio.music(S.boss.def.music || 'boss');
       G.audio.sfx('roar');
     } else {
       G.audio.music(room.th.music);
       G.spawnFoes(room);
     }
+    unstick(p);
+    p.entryX = G.clamp(p.x, 6, G.PW - 6); p.entryY = G.clamp(p.y, 6, G.PH - 6);
     S.doorShown = false;
     S.noWarp = room.objs.some((o) => o.type === 'door' && Math.abs(o.tx * 8 + 4 - px) < 8 && Math.abs(o.ty * 8 + 4 - py) < 8);
     // rooms remember nothing about foes; save progress here
     G.writeSave();
   };
+  // never leave the archer standing inside something solid
+  function unstick(p) {
+    const solid = (t) => p.solid(t);
+    if (!G.boxHits(p.x, p.y, p.hw, p.hh, solid)) return;
+    const cx = G.PW / 2, cy = G.PH / 2;
+    for (let r = 2; r <= 64; r += 2) {
+      for (let k = 0; k < 24; k++) {
+        const a = G.ang(p.x, p.y, cx, cy) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
+        const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
+        if (x < 4 || y < 4 || x > G.PW - 4 || y > G.PH - 4) continue;
+        if (!G.boxHits(x, y, p.hw, p.hh, solid)) { p.x = x; p.y = y; return; }
+      }
+    }
+  }
   function seal(room, on) {
     if (on) {
       room.sealed = [];
@@ -273,27 +293,160 @@
     }).concat([{ label: 'LEAVE', act: closeMenu }]);
     menu("OSSIAN'S WARES", build(), closeMenu, { wide: true, souls: true });
   }
+  // short region names that fit the travel list
+  const SHORTZ = { C: 'RED CATHEDRAL', F: 'BROKEN BANNERS', A: 'WHISPERING ARCHIVE' };
+  G.zoneShort = (zid) => SHORTZ[zid] || G.ZONES[zid].name.replace(/^THE /, '');
+  const AREA_ORDER = { world: 0, ossuary: 1, silk: 2, mines: 3, archive: 4, ember: 5, throne: 6 };
+  function shrineKeys() {
+    return Object.keys(G.save.lit).filter((k) => G.ROOMS[k] && G.ROOMS[k].shrine && G.cells[k]).sort((a, b) => {
+      const za = G.ZONES[G.cells[a]], zb = G.ZONES[G.cells[b]];
+      const d = (AREA_ORDER[za.area] || 0) - (AREA_ORDER[zb.area] || 0);
+      if (d) return d;
+      const [ax, ay] = G.pxy(a), [bx, by] = G.pxy(b);
+      return ay - by || ax - bx;
+    });
+  }
   function openTravel() {
     const S = G.S;
-    const lit = Object.keys(G.save.lit).filter((k) => G.ROOMS[k] && G.ROOMS[k].shrine);
-    const items = lit.filter((k) => k !== S.room.key).map((k) => ({
-      label: G.ROOMS[k].shrine, note: G.ZONES[G.cells[k]].name,
-      act: () => {
-        closeMenu();
-        G.audio.sfx('shrine');
-        S.fade = 0; S.fadeTo = 1;
-        S.after = () => {
-          const [x, y] = shrineSpot(k);
-          G.save.shrine = k;
-          S.lastZone = null;
-          G.enterRoom(k, x, y);
-          S.flame = G.flameMax();
-          S.fadeTo = 0;
-        };
-      },
-    }));
-    items.push({ label: 'STAY', act: closeMenu });
-    menu('TRAVEL BY FLAME', items, closeMenu, { wide: true, scroll: true, note: items.length === 1 ? 'LIGHT MORE SHRINES AND THE FLAME WILL CARRY YOU BETWEEN THEM.' : '' });
+    const items = shrineKeys().map((k) => ({ key: k, here: k === S.room.key, region: G.zoneShort(G.cells[k]), name: G.ROOMS[k].shrine }));
+    let sel = items.findIndex((it) => it.here);
+    if (sel < 0) sel = 0;
+    S.menu = { kind: 'travel', items, sel, top: 0, follow: true, onBack: closeMenu, acc: 0 };
+  }
+  function travelTo(k) {
+    const S = G.S;
+    closeMenu();
+    G.audio.sfx('shrine');
+    S.fade = 0; S.fadeTo = 1;
+    S.after = () => {
+      const [x, y] = shrineSpot(k);
+      G.save.shrine = k;
+      S.lastZone = null;
+      G.enterRoom(k, x, y);
+      S.flame = G.flameMax();
+      S.fadeTo = 0;
+    };
+  }
+  // layout of the travel screen, in game pixels
+  const TV = { lx: 2, ly: 14, lw: 102, rowH: 16, rows: 5, sbx: 97, mx: 106, my: 15, mw: 51, mh: 38 };
+  function updateTravel(m, inp) {
+    const n = m.items.length;
+    const maxTop = Math.max(0, n - TV.rows);
+    const go = () => { const it = m.items[m.sel]; if (it && !it.here) travelTo(it.key); else G.audio.sfx('deny'); };
+    if (inp.up && n) { m.sel = (m.sel - 1 + n) % n; m.follow = true; G.audio.sfx('menu'); }
+    if (inp.down && n) { m.sel = (m.sel + 1) % n; m.follow = true; G.audio.sfx('menu'); }
+    if (inp.confirm || inp.shootDown) { go(); return; }
+    if (inp.back || inp.pause) { closeMenu(); return; }
+    if (inp.scrollY) {
+      m.acc -= inp.scrollY;
+      while (m.acc >= TV.rowH / 2) { m.top++; m.acc -= TV.rowH / 2; }
+      while (m.acc <= -TV.rowH / 2) { m.top--; m.acc += TV.rowH / 2; }
+      m.top = G.clamp(m.top, 0, maxTop);
+      m.follow = false;
+    }
+    const t = inp.tap;
+    if (!t) return;
+    const inR = (r) => r && t.x >= r.x && t.x < r.x + r.w && t.y >= r.y && t.y < r.y + r.h;
+    if (inR(m.btnGo)) { go(); return; }
+    if (inR(m.btnStay)) { G.audio.sfx('menu'); closeMenu(); return; }
+    if (inR(m.btnUp)) { m.top = G.clamp(m.top - (TV.rows - 1), 0, maxTop); m.follow = false; G.audio.sfx('menu'); return; }
+    if (inR(m.btnDn)) { m.top = G.clamp(m.top + (TV.rows - 1), 0, maxTop); m.follow = false; G.audio.sfx('menu'); return; }
+    const row = (m.rects || []).find(inR);
+    if (row) {
+      if (row.i === m.sel) go();
+      else { m.sel = row.i; G.audio.sfx('menu'); }
+    }
+  }
+  function renderTravel(m, pal) {
+    const S = G.S;
+    const n = m.items.length;
+    const maxTop = Math.max(0, n - TV.rows);
+    if (m.follow) {
+      if (m.sel < m.top) m.top = m.sel;
+      if (m.sel >= m.top + TV.rows) m.top = m.sel - TV.rows + 1;
+    }
+    m.top = G.clamp(m.top, 0, maxTop);
+    ctx.globalAlpha = 0.75; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    panel(0, 0, W, H, pal);
+    G.drawText(ctx, 'TRAVEL BY FLAME', W / 2, 4, G.COL.gold, 'c');
+    // ---- the list: region on top, shrine name below
+    m.rects = [];
+    for (let r = 0; r < TV.rows; r++) {
+      const i = m.top + r;
+      const it = m.items[i];
+      if (!it) break;
+      const ry = TV.ly + r * TV.rowH;
+      const sel = i === m.sel;
+      if (sel) { ctx.fillStyle = pal.d; ctx.fillRect(TV.lx + 1, ry, TV.sbx - TV.lx - 2, TV.rowH - 1); }
+      if (sel) G.drawText(ctx, '>', TV.lx + 2, ry + 5, G.COL.gold);
+      if (it.here) { ctx.fillStyle = '#fff'; ctx.fillRect(TV.lx + 2, ry + 12, 3, 2); }
+      G.drawText(ctx, it.region, TV.lx + 7, ry + 2, it.here ? pal.m : pal.w);
+      G.drawText(ctx, it.name, TV.lx + 7, ry + 9, it.here ? pal.m : G.COL.gold);
+      m.rects.push({ x: TV.lx, y: ry, w: TV.sbx - TV.lx - 1, h: TV.rowH, i });
+    }
+    if (!n) G.wrapText('NO OTHER SHRINES LIT YET.', 90).forEach((l, i) => G.drawText(ctx, l, TV.lx + 6, TV.ly + 4 + i * 7, pal.m));
+    // ---- scroll bar with arrow buttons
+    const sx = TV.sbx, top = TV.ly, bot = TV.ly + TV.rows * TV.rowH - 1;
+    const canUp = m.top > 0, canDn = m.top < maxTop;
+    ctx.fillStyle = canUp ? pal.w : pal.d;
+    ctx.fillRect(sx + 2, top + 1, 2, 1); ctx.fillRect(sx + 1, top + 2, 4, 1); ctx.fillRect(sx, top + 3, 6, 1);
+    ctx.fillStyle = canDn ? pal.w : pal.d;
+    ctx.fillRect(sx, bot - 3, 6, 1); ctx.fillRect(sx + 1, bot - 2, 4, 1); ctx.fillRect(sx + 2, bot - 1, 2, 1);
+    const trackY = top + 6, trackH = bot - top - 11;
+    ctx.fillStyle = pal.d; ctx.fillRect(sx + 2, trackY, 2, trackH);
+    if (n > TV.rows) {
+      const th = Math.max(5, Math.round(trackH * TV.rows / n));
+      const ty = trackY + Math.round((trackH - th) * (m.top / maxTop));
+      ctx.fillStyle = pal.m; ctx.fillRect(sx + 1, ty, 4, th);
+    }
+    m.btnUp = { x: sx - 2, y: top - 2, w: 10, h: (bot - top) / 2 + 2 };
+    m.btnDn = { x: sx - 2, y: top + (bot - top) / 2, w: 10, h: (bot - top) / 2 + 3 };
+    if (n > TV.rows) G.drawText(ctx, 'DRAG TO SCROLL', TV.lx + 5, H - 10, pal.m);
+    if (n) G.drawText(ctx, (m.sel + 1) + '/' + n, TV.sbx + 4, H - 10, pal.w, 'r');
+    // ---- mini map of the chosen shrine's surroundings
+    const it = m.items[m.sel];
+    if (it) {
+      const area = G.ZONES[G.cells[it.key]].area;
+      const cells = G.cellList.filter((k) => G.ZONES[G.cells[k]].area === area);
+      let minx = 99, miny = 99, maxx = -1, maxy = -1;
+      cells.forEach((k) => { const [x, y] = G.pxy(k); minx = Math.min(minx, x); miny = Math.min(miny, y); maxx = Math.max(maxx, x); maxy = Math.max(maxy, y); });
+      const cs = Math.max(2, Math.min(8, Math.floor(TV.mw / (maxx - minx + 1)), Math.floor(TV.mh / (maxy - miny + 1))));
+      const ox = TV.mx + Math.floor((TV.mw - (maxx - minx + 1) * cs) / 2), oy = TV.my + Math.floor((TV.mh - (maxy - miny + 1) * cs) / 2);
+      ctx.fillStyle = '#000'; ctx.fillRect(TV.mx - 1, TV.my - 1, TV.mw + 2, TV.mh + 2);
+      ctx.strokeStyle = pal.d; ctx.lineWidth = 1; ctx.strokeRect(TV.mx - 1.5, TV.my - 1.5, TV.mw + 3, TV.mh + 3);
+      const blink = ((S.time * 4) | 0) % 2;
+      cells.forEach((k) => {
+        const [x, y] = G.pxy(k);
+        const px = ox + (x - minx) * cs, py = oy + (y - miny) * cs;
+        const zp = G.pal(G.THEMES[G.ZONES[G.cells[k]].theme]);
+        if (G.save.visited[k]) { ctx.fillStyle = zp.d; ctx.fillRect(px, py, cs - 1, cs - 1); }
+        if (G.save.lit[k] && G.ROOMS[k] && G.ROOMS[k].shrine) { ctx.fillStyle = '#7a5a20'; ctx.fillRect(px, py, cs - 1, cs - 1); }
+      });
+      // you
+      if (S.room.zone.area === area && blink) {
+        const px = ox + (S.room.cx - minx) * cs, py = oy + (S.room.cy - miny) * cs;
+        ctx.fillStyle = '#fff'; ctx.fillRect(px, py, cs - 1, cs - 1);
+      }
+      // the chosen shrine, ringed
+      const [sx2, sy2] = G.pxy(it.key);
+      const px = ox + (sx2 - minx) * cs, py = oy + (sy2 - miny) * cs;
+      ctx.fillStyle = G.COL.gold; ctx.fillRect(px, py, cs - 1, cs - 1);
+      if (!blink) { ctx.strokeStyle = G.COL.gold; ctx.strokeRect(px - 1.5, py - 1.5, cs + 2, cs + 2); }
+      // names under the map, so there is no doubt which fire this is
+      let ty = TV.my + TV.mh + 4;
+      G.wrapText(it.name, TV.mw + 2).slice(0, 2).forEach((l) => { G.drawText(ctx, l, TV.mx + TV.mw / 2, ty, G.COL.gold, 'c'); ty += 6; });
+      G.wrapText(it.region, TV.mw + 2).slice(0, 2).forEach((l) => { G.drawText(ctx, l, TV.mx + TV.mw / 2, ty, pal.w, 'c'); ty += 6; });
+    }
+    // ---- buttons
+    const go = { x: TV.mx, y: H - 31, w: TV.mw, h: 13 };
+    const st = { x: TV.mx, y: H - 16, w: TV.mw, h: 12 };
+    const can = it && !it.here;
+    ctx.fillStyle = can ? '#3a2a08' : '#111'; ctx.fillRect(go.x, go.y, go.w, go.h);
+    ctx.strokeStyle = can ? G.COL.gold : pal.d; ctx.strokeRect(go.x + 0.5, go.y + 0.5, go.w - 1, go.h - 1);
+    G.drawText(ctx, it && it.here ? 'HERE NOW' : 'TRAVEL', go.x + go.w / 2, go.y + 4, can ? G.COL.gold : pal.m, 'c');
+    ctx.strokeStyle = pal.m; ctx.strokeRect(st.x + 0.5, st.y + 0.5, st.w - 1, st.h - 1);
+    G.drawText(ctx, 'STAY', st.x + st.w / 2, st.y + 4, pal.w, 'c');
+    m.btnGo = go; m.btnStay = st;
   }
   G.toTitle = function () {
     G.mode = 'title';
@@ -390,7 +543,7 @@
           if (!G.has('BOW')) return;
           G.save.lit[k] = true; G.save.shrine = k;
           G.audio.sfx('shrine'); G.burst(ox, oy - 3, 20, G.COL.gold, 40);
-          G.toast('SHRINE KINDLED: ' + o.name + '. YOU WILL WAKE HERE.', 3.5);
+          G.toast('SHRINE KINDLED: ' + o.name + ', ' + G.zoneShort(S.room.zone.id) + '. YOU WILL WAKE HERE.', 3.5);
           G.writeSave();
         }
         if (G.save.shrine !== k) { G.save.shrine = k; G.writeSave(); }
@@ -511,8 +664,15 @@
   function updateMenu(inp) {
     const m = G.S ? G.S.menu : G.title.menu;
     if (!m) return;
+    if (m.kind === 'travel') { updateTravel(m, inp); return; }
     const n = m.items.length;
-    const mv = (k) => { let s = m.sel; for (let i = 0; i < n; i++) { s = (s + k + n) % n; if (!m.items[s].off || m.items[s].label === 'LEAVE') break; } m.sel = s; G.audio.sfx('menu'); };
+    const mv = (k) => { let s = m.sel; for (let i = 0; i < n; i++) { s = (s + k + n) % n; if (!m.items[s].off || m.items[s].label === 'LEAVE') break; } m.sel = s; m.follow = true; G.audio.sfx('menu'); };
+    if (inp.scrollY && n > 8) {
+      m.acc = (m.acc || 0) - inp.scrollY;
+      while (m.acc >= 5) { m.top = (m.top || 0) + 1; m.acc -= 5; }
+      while (m.acc <= -5) { m.top = (m.top || 0) - 1; m.acc += 5; }
+      m.follow = false;
+    }
     if (inp.up) mv(-1);
     if (inp.down) mv(1);
     if (inp.confirm || inp.shootDown) { const it = m.items[m.sel]; if (it && it.act) it.act(); return; }
@@ -800,6 +960,15 @@
       G.drawText(ctx, S.banner.text, W / 2, 34, pal.w, 'c');
       ctx.globalAlpha = 1;
     }
+    const near = !S.toast && !S.dialog && !S.menu && S.room.objs.find((o) => o.type === 'shrine' && G.dist(S.player.x, S.player.y, o.tx * 8 + 4, o.ty * 8 + 4) < 26);
+    if (near) {
+      const lit = G.save.lit[S.room.key];
+      const l1 = near.name + ', ' + G.zoneShort(S.room.zone.id);
+      const l2 = lit ? 'PRESS THE BOW BUTTON TO TRAVEL' : '';
+      ctx.fillStyle = '#000'; ctx.fillRect(2, TOP + 2, W - 4, l2 ? 15 : 9);
+      G.drawText(ctx, l1, W / 2, TOP + 4, G.COL.gold, 'c');
+      if (l2) G.drawText(ctx, l2, W / 2, TOP + 11, pal.m, 'c');
+    }
     if (S.toast && !S.dialog) {
       const lines = G.wrapText(S.toast.text, 148);
       const h = lines.length * 7 + 5;
@@ -851,13 +1020,16 @@
   }
 
   function renderMenu(m, pal) {
+    if (m.kind === 'travel') { renderTravel(m, pal); return; }
     const wide = m.wide;
     const rowH = 9;
     const maxRows = 8;
     const n = m.items.length;
     m.top = m.top || 0;
-    if (m.sel < m.top) m.top = m.sel;
-    if (m.sel >= m.top + maxRows) m.top = m.sel - maxRows + 1;
+    if (m.follow !== false) {
+      if (m.sel < m.top) m.top = m.sel;
+      if (m.sel >= m.top + maxRows) m.top = m.sel - maxRows + 1;
+    }
     m.top = G.clamp(m.top, 0, Math.max(0, n - maxRows));
     const rows = Math.min(n, maxRows);
     const w = wide ? 148 : 96;
