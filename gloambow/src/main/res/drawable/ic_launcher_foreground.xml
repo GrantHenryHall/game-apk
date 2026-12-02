@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- crescent moon -->
+    <path
+        android:fillColor="#ECDCC4"
+        android:pathData="M62,50 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0" />
+    <path
+        android:fillColor="#0D0A0B"
+        android:pathData="M70,43 m-17,0 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0" />
+
+    <!-- bow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#ECDCC4"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M42,30 Q22,54 42,78" />
+    <!-- drawn string -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D4743C"
+        android:strokeWidth="1.6"
+        android:pathData="M42,30 L50,54 L42,78" />
+
+    <!-- arrow shaft and fletching -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#ECDCC4"
+        android:strokeWidth="3"
+        android:pathData="M48,54 L82,54" />
+    <path
+        android:fillColor="#D4743C"
+        android:pathData="M46,49 L54,54 L46,59 L50,54 Z" />
+    <!-- arrowhead -->
+    <path
+        android:fillColor="#ECDCC4"
+        android:pathData="M80,48 L90,54 L80,60 Z" />
+
+    <!-- the flame riding the arrow -->
+    <path
+        android:fillColor="#D4743C"
+        android:pathData="M84,36 Q92,44 88,51 Q84,55 80,51 Q77,45 84,36 Z" />
+    <path
+        android:fillColor="#F2B442"
+        android:pathData="M84,42 Q88,47 86,50 Q84,52 82,50 Q81,46 84,42 Z" />
+</vector>
