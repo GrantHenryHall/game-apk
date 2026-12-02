@@ -752,6 +752,14 @@
     return room;
   };
 
+  // where you stand after coming through a door into room `key` at door tile (tx,ty):
+  // one step out, or past the thorns or lava that guard it
+  G.doorArrival = function (key, tx, ty) {
+    const fy = ty < 6 ? 1 : -1;
+    const guard = (G.ROOMS[key] || {}).doorGuard;
+    return [tx * 8 + 4, (ty + fy * (guard ? 3 : 1)) * 8 + 4];
+  };
+
   G.tileAtRoom = function (room, tx, ty) {
     if (tx < 0 || ty < 0 || tx >= RW || ty >= RH) {
       // outside: open only through a real opening

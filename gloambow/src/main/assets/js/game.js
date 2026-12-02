@@ -251,7 +251,7 @@
       { label: 'BACK', act: () => { G.writeOpts(); if (back) back(); else closeMenu(); } },
     ];
     const refresh = () => { const h = holder(); const sel = h.menu.sel; h.menu.items = build(); h.menu.sel = sel; G.writeOpts(); };
-    menu('SETTINGS', build(), () => { G.writeOpts(); if (back) back(); else closeMenu(); }, { wide: true, note: 'THE FLAME CURSE IS THE TIMER. TURN IT OFF TO EXPLORE WITHOUT IT.' });
+    menu('SETTINGS', build(), () => { G.writeOpts(); if (back) back(); else closeMenu(); }, { wide: true, note: 'THE FLAME CURSE IS THE TIMER. SWITCH IT OFF TO ROAM FREELY.' });
   }
   function openShop() {
     const build = () => G.SHOP.map((s) => {
@@ -277,7 +277,7 @@
     const S = G.S;
     const lit = Object.keys(G.save.lit).filter((k) => G.ROOMS[k] && G.ROOMS[k].shrine);
     const items = lit.filter((k) => k !== S.room.key).map((k) => ({
-      label: G.ROOMS[k].shrine, val: G.ZONES[G.cells[k]].name.replace('THE ', '').slice(0, 14),
+      label: G.ROOMS[k].shrine, note: G.ZONES[G.cells[k]].name,
       act: () => {
         closeMenu();
         G.audio.sfx('shrine');
@@ -430,8 +430,8 @@
     G.audio.sfx('door');
     S.fade = 0; S.fadeTo = 1;
     S.after = () => {
-      const fy = o.tty < 6 ? 1 : -1;
-      G.enterRoom(o.to, o.ttx * 8 + 4, (o.tty + fy) * 8 + 4);
+      const [ax, ay] = G.doorArrival(o.to, o.ttx, o.tty);
+      G.enterRoom(o.to, ax, ay);
       S.noWarp = true;
       S.fadeTo = 0;
     };
@@ -861,7 +861,9 @@
     m.top = G.clamp(m.top, 0, Math.max(0, n - maxRows));
     const rows = Math.min(n, maxRows);
     const w = wide ? 148 : 96;
-    const extra = (m.title ? 12 : 4) + (m.note ? 14 : 0) + (m.souls ? 9 : 0) + (m.pause ? 20 : 0);
+    const selNote = (m.items[m.sel] && m.items[m.sel].note) || m.note;
+    const hasNote = m.note || m.items.some((it) => it.note);
+    const extra = (m.title ? 12 : 4) + (hasNote ? 14 : 0) + (m.souls ? 9 : 0) + (m.pause ? 20 : 0);
     const h = rows * rowH + extra + 6;
     const x = Math.round((W - w) / 2), y = Math.max(TOP + 1, Math.round((H - h) / 2));
     ctx.globalAlpha = 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
@@ -897,9 +899,9 @@
       if (m.top > 0) { ctx.fillRect(W / 2 - 2, cy - 4, 5, 1); m.scrollUp = cy; } else m.scrollUp = 0;
       if (m.top + maxRows < n) { ctx.fillRect(W / 2 - 2, cy + rows * rowH - 2, 5, 1); m.scrollDn = cy + rows * rowH - 3; } else m.scrollDn = 0;
     }
-    if (m.note) {
-      const lines = G.wrapText(m.note, w - 10);
-      lines.slice(0, 2).forEach((l, i) => G.drawText(ctx, l, W / 2, y + h - 15 + i * 7, pal.d === '#000' ? pal.m : pal.m, 'c'));
+    if (selNote) {
+      const lines = G.wrapText(selNote, w - 10);
+      lines.slice(0, 2).forEach((l, i) => G.drawText(ctx, l, W / 2, y + h - 15 + i * 7, pal.m, 'c'));
     }
   }
 
@@ -1046,16 +1048,17 @@
       ctx.globalAlpha = 1;
     } else {
       const s = G.save;
-      ctx.fillStyle = '#000'; ctx.globalAlpha = 0.7; ctx.fillRect(10, 30, W - 20, 70); ctx.globalAlpha = 1;
-      G.drawTextBig('DAWN', W / 2, 33, '#ffd27a', 2, 'c');
+      ctx.fillStyle = '#000'; ctx.globalAlpha = 0.72; ctx.fillRect(4, 26, W - 8, 76); ctx.globalAlpha = 1;
+      G.drawTextBig('DAWN', W / 2, 29, '#ffd27a', 2, 'c');
       const vis = G.cellList.filter((k) => G.save.visited[k]).length;
       const mins = Math.floor(s.time / 60);
       [
         'TIME ' + Math.floor(mins / 60) + 'H ' + (mins % 60) + 'M   DEATHS ' + s.deaths,
         'SIGILS ' + s.sigils + '/15   EXPLORED ' + Math.round((vis / G.cellList.length) * 100) + '%',
-        'HEARTS ' + s.maxhp + '   EMBERS ' + s.embers + '   FOES ' + s.kills,
-        'THE CURSE IS LIFTED. WANDER ON.',
-      ].forEach((l, i) => G.drawText(ctx, l, W / 2, 54 + i * 9, i === 3 ? '#ffd27a' : '#fff', 'c'));
+        'HEARTS ' + s.maxhp + '   EMBERS ' + s.embers,
+        'FOES FELLED ' + s.kills,
+      ].forEach((l, i) => G.drawText(ctx, l, W / 2, 50 + i * 8, '#fff', 'c'));
+      G.drawText(ctx, 'THE CURSE IS LIFTED. WANDER ON.', W / 2, 89, '#ffd27a', 'c');
       if (e.t > 30 && ((e.t * 2) | 0) % 2) G.drawText(ctx, 'TAP TO RETURN', W / 2, H - 8, '#fff2d0', 'c');
     }
   }

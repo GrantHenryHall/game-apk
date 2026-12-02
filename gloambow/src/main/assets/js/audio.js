@@ -23,6 +23,10 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try { ctx = new AC(); } catch (e) { ctx = null; return; }
+    build();
+    A.setVolumes();
+  };
+  function build() {
     master = ctx.createGain(); master.gain.value = 0.9;
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.25;
@@ -46,7 +50,28 @@
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    A.setVolumes();
+  }
+  // test hook: render a piece offline and measure it
+  A._offline = async function (name, secs) {
+    const saved = [ctx, master, comp, musicBus, sfxBus, revIn, delayIn, noiseBuf, A.delayNode];
+    ctx = new OfflineAudioContext(2, 44100 * secs, 44100);
+    build();
+    musicBus.gain.value = 0.9 * 0.7;
+    const pl = new Player(name);
+    pl.out.gain.cancelScheduledValues(0); pl.out.gain.value = TRIM[name] || 1;
+    let t = 0.1;
+    while (t < secs - 0.3) { pl.schedule(t); t += pl.stepDur; }
+    const buf = await ctx.startRendering();
+    [ctx, master, comp, musicBus, sfxBus, revIn, delayIn, noiseBuf, A.delayNode] = saved;
+    const L = buf.getChannelData(0);
+    let peak = 0, sum = 0, nan = 0;
+    const per = [];
+    for (let s0 = 0; s0 < L.length; s0 += 44100) {
+      let ss = 0;
+      for (let i = s0; i < Math.min(L.length, s0 + 44100); i++) { const v = L[i]; if (v !== v) { nan++; continue; } ss += v * v; sum += v * v; if (Math.abs(v) > peak) peak = Math.abs(v); }
+      per.push(Math.round(Math.sqrt(ss / 44100) * 1000) / 1000);
+    }
+    return { name, peak: Math.round(peak * 1000) / 1000, rms: Math.round(Math.sqrt(sum / L.length) * 1000) / 1000, nan, per, wav: A._wav ? A._wav(buf) : null };
   };
   function makeImpulse(sec, decay) {
     const rate = ctx.sampleRate, len = Math.floor(rate * sec);
@@ -68,7 +93,7 @@
   A.setVolumes = function () {
     if (!ctx) return;
     const o = G.opts || { music: 0.7, sfx: 0.85 };
-    musicBus.gain.setTargetAtTime(o.music * 0.55, ctx.currentTime, 0.1);
+    musicBus.gain.setTargetAtTime(o.music * 0.9, ctx.currentTime, 0.1);
     sfxBus.gain.setTargetAtTime(o.sfx * 0.7, ctx.currentTime, 0.05);
   };
 
@@ -257,7 +282,7 @@
     rot: { bpm: 56, root: 55, scale: 'aeolian', prog: [0, 3, 5, 4], drone: [0], droneVol: 0.03, pad: { inst: 'strings', vol: 0.035 }, arp: { inst: 'pluck', vol: 0.045, rate: 4, pat: [0, 2, 1, 2], oct: 0 }, mel: { inst: 'violin', vol: 0.06, oct: 1, bars: [1, 1, 1, 0, 1, 1, 0, 0] }, amb: { rain: 0.06 } },
     gloom: { bpm: 60, root: 52, scale: 'aeolian', prog: [0, 6, 5, 6], drone: [0, 7], droneVol: 0.055, droneCut: 420, arp: { inst: 'bell', vol: 0.035, rate: 2, pat: [0, 2], prob: 0.6, oct: 0 }, perc: { clank: 'x.........x.....' }, amb: { drip: 0.05, hum: 0.04 } },
     storm: { bpm: 64, root: 50, scale: 'dorian', prog: [0, 5, 6, 4], drone: [0, 7], droneVol: 0.04, pad: { inst: 'choir', vol: 0.05 }, mel: { inst: 'horn', vol: 0.05, oct: 0, bars: [1, 1, 0, 1, 1, 1, 0, 0] }, perc: { taiko: 'x.......x.x.....' }, amb: { wind: 0.06, rain: 0.04, thunder: 0.12 } },
-    archive: { bpm: 60, root: 57, scale: 'aeolian', prog: [0, 5, 3, 4], drone: [0], droneVol: 0.025, pad: { inst: 'organ', vol: 0.025 }, arp: { inst: 'harpsi', vol: 0.04, rate: 8, pat: [0, 2, 4, 2], prob: 0.8, oct: 0 }, mel: { inst: 'bell', vol: 0.035, oct: 1, bars: [0, 1, 0, 1, 0, 1, 1, 0] }, perc: { tick: 'x...x...x...x...' }, amb: { whispers: 0.03 } },
+    archive: { bpm: 60, root: 57, scale: 'aeolian', prog: [0, 5, 3, 4], drone: [0], droneVol: 0.025, pad: { inst: 'organ', vol: 0.025 }, arp: { inst: 'harpsi', vol: 0.04, rate: 8, pat: [0, 2, 4, 2], prob: 0.8, oct: 0 }, mel: { inst: 'bell', vol: 0.024, oct: 1, bars: [0, 1, 0, 1, 0, 1, 1, 0] }, perc: { tick: 'x...x...x...x...' }, amb: { whispers: 0.03 } },
     briar: { bpm: 84, beats: 3, root: 52, scale: 'harmonic', prog: [0, 3, 4, 0, 5, 3, 4, 4], drone: [0], droneVol: 0.025, arp: { inst: 'harpsi', vol: 0.05, rate: 3, pat: [0, 1, 2], oct: 0 }, mel: { inst: 'violin', vol: 0.055, oct: 1, bars: [1, 1, 1, 0, 1, 1, 1, 0] }, bass: { vol: 0.08, beats: [0] }, amb: { wind: 0.02 } },
     banner: { bpm: 58, root: 48, scale: 'aeolian', prog: [0, 5, 6, 0], drone: [0, 7], droneVol: 0.04, pad: { inst: 'strings', vol: 0.035 }, mel: { inst: 'horn', vol: 0.05, oct: 0, bars: [1, 0, 1, 0, 1, 1, 0, 0] }, perc: { taiko: 'x...x...x..xx...' }, amb: { wind: 0.05 } },
     wreck: { bpm: 60, beats: 3, root: 55, scale: 'dorian', prog: [0, 6, 3, 4], drone: [0], droneVol: 0.03, arp: { inst: 'pluck', vol: 0.05, rate: 6, pat: [0, 1, 2, 1, 2, 1], oct: 0 }, mel: { inst: 'violin', vol: 0.05, oct: 1, bars: [1, 1, 0, 0, 1, 1, 1, 0] }, amb: { waves: 0.06, rain: 0.025 } },
@@ -267,6 +292,8 @@
     ending: { bpm: 66, root: 50, scale: 'lydian', prog: [0, 4, 5, 3], drone: [0, 7], droneVol: 0.035, pad: { inst: 'strings', vol: 0.05 }, arp: { inst: 'harp', vol: 0.06, rate: 6, pat: [0, 1, 2, 3, 2, 1], oct: 1 }, mel: { inst: 'flute', vol: 0.07, oct: 1, bars: [1, 1, 1, 1, 1, 1, 1, 0] }, amb: { bells: 0.03 } },
   };
   G.TRACKS = TR;
+  // loudness trims so every setting sits at about the same level
+  const TRIM = {title: 0.50, cinder: 1.25, gallow: 1.00, yard: 1.05, ossuary: 1.18, mire: 1.08, vesper: 1.21, rime: 1.03, keep: 1.05, wastes: 0.91, ember: 0.95, saint: 1.18, hag: 1.67, silk: 1.38, rot: 1.33, gloom: 1.05, storm: 0.91, archive: 2.22, briar: 2.00, banner: 1.05, wreck: 1.82, throne: 0.89, boss: 0.96, king: 0.95, ending: 1.00};
 
   // seeded melody: two motifs and a cadence, phrase = A B A' C A B B' C'
   function compose(name, tr) {
@@ -300,7 +327,7 @@
     this.step = 0; this.bar = 0;
     this.out = ctx.createGain();
     this.out.gain.setValueAtTime(0.0001, ctx.currentTime);
-    this.out.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 2.5);
+    this.out.gain.exponentialRampToValueAtTime(TRIM[name] || 1, ctx.currentTime + 2.5);
     this.out.connect(musicBus);
     this.next = ctx.currentTime + 0.1;
     this.tune = tr.mel ? compose(name, tr) : null;

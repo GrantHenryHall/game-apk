@@ -171,6 +171,12 @@
     if (G.opts.assist) {
       let best = null, bestScore = 0.42;
       const targets = S.foes.filter((f) => f.alive && f.targetable()).concat(S.boss && S.boss.alive && S.boss.state === 'fight' ? [S.boss] : []);
+      // stone eyes and unlit braziers are worth aiming at too
+      S.room.objs.forEach((o) => {
+        const g = S.room.groups && S.room.groups[o.group];
+        if (o.type === 'eye' && !o.open && g && !g.solved) targets.push({ x: o.tx * 8 + 4, y: o.ty * 8 + 4 });
+        if (o.type === 'brazier' && !o.lit && this.arrow === 'fire') targets.push({ x: o.tx * 8 + 4, y: o.ty * 8 + 4 });
+      });
       const a0 = Math.atan2(ay, ax);
       targets.forEach((f) => {
         const d = G.dist(this.x, this.y, f.x, f.y);
@@ -613,7 +619,7 @@
       else if (pat === 'aim3') G.fan(this.x, this.y, 3, 0.35, 58, d.shot);
       else G.fan(this.x, this.y, 1, 0, d.shot === 'gas' ? 38 : d.shot === 'spore' ? 40 : 64, d.shot);
     };
-    this.face = G.approach(this.face, Math.atan2(dy, dx), dt * 1.6) ;
+    this.face += G.clamp(G.angDiff(this.face, Math.atan2(dy, dx)), -dt * 1.6, dt * 1.6);
     switch (d.ai) {
       case 'skitter':
         if (this.state === 'run') { const r = moveBody(this, this.vx * dt, this.vy * dt, (t) => this.solid(t)); if (r.hitX || r.hitY || this.st <= 0) { this.state = 'idle'; this.st = 0.3 + Math.random() * 0.6; } }

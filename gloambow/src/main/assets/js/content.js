@@ -128,7 +128,7 @@
   R['8,4'] = { chests: [{ id: 'y_heart', item: 'HEART', cache: 'dash' }] };
   R['6,3'] = { shrine: 'MORROW ALTAR', npcs: [{ id: 'nell' }], noFoes: true };
   R['7,3'] = { foeCount: 3 };
-  R['8,3'] = { chests: [{ id: 'y_lantern', item: 'LANTERN', cache: 'switch' }], eyes: { n: 3, timed: 6 }, foeCount: 2,
+  R['8,3'] = { chests: [{ id: 'y_lantern', item: 'LANTERN', cache: 'switch' }], eyes: { n: 3, timed: 9 }, foeCount: 2,
     sign: { tx: 4, ty: 9, text: 'THE GRAVEDIGGER\'S LANTERN, LOCKED AWAY. THREE STONE EYES KEEP IT. THEY BLINK IF YOU DAWDLE.' } };
   R['6,2'] = { sign: { tx: 12, ty: 9, text: 'MORROWGARD KEEP, WEST.\nBARRED BY THORNS SINCE THE SIEGE. THORNS FEAR FIRE.' } };
   R['7,2'] = { chests: [{ id: 'y_crack', item: 'SOULS:25', cache: 'crack' }] };
@@ -283,7 +283,8 @@
   R['25,6'] = { sign: { tx: 4, ty: 3, text: 'FROM THE BOOK OF DAWNS: THE KING DID NOT STEAL THE SUN. HE WAS HUNGRY, AND IT WAS THERE.' } };
 
   // THE HOLLOW THRONE -------------------------------------------------------------------------------------------
-  R['29,4'] = { layout: L_WELL_BELOW, shrine: 'THE LAST LIGHT', shrineAt: [9, 7], noFoes: true, decor2: 'runes' };
+  R['29,4'] = { layout: L_WELL_BELOW, shrine: 'THE LAST LIGHT', shrineAt: [9, 7], noFoes: true, decor2: 'runes',
+    sign: { tx: 13, ty: 4, text: "THE WAY DOWN ASKS FOR EVERY GIFT: THE SHADOW'S STEP, THE PYRE, THE RIME, AND THE SEER'S SIGHT." } };
   R['30,7'] = { layout: L_THRONE, boss: 'king', from: 'N' };
   R['30,4'] = { chests: [{ id: 'z_free', item: 'SOULS:80', cache: 'free' }] };
   R['28,5'] = { chests: [{ id: 'z_eye', item: 'SOULS:90', cache: 'eye' }] };

@@ -128,7 +128,7 @@
     ['11,3', 9, 3, 'mine', '28,0', 9, 10, 'stairs', null],
     ['11,9', 9, 3, 'cave', '24,0', 9, 10, 'stairs', null],
     ['2,3', 9, 3, 'arch', '25,4', 9, 10, 'stairs', null],
-    ['7,5', 9, 4, 'well', '29,4', 9, 10, 'stairs', 'SIGILS'],
+    ['7,5', 9, 4, 'well', '29,4', 9, 2, 'stairs', 'SIGILS'],
   ];
   G.SIGILS_NEEDED = 8;
 
