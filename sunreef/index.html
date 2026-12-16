@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunreef</title>
+<meta name="claude:search" content="Sunreef is a sunny underwater 2D platformer. Lolo the pink axolotl swims, jumps and spins through seven lush turquoise reef levels full of colorful tropical fish, collecting gems, starfish and the seven Sun Pearls, with happy steel-drum music. Full screen, with invisible touch controls and keyboard support.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2FC6DC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: #2FC6DC; }
+  body {
+    position: fixed; inset: 0;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+  #safe {
+    position: absolute; inset: 0; pointer-events: none; visibility: hidden;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  #load {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #FFFFFF; font-size: 28px; font-weight: 700; letter-spacing: 0.02em;
+    background: linear-gradient(#B8FFF3, #3FD3E0 55%, #1499C9);
+    text-shadow: 0 2px 0 #0B6E92, 0 0 12px rgba(11, 110, 146, 0.5);
+  }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Sunreef game"></canvas>
+<div id="safe"></div>
+<div id="load">Sunreef</div>
+<script src="js/util.js"></script>
+<script src="js/music.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/input.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
