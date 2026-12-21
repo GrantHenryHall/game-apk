@@ -5,6 +5,10 @@ on:
     branches:
       - "claude/**"
       - "main"
+    # website and artwork changes don't need a new APK
+    paths-ignore:
+      - "docs/**"
+      - "*.svg"
   workflow_dispatch:
 
 permissions:
