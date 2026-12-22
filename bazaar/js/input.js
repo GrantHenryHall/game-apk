@@ -3,6 +3,12 @@ import { clamp } from './util.js';
 export class Input {
   constructor(el) {
     this.x = 0; this.y = 0; this.m = 0; this.tap = null; this.id = null; this.keys = new Set(); this.wheel = 0; this.first = () => { }; this.any = () => { };
+    // two fingers: closer, or further away. Walking waits until both are lifted.
+    this.zoom = 1; const pt = new Map(), Z = v => clamp(v, .26, 1.25), gap = () => { const [a, b] = [...pt.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); }; let pin = null;
+    el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 2) { pin = { d: gap(), z: this.zoom }; this.id = null; this.m = 0; this.tap = null; this.any(); } if (pin) { try { el.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); e.stopImmediatePropagation(); } });
+    el.addEventListener('pointermove', e => { if (pt.has(e.pointerId)) pt.set(e.pointerId, [e.clientX, e.clientY]); if (pin) { if (pt.size === 2) this.zoom = Z(pin.z * pin.d / gap()); e.stopImmediatePropagation(); } });
+    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, e => { pt.delete(e.pointerId); if (pin) { if (!pt.size) pin = null; if (n === 'pointerup') this.first(e); e.stopImmediatePropagation(); } });
+    el.addEventListener('wheel', e => { if (!e.ctrlKey) return; this.zoom = Z(this.zoom * Math.exp(e.deltaY * .01)); this.any(); e.preventDefault(); e.stopImmediatePropagation(); }, { passive: false });
     const R = () => clamp(Math.min(innerWidth, innerHeight) * .13, 38, 74);
     el.addEventListener('pointerdown', e => { if (this.id !== null) return; this.id = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch (_) { } this.ox = this.sx = e.clientX; this.oy = this.sy = e.clientY; this.t0 = performance.now(); this.moved = 0; this.m = 0; this.any(); e.preventDefault(); });
     el.addEventListener('pointermove', e => { if (e.pointerId !== this.id) return; let dx = e.clientX - this.ox, dy = e.clientY - this.oy, d = Math.hypot(dx, dy); const r = R(); this.moved = Math.max(this.moved, Math.hypot(e.clientX - this.sx, e.clientY - this.sy)); if (d > r) { this.ox += dx * (1 - r / d); this.oy += dy * (1 - r / d); dx *= r / d; dy *= r / d; d = r; } const k = clamp((d / r - .14) / .62); this.x = d ? dx / d : 0; this.y = d ? dy / d : 0; this.m = k; });
