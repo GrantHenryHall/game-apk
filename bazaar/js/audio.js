@@ -1,7 +1,7 @@
 // All sound is made here, from nothing. A tanpura that never stops, ragas that change with the hour, a tabla
 // that turns up when the street is busy, and the street.
 import { rng, clamp, lerp, TAU } from './util.js';
-import { Music } from './music.js';
+import { Music } from './music.js'; import { buzz } from './haptics.js';
 const r = rng(7), SA = 138.59; // C sharp
 const MEGH = [0, 2, 5, 7, 10];
 
@@ -32,6 +32,7 @@ export class Sound {
   }
   // ---- one-shot sounds; x,z relative to the listener
   at(name, dx = 0, dz = 0) {
+    buzz(name, 1 - Math.hypot(dx, dz) / 14);
     if (!this.on || this.c.state !== 'running') return; const c = this.c, t = c.currentTime + .01, D = Math.hypot(dx, dz), v = clamp(1 - D / 30) ** 1.6; if (v < .02) return; const out = c.createGain(); out.gain.value = v; const w = c.createGain(); w.gain.value = .25 + D * .02; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(dx / 9, -.9, .9); out.connect(p); p.connect(this.fx); p.connect(w); } else { out.connect(this.fx); out.connect(w); } w.connect(this.rev); setTimeout(() => { out.disconnect(); w.disconnect(); }, 7000);
     const bell = (f, d, g, t0 = t) => { for (const [k, a] of [[1, 1], [2.01, .55], [2.76, .4], [5.4, .22], [8.1, .1]]) this.tone(t0, f * k, d / Math.sqrt(k), g * a, 'sine', out, .002); };
     switch (name) {

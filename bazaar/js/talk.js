@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { rng, clamp, damp, dampAngle, TAU } from './util.js';
 import { ARCS, HINTS, PAIRS, PASSING, ABOUT_YOU, THOUGHT, CAST, BUYERS } from './stories.js';
-import { SHOPS } from './shops.js';
+import { SHOPS } from './shops.js'; import { buzzWords } from './haptics.js';
 
 const TINT = ['#fff5dc', '#ffdcae', '#d6f5ec', '#ffd6dc'];
 export class Talk {
@@ -10,7 +10,7 @@ export class Talk {
   time(s) { return 1.25 + s.length * .056; }
   // key replaces whatever that key was saying
   say(key, who, text, { tint = 0, dur, prio = 1, cls = '', up = 0 } = {}) {
-    this.hush(key, true); const el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; const w = text.split(' '); w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = (i * .055) + 's'; el.append(s, ' '); }); this.layer.append(el);
+    this.hush(key, true); const el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; const w = text.split(' '); w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = (i * .055) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 0) buzzWords(w.length, 55);
     const o = { key, who, el, t: 0, dur: dur || this.time(text) + .5, prio, up, w: 0, h: 0, a: 0, x: 0, y: 0 }; this.b.push(o); return o;
   }
   hush(key, quick) { for (const o of this.b) if (o.key === key && !o.out) { o.out = true; o.dur = Math.min(o.dur, o.t + (quick ? .18 : .45)); } }

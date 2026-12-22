@@ -1,0 +1,7 @@
+// The street, felt in the hand. Android browsers only; elsewhere this is silence.
+const can = typeof navigator !== 'undefined' && !!navigator.vibrate; let until = 0, rank = 0; export const H = { on: true, log: null };
+const K = { step: [0, 9], tick: [1, 6], coin: [2, [12, 40, 10]], coins: [3, [14, 40, 12, 40, 10, 40, 16]], buy: [3, [22, 50, 30]], chime: [2, [12, 60, 14, 60, 20]], low: [2, [40, 60, 26]], wings: [2, [16, 26, 14, 26, 12, 28, 10, 32, 8, 36, 6]], tram: [3, [34, 70, 34, 60, 60]], cartbell: [1, [8, 60, 8]], gharry: [1, [10, 80, 10]], trumpet: [3, [60, 40, 110]], foot: [1, 26], moo: [1, 40], clock: [3, [70, 300, 50]], shutter: [2, [10, 80, 24]], hammer: [1, [8, 200, 8, 200, 8]], grow: [3, [14, 70, 18, 70, 24, 70, 40]], chai: [1, 14], whoosh: [1, 30] };
+function go(p, r) { if (!H.on) return; const t = Date.now(); if (t < until && r < rank) return; const len = typeof p === 'number' ? p : p.reduce((a, b) => a + b, 0); until = t + len; rank = r; H.log && H.log.push(p); if (can) try { navigator.vibrate(p); } catch (e) { } }
+export function buzz(name, near = 1) { const k = K[name]; if (!k || near < .25) return; go(near > .6 || typeof k[1] !== 'number' ? k[1] : Math.max(5, k[1] * near | 0), k[0]); }
+// someone is talking: one soft touch for each word as it appears
+export function buzzWords(n, gap, delay = 0) { const p = delay > 0 ? [0, delay] : []; for (let i = 0; i < Math.min(n, 24); i++) p.push(i ? 9 : 16, Math.max(20, gap - 9)); p.pop(); go(p, 2); }

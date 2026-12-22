@@ -1,4 +1,5 @@
 // Builds the street once: houses, wares, ground, harbour, gate. Then bakes sky-light and lamplight into it.
+import { stalls } from './stalls.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { rng, TAU, PI, lerp, clamp, mixHex, cx, slope, LEN, HALF, WALK, CROSS, LEAN } from './util.js';
 import { L, buildTextureArray } from './textures.js';
@@ -39,7 +40,7 @@ export class World {
   *build() {
     for (const s of SHOPS) { this.house(s); if (s.i % 6 === 5) yield .1 + .4 * s.i / 38; }
     this.alleys.forEach((a, i) => this.alley(a, i)); yield .55;
-    this.behind(); this.furniture(); this.crossing(); this.harbour(); this.gate(); this.overhead(); yield .65;
+    this.behind(); this.furniture(); stalls(this); this.crossing(); this.harbour(); this.gate(); this.overhead(); yield .65;
     this.ground(); yield .7;
     this.raster(); yield .78;
     let i = 0; for (const c of this.chunks) { for (const k of ['o', 't']) if (c[k].n) this.finish(c[k], k); if (++i % 3 === 0) yield .78 + .16 * i / NCH; }

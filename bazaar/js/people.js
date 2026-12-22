@@ -1,5 +1,6 @@
 // Everyone. One rigged body per kind, drawn instanced; hats, shawls, moustaches and loads are
 // variants inside the same mesh, switched on per person.
+import { BEASTS } from './beasts.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Buf, Pen } from './geo.js';
 import { U, LIGHT } from './shaders.js';
@@ -154,7 +155,7 @@ const MP = { 1: [0, 1.42, 0], 2: [.21, 1.35, 0], 3: [-.21, 1.35, 0], 4: [.092, .
 export class Crowd {
   constructor(scene, casters) {
     const R = (b, p, k, n) => new Rig(scene, casters, b, p, k, n), B = (k, n, kind = 'beast') => { const [b, p] = beast(k); return R(b, p, kind, n); };
-    this.rigs = { man: R(manGeo(), MP, 'person', 90), sit: R(seatGeo(), SP, 'person', 40), woman: R(womanGeo(), { ...MP, 1: [0, 1.40, 0], 2: [.185, 1.33, 0], 3: [-.185, 1.33, 0] }, 'person', 50), bull: B('bull', 8), horse: B('horse', 4), elephant: B('elephant', 1), cat: B('cat', 4), goat: B('goat', 8), dog: B('dog', 8), monkey: B('monkey', 10), peacock: B('peacock', 4), hen: B('hen', 16), bird: B('bird', 90, 'bird') };
+    this.rigs = { man: R(manGeo(), MP, 'person', 90), sit: R(seatGeo(), SP, 'person', 40), woman: R(womanGeo(), { ...MP, 1: [0, 1.40, 0], 2: [.185, 1.33, 0], 3: [-.185, 1.33, 0] }, 'person', 50), bull: B('bull', 8), horse: B('horse', 4), elephant: B('elephant', 1), cat: B('cat', 4), goat: B('goat', 8), dog: B('dog', 8), monkey: B('monkey', 10), peacock: B('peacock', 4), hen: B('hen', 16), bird: B('bird', 90, 'bird') }; for (const k in BEASTS) { const [n, geo, kind = 'beast'] = BEASTS[k], [b, p] = geo(); this.rigs[k] = R(b, p, kind, n); }
   }
   draw(list, z0, z1, lampAt, night) { for (const k in this.rigs) this.rigs[k].begin(); for (const a of list) if (!a.hidden && a.z < z0 && a.z > z1) { if (night > .02) { if (a._lx === undefined || Math.abs(a._lx - a.x) + Math.abs(a._lz - a.z) > .25) { a._lx = a.x; a._lz = a.z; a.lp = Math.sqrt(clamp(lampAt(a.x, (a.y || 0) + 1.2, a.z))); } } this.rigs[a.rig || 'man'].put(a); } for (const k in this.rigs) this.rigs[k].end(); }
 }
