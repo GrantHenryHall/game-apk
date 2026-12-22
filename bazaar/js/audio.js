@@ -9,7 +9,7 @@ export class Sound {
   constructor() { this.on = false; this.lv = {}; }
   start(ctx) {
     if (this.on) { if (this.c.state === 'suspended') this.c.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { this.c = ctx || new C({ sampleRate: 44100 }); } catch (e) { return; } const c = this.c; this.on = true; c.resume && c.resume();
-    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.linearRampToValueAtTime(.85, c.currentTime + 4); const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; this.master.connect(comp).connect(c.destination);
+    this.master = c.createGain(); this.master.gain.value = 0; this.master.gain.linearRampToValueAtTime(.85, c.currentTime + 1.4); const comp = c.createDynamicsCompressor(); comp.threshold.value = -8; comp.knee.value = 8; comp.ratio.value = 2.5; comp.release.value = .3; this.master.connect(comp).connect(c.destination);
     const L = c.sampleRate * 2.8, ir = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < L; i++) { const t = i / L, a = .25 + .65 * t; y += (r() * 2 - 1 - y) * (1 - a); d[i] = y * Math.pow(1 - t, 2.6) * 1.6; } } this.rev = c.createConvolver(); this.rev.buffer = ir; this.revG = c.createGain(); this.revG.gain.value = .5; this.rev.connect(this.revG).connect(this.master);
     this.music = c.createGain(); this.music.gain.value = .95; this.music.connect(this.master); this.fx = c.createGain(); this.fx.gain.value = .8; this.fx.connect(this.master);
     this.san = this.pluckBuf(SA * 4, 1.9, .9955, .9); this.sit = this.pluckBuf(SA * 2, 2.4, .9962, .35, true);
