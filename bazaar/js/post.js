@@ -18,9 +18,14 @@ export class Post {
 uniform sampler2D t,soft,wide; uniform float uExposure,uBloom,uSoft,uSat,uContrast,uBlack,uFade,uTime,uFlash,uSepia; uniform vec3 uShadowTint,uHiTint,uFadeCol; uniform vec4 uLeak; uniform vec2 uLeakPos,uRes;
 float L(vec3 c){ return dot(c,vec3(.2627,.678,.0593)); }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+vec3 tm(vec2 u){ vec3 c=texture(t,u).rgb; return c/(1.+max(c.r,max(c.g,c.b))); }
+vec3 clean(vec2 u){ // smooth the stair-steps the multisampling leaves behind
+  vec2 p=1./uRes; vec3 M=tm(u); float a=L(tm(u+vec2(-1,-1)*p)),b=L(tm(u+vec2(1,-1)*p)),c=L(tm(u+vec2(-1,1)*p)),d=L(tm(u+vec2(1,1)*p)),m=L(M); float lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d)));
+  if(hi-lo>max(.022,hi*.07)){ vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d)); float k=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.004)); D=clamp(D*k,-6.,6.)*p; vec3 A=.5*(tm(u+D*(1./3.-.5))+tm(u+D*(2./3.-.5))), B=A*.5+.25*(tm(u-D*.5)+tm(u+D*.5)); float l=L(B); M=(l<lo||l>hi)?A:B; }
+  return M/max(1.-max(M.r,max(M.g,M.b)),.02); }
 void main(){
   vec2 c0=vUv-.5; float far=smoothstep(.60,1.02,vUv.y);
-  vec3 c=texture(t,vUv).rgb, s=texture(soft,vUv).rgb, w=texture(wide,vUv).rgb;
+  vec3 c=clean(vUv), s=texture(soft,vUv).rgb, w=texture(wide,vUv).rgb;
     vec3 hot=max(s-.80,0.)*.95+max(w-.62,0.)*.8; c+=hot*uBloom;  // blown highlights bleed
   c=mix(c,max(c,s*.92+w*.12),uSoft);                       // diffusion filter over the lens
   c+=uLeak.rgb*uLeak.a*exp(-pow(length((vUv-uLeakPos)*vec2(.8,1.)),2.)*3.2);
@@ -28,14 +33,15 @@ void main(){
   vec3 x=1.-exp(-c*1.18); x=mix(x,min(c,1.),.30);           // shoulder, then let it clip
   x=pow(max(x,0.),vec3(1./2.2));
   float l=L(x); x=mix(vec3(l),x,uSat);                        // rich
+  float gr=max(0.,x.g-max(x.r,x.b)); x+=vec3(.24,-.10,-.02)*gr; float cy=max(0.,min(x.g,x.b)-x.r); x+=vec3(.16,-.06,-.02)*cy; float rd=max(0.,x.r-max(x.g,x.b)); x+=vec3(-.06,.07,.01)*rd; // vegetable dyes: olive in the green, earth in the red
   x=max(x-uBlack,0.)/(1.-uBlack); vec3 k=x*x*(3.-2.*x); x=mix(x,k,uContrast);
   l=clamp(L(x),0.,1.); x+=uShadowTint*(1.-l)*(1.-l)*(1.-l)*.9*smoothstep(0.,.25,l+.10); x*=mix(vec3(1.),uHiTint,smoothstep(.35,.95,l));
   float v=dot(c0*vec2(1.15,1.),c0*vec2(1.15,1.)); x*=mix(vec3(1.),vec3(.80,.80,.84),smoothstep(.16,.55,v)*.6);
-  vec2 gp=floor(vUv*uRes/1.5); float tk=floor(uTime*14.); x+=(hash(gp+tk*7.13)+hash(gp*1.7+tk*3.1)-1.)*mix(.050,.026,l);   // a little film grain, fourteen frames a second
+  vec2 gp=floor(vUv*uRes/1.5); float tk=floor(uTime*14.); x+=(hash(gp+tk*7.13)+hash(gp*1.7+tk*3.1)-1.)*mix(.030,.014,l);   // a little film grain, fourteen frames a second
   if(uSepia>0.){ float g=L(x); x=mix(x,vec3(g*1.08+.06,g*.9+.03,g*.68),uSepia); }
   x=mix(x,uFadeCol,uFade); x+=uFlash;
-  // 16-bit colour: 5 bits red, 6 green, 5 blue, and a 4x4 ordered dither to hide the steps
-  ivec2 d=ivec2(gl_FragCoord.xy)&3; int b=((d.x^d.y)&1)*8+(d.y&1)*4+(((d.x^d.y)>>1)&1)*2+((d.y>>1)&1); vec3 q=vec3(31.,63.,31.); x=floor(clamp(x,0.,1.)*q+(float(b)+.5)/16.)/q;
+  // 16-bit colour: 5 bits red, 6 green, 5 blue, and a fine dither to hide the steps
+  float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 q=vec3(31.,63.,31.); x=floor(clamp(x,0.,1.)*q+mix(.5,b,.8))/q;
   o=vec4(x,1.); }`, { ...this.g, t: { value: null }, soft: { value: null }, wide: { value: null }, uRes: { value: new THREE.Vector2() } });
   }
   size(w, h, samples = 4) {
