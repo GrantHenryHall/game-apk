@@ -1,25 +1,34 @@
 // Words in the air, and who is saying what to whom today.
 import * as THREE from '../vendor/three.module.min.js';
 import { rng, clamp, damp, dampAngle, TAU } from './util.js';
-import { ARCS, HINTS, PAIRS, PASSING, ABOUT_YOU, THOUGHT, CAST, BUYERS } from './stories.js';
+import { ARCS, HINTS, PAIRS, PASSING, VOICES, ABOUT_YOU, THOUGHT, CAST, BUYERS } from './stories.js';
 import { SHOPS } from './shops.js'; import { buzzWords } from './haptics.js';
 
-const TINT = ['#fff5dc', '#ffdcae', '#d6f5ec', '#ffd6dc'];
+const TINT = ['#fffaf0', '#fff0d6', '#effaf4', '#fff0ee'];
+// when each word of a line is spoken, in seconds: an even pace, a breath at a comma, a longer one at a stop
+const pace = (w, k = 1) => { let t = 0; return w.map((x, i) => { const at = t; t += (.17 + Math.min(9, x.length) * .008 + (/[,;:]$/.test(x) ? .12 : /[.?]$/.test(x) ? .30 : 0)) * k; return at; }); };
 export class Talk {
-  constructor(layer) { this.layer = layer; this.b = []; this.v = new THREE.Vector3(); }
-  time(s) { return 1.25 + s.length * .056; }
+  constructor(layer) { this.layer = layer; this.b = []; this.v = new THREE.Vector3(); const f = document.fonts; if (f && f.load) Promise.all([f.load('500 14px Alegreya'), f.load('italic 500 14px Alegreya')]).then(() => { for (const o of this.b) o.w = 0; }).catch(() => { }); }
+  // how long a line needs: to be said, and then to be looked at once more
+  time(s, k = 1) { const w = s.split(' '), at = pace(w, k); return at[at.length - 1] + 1.3 + s.length * .014; }
   // key replaces whatever that key was saying
   say(key, who, text, { tint = 0, dur, prio = 1, cls = '', up = 0 } = {}) {
-    this.hush(key, true); const el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; const w = text.split(' '); w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = (i * .055) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 0) buzzWords(w.length, 55);
-    const o = { key, who, el, t: 0, dur: dur || this.time(text) + .5, prio, up, w: 0, h: 0, a: 0, x: 0, y: 0 }; this.b.push(o); return o;
+    this.hush(key, true); const k = prio > 2 ? .88 : 1, w = text.split(' '), at = pace(w, k), el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = at[i].toFixed(2) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 0 && cls !== 'mind') buzzWords(w.length, w.length > 1 ? at[w.length - 1] / (w.length - 1) * 1000 : 200);
+    const o = { key, who, el, t: 0, dur: Math.max(dur || 0, this.time(text, k) + .8), prio, up, w: 0, h: 0, a: 0, x: 0, y: 0, n: this.n = (this.n || 0) + 1 }; this.b.push(o); return o;
   }
-  hush(key, quick) { for (const o of this.b) if (o.key === key && !o.out) { o.out = true; o.dur = Math.min(o.dur, o.t + (quick ? .18 : .45)); } }
+  hush(key, quick) { for (const o of this.b) if (o.key === key && !o.out) { o.out = true; o.dur = Math.min(o.dur, o.t + (quick ? .22 : .6)); } }
   has(key) { return this.b.some(o => o.key === key && !o.out); }
   busy(p) { return this.b.some(o => !o.out && o.prio >= p); }
   update(dt, cam, W, H, P) {
-    const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)); const live = []; for (let i = this.b.length - 1; i >= 0; i--) { const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w) { o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; } const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); let x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H; const near = a === P ? 1 : clamp((9.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5); const fade = Math.min(1, (o.dur - o.t) / .4, o.t / .1) * near * (o.prio < top ? .0 : 1); o.a = damp(o.a, fade, 9, dt); o.tx = clamp(x, o.w / 2 + 6, W - o.w / 2 - 6); o.ty = clamp(y, o.h + 14, H - 24); live.push(o); }
-    live.sort((a, b) => b.ty - a.ty); for (let i = 1; i < live.length; i++) for (let j = 0; j < i; j++) { const a = live[j], b = live[i]; if (a.a > .05 && Math.abs(a.tx - b.tx) < (a.w + b.w) / 2 && b.ty > a.ty - a.h - 2 && b.ty - b.h < a.ty) b.ty = a.ty - a.h - 2; }
-    for (const o of live) { if (o.t < .05 || !o.x) { o.x = o.tx; o.y = o.ty; } o.x = damp(o.x, o.tx, 14, dt); o.y = damp(o.y, o.ty, 14, dt); o.el.style.transform = `translate3d(${(o.x - o.w / 2).toFixed(1)}px,${(o.y - o.h).toFixed(1)}px,0)`; o.el.style.opacity = o.a.toFixed(3); }
+    const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)), live = [];
+    for (let i = this.b.length - 1; i >= 0; i--) {
+      const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w || o.W !== W) { o.W = W; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
+      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((9.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
+      o.f = Math.min(1, (o.dur - o.t) / .5, o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
+    }
+    // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
+    live.sort((a, b) => b.n - a.n); const put = []; for (const o of live) { if (o.out || o.f <= 0) continue; for (let g = 0; g < 4; g++) { const c = put.find(p => Math.abs(p.tx - o.tx) < (p.w + o.w) / 2 + 6 && o.ty > p.ty - p.h - 5 && o.ty - o.h < p.ty + 5); if (!c) break; o.ty = c.ty - c.h - 6; } if (o.ty - o.h < 8) o.f = 0; else put.push(o); }
+    for (const o of live) { o.a = damp(o.a, o.f, 9, dt); if (!o.x) { o.x = o.tx; o.y = o.ty; } o.x = damp(o.x, o.tx, 14, dt); o.y = damp(o.y, o.ty, 9, dt); o.el.style.transform = `translate3d(${(o.x - o.w / 2).toFixed(1)}px,${(o.y - o.h).toFixed(1)}px,0)`; o.el.style.opacity = o.a.toFixed(3); }
   }
 }
 
@@ -31,10 +40,10 @@ export class Director {
     for (const id in BUYERS) used.add(BUYERS[id].at); const sellers = ['tea', 'brass', 'attar', 'sandal', 'cotton', 'spice', 'silk', 'pearl'], front = new Set();
     const L = r.shuffle(ARCS).sort((a, b) => (a.id === 'the wedding' ? -1 : 0) - (b.id === 'the wedding' ? -1 : 0) || ((s.arc[a.id] || {}).n || a.start) - ((s.arc[b.id] || {}).n || b.start)); let n = 0;
     for (const a of L) { const q = s.arc[a.id] || (s.arc[a.id] = { i: 0, n: a.start }); if (d < q.n || n >= 8 || q.i >= a.beats.length) continue; const b = a.beats[q.i]; if (front.has(b.at)) continue; const vis = new Set(this.it.flatMap(x => x.who)); if (b.who.some(w => w !== 'YOU' && vis.has(w))) continue; if (a.id === 'the wedding' && q.i === 2) wed = true; front.add(b.at); n++; this.it.push({ arc: a.id, ...b, st: 0, i: -1, t: 0 }); q.i++; q.n = a.id === 'the wedding' ? d + 1 : d + (r.chance(.6) ? 1 : 2); if (q.i >= a.beats.length) q.n = 999; }
-    const free = r.shuffle(SHOPS.map(x => x.id).filter(x => !front.has(x) && !used.has(x) && !sellers.includes(x))), who = () => r.pick(['merchant', 'plain', 'clerk', 'muslim', 'marwari', 'parsi', 'woman']);
+    const free = r.shuffle(SHOPS.map(x => x.id).filter(x => !front.has(x) && !used.has(x) && !sellers.includes(x))), who = () => r.pick(['merchant', 'plain', 'clerk', 'muslim', 'marwari', 'parsi', 'woman']), cast = (l, b) => [0, 1].map(j => { let k = j && b ? b : who(); while (k === 'woman' && l.some((t, i) => i % 2 === j && /my (own )?wife/i.test(t))) k = who(); return k; });
     // hints: most are honest, some are not, and none is labelled
-    const G = r.shuffle(Object.keys(market)).sort((a, b) => Math.abs(market[b].f - 1) - Math.abs(market[a].f - 1)).slice(0, 6); G.slice(0, 5).forEach((g, k) => { const up = market[g].f > 1, tell = r.chance(.70) ? up : !up, at = free.pop(); if (!at) return; const l = r.pick(HINTS[g][tell ? 'up' : 'down']), h0 = k < 4 ? 5.5 : 9; this.it.push({ at, h: [h0, 15.5], hint: g, kinds: [who(), who()], who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); });
-    r.shuffle(PAIRS).slice(0, 7).forEach((l, k) => { const at = free.pop(); if (!at) return; this.it.push({ at, h: k < 3 ? [5.5, 12] : k < 5 ? [11, 17] : [16, 22], kinds: [who(), r.chance(.2) ? 'british' : who()], who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }); this.boot = true; return wed;
+    const G = r.shuffle(Object.keys(market)).sort((a, b) => Math.abs(market[b].f - 1) - Math.abs(market[a].f - 1)).slice(0, 6); G.slice(0, 5).forEach((g, k) => { const up = market[g].f > 1, tell = r.chance(.70) ? up : !up, at = free.pop(); if (!at) return; const l = r.pick(HINTS[g][tell ? 'up' : 'down']), h0 = k < 4 ? 5.5 : 9; this.it.push({ at, h: [h0, 15.5], hint: g, kinds: cast(l), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); });
+    r.shuffle(PAIRS).slice(0, 7).forEach((l, k) => { const at = free.pop(); if (!at) return; this.it.push({ at, h: k < 3 ? [5.5, 12] : k < 5 ? [11, 17] : [16, 22], kinds: cast(l, r.chance(.2) && 'british'), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }); this.boot = true; return wed;
   }
   far(p, P, d = 19) { return Math.abs(p.z - P.z) > d || this.boot; }
   stage(it, P) { // bring the actors on
@@ -58,8 +67,8 @@ export class Director {
       }
       else if (it.st === 3) { it.t -= dt; for (const a of it.act || []) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .1, 3, dt); if (a.keeper) a.busy = false; } if (it.t < 0 && D > 18 && it.act) { this.strike(it); it.st = 4; } }
     }
-    this.boot = false; this.bark -= dt; if (this.bark < 0 && !audible && !locked) { this.bark = this.r.f(5, 10); const C = this.L.walkers.filter(a => Math.hypot(a.x - P.x, a.z - P.z) < 5.2 && a.z < P.z + 3); if (C.length) { const a = this.r.pick(C), me = this.r.chance(.24), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } }
+    this.boot = false; this.bark -= dt; if (this.bark < 0 && !audible && !locked) { this.bark = this.r.f(5, 10); const C = this.L.walkers.filter(a => Math.hypot(a.x - P.x, a.z - P.z) < 5.2 && a.z < P.z + 3); if (C.length) { const a = this.r.pick(C), me = this.r.chance(.22) && !/boy|girl|british|memsahib|sailor/.test(a.kind), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(a.kind); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } }
     this.audible = audible; return audible;
   }
-  pass() { if (!this.pl || !this.pl.length) this.pl = this.r.shuffle(PASSING); return this.pl.pop(); }
+  pass(kind) { const own = VOICES[kind], k = own && (/boy|girl/.test(kind) || this.r.chance(.6)) ? kind : '', B = this.bags = this.bags || {}; if (!B[k] || !B[k].length) B[k] = this.r.shuffle((k ? own : PASSING).slice()); return B[k].pop(); }
 }

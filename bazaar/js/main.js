@@ -6,7 +6,7 @@ import { ARCS, DAWN, RAINY, ORD, GROWN, FINALE, ledger } from './stories.js';
 import { cx, slope, clamp, lerp, damp, dampAngle, smooth, rng, LEN, HALF, WALK, TAU, PI } from './util.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('c'), q = new URLSearchParams(location.search), TEST = q.has('test');
-const FONTS = [['Rozha One', 'rozha-one-latin'], ['Rozha One', 'rozha-one-devanagari'], ['Yatra One', 'yatra-one-latin'], ['Yatra One', 'yatra-one-devanagari'], ['Mogra', 'mogra-latin'], ['Mogra', 'mogra-gujarati'], ['Limelight', 'limelight-latin'], ['IM Fell', 'im-fell-double-pica-latin']];
+const FONTS = [['Rozha One', 'rozha-one-latin'], ['Rozha One', 'rozha-one-devanagari'], ['Yatra One', 'yatra-one-latin'], ['Yatra One', 'yatra-one-devanagari'], ['Mogra', 'mogra-latin'], ['Mogra', 'mogra-gujarati'], ['Limelight', 'limelight-latin']];
 const KEY = 'whispered-prices-1', GROW = [36, 95, 210, 430], frame = () => new Promise(r => requestAnimationFrame(r));
 const fresh = () => ({ day: 1, hour: 6.4, purse: 22, load: [], stage: 0, lv: {}, arc: {}, streak: 0 });
 let W, H, scale = 1, samples = 4;
