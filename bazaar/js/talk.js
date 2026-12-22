@@ -23,7 +23,7 @@ export class Talk {
     const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)), live = [];
     for (let i = this.b.length - 1; i >= 0; i--) {
       const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w || o.W !== W) { o.W = W; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
-      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((11.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
+      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((13.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
       o.f = Math.min(1, (o.dur - o.t) / .5, o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
     }
     // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
@@ -67,7 +67,13 @@ export class Director {
       }
       else if (it.st === 3) { it.t -= dt; for (const a of it.act || []) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .1, 3, dt); if (a.keeper) a.busy = false; } if (it.t < 0 && D > 18 && it.act) { this.strike(it); it.st = 4; } }
     }
-    this.boot = false; this.bark -= dt; if (this.bark < 0 && !audible && !locked) { const C = this.L.walkers.filter(a => !a.hidden && Math.hypot(a.x - P.x, a.z - P.z) < 6.8 && a.z < P.z + 3.5); this.bark = C.length ? this.r.f(3.5, 7) : .5; if (C.length) { const a = this.r.pick(C), me = this.r.chance(.22) && !/boy|girl|british|memsahib|sailor/.test(a.kind), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(a.kind); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } }
+    this.boot = false; this.bark -= dt; this.now = (this.now || 0) + dt; this.still = P.walk < .12 ? (this.still || 0) + dt : 0; const open = !audible && !locked && !this.T.busy(2) && !this.T.has('bark');
+    this.quiet = this.T.b.length ? 0 : (this.quiet || 0) + dt; const beside = this.still > .7 && this.quiet > 1.1;
+    if (open && (this.bark < 0 || beside)) {
+      const A = this.L.list.filter(a => !a.isPlayer && !a.hidden && !a.busy && (a.rig === 'man' || a.rig === 'woman' || a.rig === 'sit') && (a.kind || (a.scale || 1) > .95) && Math.abs(a.z - P.z) < 11 && a.z < P.z + 4), D = a => Math.hypot(a.x - P.x, a.z - P.z), rest = a => this.now - (a.spoke || -99) > 14;
+      let a = null; if (beside) a = A.filter(q => D(q) < 4.2 && rest(q)).sort((p, q) => D(p) - D(q))[0]; if (!a && this.bark < 0) { const C = A.filter(q => D(q) < 6.8 && rest(q)); a = C.length ? this.r.pick(C) : this.quiet > 6 ? A.filter(q => D(q) < 10.5).sort((p, q) => D(p) - D(q))[0] : null; }
+      if (a) { a.spoke = this.now; this.bark = this.r.f(3.5, 7); const me = this.r.chance(.22) && !/boy|girl|british|memsahib|sailor/.test(a.kind || ''), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(a.kind || ''); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } else if (this.bark < 0) this.bark = .5;
+    }
     this.audible = audible; return audible;
   }
   pass(kind) { const own = VOICES[kind], k = own && (/boy|girl/.test(kind) || this.r.chance(.6)) ? kind : '', B = this.bags = this.bags || {}; if (!B[k] || !B[k].length) B[k] = this.r.shuffle((k ? own : PASSING).slice()); return B[k].pop(); }

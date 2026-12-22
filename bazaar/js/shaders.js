@@ -39,8 +39,8 @@ vec3 shade(vec3 alb, vec3 N, vec3 wp, float ao, float gloss, vec3 lamp, float em
 }
 vec3 fogged(vec3 c, vec3 wp){ // clear at your feet, gold and white further up the street
   vec3 q=wp-uCam; float d=length(q); q/=d; float s=pow(max(dot(q,uSun)*.5+.5,0.),3.); vec3 col=mix(uFog,uFogSun,s);
-  float f=1.-exp(-pow(max(d-36.,0.)*uFogDen,1.3)); f*=mix(1.,.80,smoothstep(0.,14.,wp.y));
-  if(uMist>.01){ vec2 m=wp.xz*vec2(.13,.075)+vec2(uTime*.030,uTime*.018); float w=sin(m.x*2.1+sin(m.y*1.7+uTime*.05)*1.3)*sin(m.y*2.6+sin(m.x*1.3)*1.6)*.5+.5; w=w*.62+.38*(sin(m.x*5.3+m.y*3.1+uTime*.06)*sin(m.y*6.1-m.x*2.2)*.5+.5); float far=smoothstep(34.,66.,d); f=1.-(1.-f)*(1.-uMist*w*w*(.16+.62*far)*exp(-max(wp.y,0.)*.17)); }
+  float f=1.-exp(-pow(max(d-43.,0.)*uFogDen,1.3)); f*=mix(1.,.80,smoothstep(0.,14.,wp.y));
+  if(uMist>.01){ vec2 m=wp.xz*vec2(.13,.075)+vec2(uTime*.030,uTime*.018); float w=sin(m.x*2.1+sin(m.y*1.7+uTime*.05)*1.3)*sin(m.y*2.6+sin(m.x*1.3)*1.6)*.5+.5; w=w*.62+.38*(sin(m.x*5.3+m.y*3.1+uTime*.06)*sin(m.y*6.1-m.x*2.2)*.5+.5); float far=smoothstep(41.,75.,d); f=1.-(1.-f)*(1.-uMist*w*w*(.16+.62*far)*exp(-max(wp.y,0.)*.17)); }
   return mix(c,col,clamp(f,0.,.94));
 }
 `;
