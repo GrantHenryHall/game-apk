@@ -1,7 +1,7 @@
 // The loop: load, walk, day after day.
 import * as THREE from '../vendor/three.module.min.js';
 import { World } from './world.js'; import { Post } from './post.js'; import { U } from './shaders.js'; import { setHour, now } from './palette.js';
-import { Crowd, mask } from './people.js'; import { Fx } from './fx.js'; import { Life, look } from './life.js'; import { Play } from './play.js'; import { Input } from './input.js'; import { Talk, Director } from './talk.js'; import { Trade } from './trade.js'; import { Sound } from './audio.js';
+import { Crowd, mask } from './people.js'; import { Fx } from './fx.js'; import { Life, look } from './life.js'; import { Play } from './play.js'; import { Input } from './input.js'; import { Talk, Director } from './talk.js'; import { Trade } from './trade.js'; import { Sound } from './audio.js'; import { makeKit } from './music.js';
 import { ARCS, DAWN, RAINY, ORD, GROWN, FINALE, ledger } from './stories.js';
 import { cx, slope, clamp, lerp, damp, dampAngle, smooth, rng, LEN, HALF, WALK, TAU, PI } from './util.js';
 
@@ -16,7 +16,7 @@ async function boot(saved) {
   await Promise.all(FONTS.map(async ([n, f]) => { try { const ff = new FontFace(n, `url(fonts/${f}-400-normal.woff2)`, /devan/.test(f) ? { unicodeRange: 'U+0900-097F' } : /guj/.test(f) ? { unicodeRange: 'U+0A80-0AFF' } : {}); document.fonts.add(await ff.load()); } catch (e) { } })); prog(.08); await frame();
   let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('note').textContent = 'This browser cannot draw the street. It needs WebGL 2.'; return; }
   R.debug.onShaderError = (gl, p, v, f) => console.error('SHADER', gl.getShaderInfoLog(v), gl.getShaderInfoLog(f)); R.info.autoReset = true;
-  const w = new World(R), sc = new THREE.Scene(); for (const p of w.build()) { prog(.1 + p * .86); await frame(); } sc.add(w.group);
+  const w = new World(R), sc = new THREE.Scene(); for (const p of w.build()) { prog(.1 + p * .86); await frame(); } sc.add(w.group); prog(.97); await frame(); makeKit();
   const post = new Post(R), phone = matchMedia('(pointer:coarse)').matches, fx = new Fx(w.group, w.casters, w), crowd = new Crowd(w.group, w.casters), life = new Life(w, fx, crowd, w.group, w.casters, phone ? .9 : 1.1), play = new Play(life, fx), talk = new Talk($('words')), snd = new Sound(), inp = new Input(stage);
   const rt = new THREE.WebGLRenderTarget(2048, 2048, { depthBuffer: true }); rt.depthTexture = new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType); rt.depthTexture.compareFunction = THREE.LessEqualCompare; rt.depthTexture.magFilter = rt.depthTexture.minFilter = THREE.LinearFilter; U.uShadow.value = rt.depthTexture;
   const cam = new THREE.PerspectiveCamera(44, 1, 4, 230), lc = new THREE.OrthographicCamera(-29, 29, 29, -29, 1, 150), VP = new THREE.Matrix4(), v3 = new THREE.Vector3();
@@ -71,7 +71,7 @@ async function boot(saved) {
     snd.tick({ hour: s.hour, rain: wet, dens: s.hour < 6 ? .3 : s.hour < 11.5 ? 1 : s.hour < 19 ? .8 : .35, z: P.z, listening: heard || trade.doing, dt }); fx.rainMesh.visible = wet > .05; fx.rainM.uniforms.o.value.set(P.x, 0, P.z + 4);
   }
   function draw(dt) {
-    setHour(s.hour, post, wet); const e = 1 - Math.pow(1 - intro, 3), near = smooth(-LEN + 34, -LEN + 6, P.z), sea = smooth(-16, 0, P.z); camZ = damp(camZ, P.z, 5.5, dt); camX = damp(camX, lerp(cx(P.z), P.x, .35), 4, dt);
+    w.tell(s.hour); setHour(s.hour, post, wet); const e = 1 - Math.pow(1 - intro, 3), near = smooth(-LEN + 34, -LEN + 6, P.z), sea = smooth(-16, 0, P.z); camZ = damp(camZ, P.z, 5.5, dt); camX = damp(camX, lerp(cx(P.z), P.x, .35), 4, dt);
     let hh = lerp(33, 27.5, push * .8), back = lerp(27, 22.5, push * .8), ahead = 3.5; hh = lerp(hh, 19, near); back = lerp(back, 23, near); ahead = lerp(ahead, 9, near); if (window.CAM) [hh, back, ahead] = window.CAM; hh += (1 - e) * 14; back += (1 - e) * 10; hh = lerp(hh, hh - 2, sea); cam.position.set(camX, hh, camZ + back); cam.lookAt(camX, near * 3, camZ - ahead + sea * 1.5); cam.updateMatrixWorld(); U.uCam.value.copy(cam.position); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uHero.value.set(P.x, P.z, 0, now.night * .5 + trade.glow * .8);
     v3.set(P.x, 1.1, P.z).applyMatrix4(VP); U.uHole.value.set((v3.x * .5 + .5) * R.domElement.width, (v3.y * .5 + .5) * size.h, v3.z * .5 + .5 - .0006); U.uHoleR.value.setScalar(size.h * .085);
     f3.set(cx(camZ - 9), 0, camZ - 9); lc.position.copy(U.uSun.value).multiplyScalar(70); lc.lookAt(0, 0, 0); lc.updateMatrixWorld(); v3.copy(f3).applyMatrix4(lc.matrixWorldInverse); const tx = 58 / 2048; v3.x = Math.round(v3.x / tx) * tx; v3.y = Math.round(v3.y / tx) * tx; f3.copy(v3).applyMatrix4(lc.matrixWorld); lc.position.copy(f3).addScaledVector(U.uSun.value, 75); lc.updateMatrixWorld(); U.uSM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(lc.projectionMatrix).multiply(lc.matrixWorldInverse);
