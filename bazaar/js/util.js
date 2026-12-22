@@ -26,11 +26,11 @@ export const css = (h, a = 1) => `rgba(${h >> 16 & 255},${h >> 8 & 255},${h & 25
 
 // The street is one long lane. South is the harbour (z = 0), north is the gate (z = -LEN).
 // It wanders, the way old streets do.
-export const LEN = 172;
+export const LEN = 198;
 export const HALF = 4.25;    // facade line
 export const WALK = 2.7;    // where a person can walk
 export const CROSS = [-84, -93.5]; // the tram crossing
 export const cx = z => 3.0 * Math.sin(z * 0.037 + 0.4) + 1.3 * Math.sin(z * 0.081 + 1.0) - 2.2;
 export const slope = z => (cx(z + 0.1) - cx(z - 0.1)) / 0.2;
 
-export const LEAN = 0.5;       // every facade leans back by this much per metre, so that from above you see its face
+export const LEAN = 0.42;       // every facade leans back by this much per metre, so that from above you see its face

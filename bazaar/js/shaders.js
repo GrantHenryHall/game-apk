@@ -82,12 +82,17 @@ export function groundMaterial(LAY) {
     glslVersion: THREE.GLSL3, uniforms: U,
     vertexShader: /* glsl */`in vec4 aCol,aLamp; in float aMix; out vec3 vP,vLamp,vN; out vec4 vCol; out float vMix; void main(){ vP=position; vN=normal; vCol=aCol; vLamp=aLamp.rgb; vMix=aMix; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: LIGHT + /* glsl */`uniform highp sampler2DArray uTex; in vec3 vP,vLamp,vN; in vec4 vCol; in float vMix; out vec4 o;
-void main(){ vec2 q=vP.xz; // a plain gray road, and nothing else: it is there so that everything on it can be bright
-  float n=texture(uTex,vec3(q*.045,${LAY.earth}.)).g*.6+texture(uTex,vec3(q.yx*.23+.3,${LAY.earth}.)).g*.4; vec3 alb=vec3(.205,.208,.216)*(.94+n*.12);
+void main(){ vec2 q=vP.xz; // a gray road that sixty years of carts, feet and monsoons have been over
+  float n=texture(uTex,vec3(q*.045,${LAY.earth}.)).g, n2=texture(uTex,vec3(q.yx*.23+.3,${LAY.earth}.)).g, n3=texture(uTex,vec3(q*vec2(.62,.40)+.7,${LAY.earth}.)).g, cxz=3.*sin(q.y*.037+.4)+1.3*sin(q.y*.081+1.)-2.2, u=q.x-cxz, au=abs(u);
+  vec3 alb=vec3(.205,.196,.184)*(.74+n*.18+n2*.24+n3*.16);
+  float dust=smoothstep(.7,3.3,au+(n-.45)*3.8+(n2-.45)*2.8)*.92; dust=max(dust,smoothstep(.50,.72,n*.62+n2*.42)*.66); vec3 earth=mix(vec3(.300,.215,.140),vec3(.36,.28,.195),n3)*(.80+n2*.40); alb=mix(alb,earth,dust);           // dust drifts in from the edges
+  float rut=0.; for(int i=0;i<4;i++){ float o=(i<2?-.95:.95)+(i%2==0?-.62:.62), w=o+sin(q.y*.21+float(i))*.10; rut+=exp(-pow((u-w)*(7.+n2*5.),2.)); } alb*=1.-.30*min(rut,1.)*(.35+n3*1.1); alb=mix(alb,earth*1.05,min(rut,1.)*.22*n);                                                       // where the wheels go
+  float st=smoothstep(.62,.80,sin(q.x*1.7+sin(q.y*.9)*1.3+4.)*sin(q.y*.83+cos(q.x*1.1)*1.5)*.5+.5+(n3-.5)*.35); alb*=1.-st*.34;                                                                                                      // old stains: water, oil, tea
+  float fleck=step(.985,fract(sin(dot(floor(q*13.),vec2(12.98,78.2)))*43758.5)); alb=mix(alb,vec3(.46,.36,.20),fleck*.55*smoothstep(.8,2.6,au+n));                                                                                   // chaff and straw
   float pud=smoothstep(.60,.74,sin(q.x*.9+sin(q.y*.43)*1.7)*sin(q.y*.37+cos(q.x*.5))*.5+.5+n*.1); float wet=clamp(uWet*(.55+pud*.45),0.,1.); vec3 N=vec3(0.,1.,0.);
   if(uWet>.01){ vec2 c=fract(q*1.6)-.5; vec2 id=floor(q*1.6); float s=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5); float t=fract(uTime*1.3+s); float rr=length(c+vec2(s-.5,fract(s*7.)-.5)*.4); N.xz+=normalize(c+1e-4)*sin((rr-t*.42)*60.)*smoothstep(.06,.0,abs(rr-t*.42))*(1.-t)*.5*uWet; N=normalize(N);}
   float sh=sunShadow(vP,vN); alb*=mix(1.,.55,wet); vec3 c=shade(alb,N,vP,vCol.a,mix(.08,.62,wet),vLamp,0.,sh);
-  c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.985,1.,1.03),.62*(1.-uNight*.55)); // the light may be golden; the road stays gray
+  c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(1.03,1.,.95),.66*(1.-dust*.9)*(1.-uNight*.55)); // the light may be golden; the road stays gray
   vec3 V=normalize(uCam-vP); vec3 R=reflect(-V,N); vec3 e=fakeEnv(R); float fr=.10+.9*pow(1.-max(dot(N,V),0.),3.); c=mix(c,c*.6+e*vCol.a*.9+vLamp*vLamp*uLampK*vec3(3.,1.5,.5),wet*fr);
   vec2 hd=(vP.xz-uHero.xy); c+=alb*uHero.w*exp(-dot(hd,hd)*.35)*vec3(1.,.72,.42);
   o=vec4(fogged(c,vP),1.); }`,

@@ -2,6 +2,7 @@
 // painted into it — the way it was done around 2003.
 import * as THREE from '../vendor/three.module.min.js';
 import { rng, TAU, PI, css, mixHex, clamp } from './util.js';
+import { carve, CUTS } from './carving.js';
 
 const S = 256;
 const names = [];
@@ -197,8 +198,9 @@ def('iron', (c, r) => { // cast iron balcony rail
 def('baluster', (c, r) => { c.clearRect(0, 0, S, S); rect(c, 0, 0, S, 24, 0xe8d2b0); rect(c, 0, 24, S, 7, 0x6a4a30); rect(c, 0, 232, S, 24, 0xcfae84); for (let i = 0; i < 6; i++) { const x = i * 42.6 + 21, p = [[30, 7], [54, 12], [64, 6], [90, 8], [130, 15], [170, 8], [184, 6], [196, 12], [232, 8]]; c.fillStyle = lg(c, x - 14, 0, x + 14, 0, [[0, 0x6a4628], [.35, 0xffe9c4], [.65, 0xd0a878], [1, 0x5a3a20]]); c.beginPath(); p.forEach(([y, w]) => c.lineTo(x - w, y)); p.slice().reverse().forEach(([y, w]) => c.lineTo(x + w, y)); c.fill(); } });
 // ---- leaf and flower ------------------------------------------------------------------------
 const leaves = (c, r, n, pal, rx, ry) => { c.clearRect(0, 0, S, S); for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, t = r() * TAU, col = r.pick(pal); ell(c, x + 2, y + 3, rx, ry, t, mixHex(col, 0x04140c, .7)); ell(c, x, y, rx, ry, t, col); ell(c, x - 1, y - 2, rx * .6, ry * .4, t, css(mixHex(col, 0xfff6c0, .55), .8)); } };
-def('leaf', (c, r) => leaves(c, r, 150, [0x1f6b34, 0x2f8a3c, 0x4fa544, 0x185a3a, 0x7cbc4a], 17, 8));
-def('bougain', (c, r) => { leaves(c, r, 150, [0xe0218a, 0xf0459e, 0xc4157a, 0xff7ab8, 0xd81f6a], 12, 9); });
+const foliage = (c, r, n, pal, rx, ry, blade = 1, R = 112) => { c.clearRect(0, 0, S, S); for (let i = 0; i < n; i++) { const k = i / n, a = r() * TAU, d = Math.sqrt(r()) * R * (1 - k * .12), x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, t = a + r.f(-.9, .9), col = mixHex(mixHex(r.pick(pal), 0x0c2a14, .62 * (1 - k)), 0xf4e88a, k > .8 ? .22 : 0); if (blade) { c.save(); c.translate(x, y); c.rotate(t); c.fillStyle = css(col); c.beginPath(); c.moveTo(-rx, 0); c.quadraticCurveTo(0, -ry * 1.5, rx, 0); c.quadraticCurveTo(0, ry * 1.5, -rx, 0); c.fill(); c.restore(); } else ell(c, x, y, rx, ry, t, col); } };
+def('leaf', (c, r) => foliage(c, r, 620, [0x2f7a34, 0x468f3a, 0x6aa840, 0x2a6a34, 0x86b84a], 10, 4));
+def('bougain', (c, r) => { c.clearRect(0, 0, S, S); foliage(c, r, 300, [0x3a7a34, 0x4f8f3c], 9, 4); for (let i = 0; i < 260; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 108, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, k = i / 260; for (let j = 0; j < 3; j++) ell(c, x + Math.cos(j * 2.1) * 3.4, y + Math.sin(j * 2.1) * 3.4, 4.6, 3.4, j * 2.1, mixHex(r.pick([0xd8287e, 0xe84a94, 0xc01c6c, 0xf06aa8]), 0x5a0a3a, .45 * (1 - k))); } });
 def('palm', (c, r) => { // one frond, v along its length
   c.clearRect(0, 0, S, S); for (let i = 0; i < 44; i++) { const y = 8 + i * 5.5, w = 116 * Math.sin(Math.min(1, (i + 5) / 22) * PI / 2) * (1 - Math.pow(i / 46, 3)); for (const s of [-1, 1]) { c.strokeStyle = css(r.pick([0x3f8f3a, 0x2a7238, 0x6fae44, 0x1f5c34])); c.lineWidth = r.f(4, 6.5); c.beginPath(); c.moveTo(128, y); c.quadraticCurveTo(128 + s * w * .5, y + 4, 128 + s * w, y + 24); c.stroke(); } } rect(c, 125, 0, 6, S, 0xb5a85a);
 });
@@ -217,6 +219,13 @@ def('leaflitter', (c, r) => { c.clearRect(0, 0, S, S); for (let i = 0; i < 70; i
 def('clockface', (c, r) => { fill(c, 0x8a6a48); circ(c, 128, 128, 124, 0x2a1a14); circ(c, 128, 128, 116, 0xfff4d8); for (let k = 0; k < 60; k++) { const a = k / 60 * TAU; rect(c, 128 + Math.cos(a) * 106 - 1.5, 128 + Math.sin(a) * 106 - 1.5, 3, 3, 0x2a1a14); } c.fillStyle = '#23140f'; c.font = '25px "Rozha One", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((t, k) => { const a = k / 12 * TAU - PI / 2; c.fillText(t, 128 + Math.cos(a) * 84, 128 + Math.sin(a) * 84); }); });
 def('corr', (c, r) => { fill(c, 0xb9b4a8); for (let i = 0; i < 16; i++) { c.fillStyle = lg(c, i * 16, 0, i * 16 + 16, 0, [[0, 0x6a655c], [.4, 0xf4efe2], [1, 0x7a756a]]); c.fillRect(i * 16, 0, 16, S); } for (let i = 0; i < 16; i++) { const x = r() * S, y = r() * S; ell(c, x, y, r.f(6, 18), r.f(10, 40), 0, css(0xa0482a, .3)); } weather(c, r, .16, .06); });
 
+def('mango', (c, r) => foliage(c, r, 560, [0x3a7a30, 0x5a9236, 0x8cac3e, 0x2c6430, 0xa8b84c], 14, 3.6));
+def('banyan', (c, r) => foliage(c, r, 680, [0x2a6a34, 0x3c823a, 0x559a40, 0x22562e, 0x7cb04a], 8.5, 4.6));
+def('gulmohar', (c, r) => { foliage(c, r, 380, [0x4a8a34, 0x6aa040, 0x3a7230], 8, 3); for (let i = 0; i < 430; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 108, k = i / 430; ell(c, 128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 6, 4.4, r() * 3, mixHex(r.pick([0xe0361a, 0xee5420, 0xd02a18, 0xf47a30]), 0x5a140a, .5 * (1 - k))); } });
+def('bark', (c, r) => { fill(c, 0x9a7e62); for (let i = 0; i < 90; i++) { let x = r() * S, y = -10; c.strokeStyle = css(r.pick([0x54402e, 0xc8ac88, 0x6a5038, 0x7e8a5c]), r.f(.3, .8)); c.lineWidth = r.f(1.5, 7); c.beginPath(); c.moveTo(x, y); while (y < S + 10) c.lineTo(x += r.f(-6, 6), y += r.f(10, 26)); c.stroke(); } weather(c, r, .2, .08, .1); });
+def('banana', (c, r) => { c.clearRect(0, 0, S, S); c.fillStyle = lg(c, 0, 0, S, 0, [[0, 0x3f9a3a], [.45, 0x9cd458], [.55, 0x6ab848], [1, 0x2a7a38]]); c.beginPath(); c.moveTo(128, 0); c.bezierCurveTo(10, 40, 20, 200, 128, S); c.bezierCurveTo(236, 200, 246, 40, 128, 0); c.fill(); c.strokeStyle = css(0x2a7030, .5); c.lineWidth = 2; for (let i = 0; i < 22; i++) { const y = 10 + i * 11; c.beginPath(); c.moveTo(128, y); c.lineTo(20, y + 26); c.moveTo(128, y); c.lineTo(236, y + 26); c.stroke(); } rect(c, 124, 0, 8, S, 0xd8e08c); });
+carve(def, { fill, rect, circ, ell, lg, weather, alphaMask });
+
 // ---- the sign-painter ----------------------------------------------------------------------------
 export function buildTextureArray(signs, maxAniso) {
   const first = names.length, layers = first + Math.ceil(signs.length / 2);
@@ -233,6 +242,7 @@ export function buildTextureArray(signs, maxAniso) {
     data.set(c.getImageData(0, 0, S, S).data, (first + (i >> 1)) * S * S * 4);
   }
   bleed(data);
+  const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let i = 0, n = S * S * layers; i < n; i++) { const d = (B4[(i >> 8 & 3) * 4 + (i & 3)] + .5) / 16 - .5; for (let k = 0; k < 3; k++) { const v = data[i * 4 + k] / 255 * 31; data[i * 4 + k] = clamp(Math.round(v + d), 0, 31) / 31 * 255; } } // 16-bit textures, dithered, as they came off the disc
   const tex = new THREE.DataArrayTexture(data, S, S, layers);
   tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType; tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -241,7 +251,7 @@ export function buildTextureArray(signs, maxAniso) {
 }
 // push colour into fully transparent texels of cutout layers so mips don't go black at the edges
 function bleed(data) {
-  for (const n of ['scallop', 'jali', 'iron', 'baluster', 'leaf', 'bougain', 'palm', 'marigold', 'grass', 'rangoli', 'petals', 'leaflitter']) {
+  for (const n of ['scallop', 'jali', 'iron', 'baluster', 'leaf', 'bougain', 'palm', 'marigold', 'grass', 'rangoli', 'petals', 'leaflitter', 'mango', 'banyan', 'gulmohar', 'banana', ...CUTS]) {
     const o = L[n] * S * S * 4; let R = 0, G = 0, B = 0, k = 0;
     for (let i = 0; i < S * S; i++) if (data[o + i * 4 + 3] > 200) { R += data[o + i * 4]; G += data[o + i * 4 + 1]; B += data[o + i * 4 + 2]; k++; }
     R /= k; G /= k; B /= k; for (let i = 0; i < S * S; i++) if (data[o + i * 4 + 3] < 8) { data[o + i * 4] = R; data[o + i * 4 + 1] = G; data[o + i * 4 + 2] = B; }

@@ -5,6 +5,7 @@ import { L, buildTextureArray } from './textures.js';
 import { Buf, Pen } from './geo.js';
 import { SHOPS, WARES, K, RICH, Y0 } from './shops.js';
 import { U, worldMaterial, groundMaterial } from './shaders.js';
+import { facade } from './carving.js';
 
 const CH = 14, NCH = Math.ceil((LEN + 60) / CH), Z1 = 40;
 const chunkOf = z => clamp(Math.floor((Z1 - z) / CH), 0, NCH - 1);
@@ -51,26 +52,16 @@ export class World {
   // ---- one house ---------------------------------------------------------------------------------
   house(s) {
     const p = this.pen(s.z), r = s.r, W = s.w, D = s.D, H1 = 3.3, H2 = 2.95, you = s.id === 'you'; p.move(s.x, 0, s.z).ry(s.yaw).lean(LEAN);
-    const wall = { l: 'plaster', c: s.wall, sub: 1.1 }, trim = { l: 'plaster', c: s.trim, s: .5 }, wood = { l: 'carved', c: mixHex(s.trim, 0xc88a58, .55) }, teak = { l: 'planks', c: 0xb07448 };
+    const wall = { l: 'patina', c: s.wall, sub: 1.1 }, trim = { l: 'plaster', c: s.trim, s: .5 }, wood = { l: 'carved', c: mixHex(s.trim, 0xc88a58, .55) }, teak = { l: 'planks', c: 0xb07448 };
     // plinth
-    p.box(0, 0, -.25, W - .06, Y0, 3.5, { l: 'stone', c: mixHex(0xf4e4c8, s.wall, .18), sub: .9, top: { l: r.chance(.5) ? 'terrace' : 'planks', c: 0xf2dcb8, sub: .7 } });
+    p.quad([-W / 2 + .03, 0, 1.51], [W / 2 - .03, 0, 1.51], [W / 2 - .03, Y0, 1.51], [-W / 2 + .03, Y0, 1.51], { l: 'plinth', c: 0xfff4e4, noh: 1 }, [0, 1, Math.round(W / .9), 0]);
+    p.box(0, 0, -.25, W - .06, Y0, 3.5, { l: 'stone', c: mixHex(0xf4e4c8, s.wall, .18), sub: .9, top: r.chance(.4) ? { l: 'terrace', c: r.pick([0xe8a878, 0xe8c494, 0xd89a78]), sub: .7 } : { l: 'planks', c: r.pick([0xc08450, 0xb87848, 0xcc9460]), sub: .7 } });
     p.box(r.f(-.8, .8), 0, 1.72, 1.7, .22, .42, { l: 'stone', c: 0xf6e8d0 });
     // interior
     const back = { ship: 'shelfbook', tea: 'shelfjar', chai: 'shelfjar', brass: 'shelfbrass', saris: 'shelfcloth', gramo: 'shelfbook', attar: 'shelfbottle', you: 'planks', umbrella: 'shelfcloth', photo: 'photos', sandal: 'carved', kites: 'bandhani', carpet: 'rug', parrot: 'ajrakh', bangle: 'shelfbottle', music: 'carved', toys: 'shelfjar', grain: 'gunny', dye: 'shelfcloth', rope: 'planks', cotton: 'gunny', basket: 'basket', spice: 'shelfjar', shroff: 'shelfbook', books: 'shelfbook', clock: 'shelfclock', broker: 'shelfbook', press: 'posters', bank: 'planks', silk: 'shelfcloth', pearl: 'carved', tailor: 'shelfcloth', flower: 'bandhani', hakim: 'shelfjar', pots: 'planks', lamps: 'shelfbrass', shoes: 'shelfcloth', soda: 'shelfbottle' }[s.id];
     p.quad([-W / 2, Y0, -1.5], [W / 2, Y0, -1.5], [W / 2, H1, -1.5], [-W / 2, H1, -1.5], { l: back, s: .42, sh: .62, e: .32, noh: 1, sub: 1.5 });
     p.quad([-W / 2 + .03, Y0, .1], [-W / 2 + .03, Y0, -1.5], [-W / 2 + .03, H1, -1.5], [-W / 2 + .03, H1, .1].map(v => v), { l: 'planks', c: 0xa87850, sh: .5, noh: 1 });
     p.quad([W / 2 - .03, Y0, -1.5], [W / 2 - .03, Y0, .1], [W / 2 - .03, H1, .1], [W / 2 - .03, H1, -1.5], { l: 'planks', c: 0xa87850, sh: .5, noh: 1 });
-    // posts and lintel
-    const posts = W > 7.3 ? [-W / 2 + .2, -W / 6, W / 6, W / 2 - .2] : [-W / 2 + .2, W / 2 - .2];
-    if (s.id !== 'bank') for (const [i, x] of posts.entries()) {
-      const edge = i === 0 || i === posts.length - 1;
-      if (edge) { p.box(x, Y0, .08, .38, H1 - Y0, .42, { ...trim, sub: 1 }); p.box(x, Y0, .1, .46, .3, .5, trim); p.box(x, H1 - .42, .1, .5, .16, .52, trim); }
-      else p.lathe(x, Y0, .16, [[.13, 0, .7], [.13, .12], [.08, .2], [.1, .6], [.075, 1.5], [.1, 1.7], [.07, 1.78], [.12, 1.95], [.12, 2.45]], { l: 'planks', c: wood.c, g: .3 }, 8);
-    }
-    p.box(0, H1 - .42, .06, W - .1, .44, .4, { ...wood, s: 1.1 });
-    for (let i = 0; i < 2; i++) for (const x of posts.slice(1, -1)) { p.push().move(x, H1 - .72, .2); p.quad([i ? 0 : -.5, i ? 0 : .3, 0], [i ? .5 : 0, i ? .3 : 0, 0], [i ? .5 : 0, .32, 0], [i ? 0 : -.5, .32, 0], { l: 'carved', c: wood.c, two: 1 }); p.pop(); }
-    // string course
-    p.box(0, H1, .12, W + .04, .16, .5, { ...trim, noh: 1 }); p.box(0, H1 + .16, .06, W, .08, .36, { l: 'carved', c: s.trim, s: 2.4, noh: 1 });
     // wares
     if (!you) { p.push(); WARES[s.id](p, r, W); p.pop(); }
     // upper storeys
@@ -78,13 +69,12 @@ export class World {
     p.quad([-W / 2, H1, 0], [W / 2, H1, 0], [W / 2, top, 0], [-W / 2, top, 0], wall);
     p.quad([W / 2, 0, .1], [W / 2, 0, -D], [W / 2, top, -D], [W / 2, top, .1], { ...wall, c: mixHex(s.wall, 0xe8d8c0, .25) }); p.quad([-W / 2, 0, -D], [-W / 2, 0, .1], [-W / 2, top, .1], [-W / 2, top, -D], { ...wall, c: mixHex(s.wall, 0xe8d8c0, .25) });
     p.quad([W / 2, 0, -D], [-W / 2, 0, -D], [-W / 2, top, -D], [W / 2, top, -D], { l: 'plaster', c: 0xd8c4a4, sub: 2.4 });
-    for (const x of [-W / 2 + .17, W / 2 - .17]) p.box(x, H1 + .2, .04, .34, top - H1 - .2, .16, { ...trim, sub: 1.2, noh: 1 });
-    for (let f = 0; f < n; f++) this.storey(p, s, H1 + .24 + f * H2, H2, f);
+    facade(this, p, s);
     p.box(0, top - .22, .1, W + .1, .1, .42, { ...trim, noh: 1 }); p.box(0, top - .12, .16, W + .16, .14, .56, { ...trim, noh: 1 });
     for (let i = 0; i < W / .42; i++) p.box(-W / 2 + .2 + i * .42, top - .36, .13, .14, .15, .2, { c: s.trim, noh: 1 });
     this.roof(p, s, top);
     // awning
-    if (s.id !== 'bank' && !you && r.chance(.62)) {
+    if (s.id !== 'bank' && !you && r.chance(.0)) {
       const c = r.pick([0xe07a10, 0xc81e2c, 0x0f8a7c, 0x2850b0, 0xd8307a, 0xe8a010, 0x2a8a48]), a = W / 2 - .5, d = r.f(.45, .7), st = r.chance(.72) ? 'stripe' : 'weave';
       p.cloth([-a, H1 - .5, .28], [a, H1 - .5, .28], [a + .1, H1 - 1.0, .3 + d], [-a - .1, H1 - 1.0, .3 + d].map(v => v), { l: st, c, w: .12, g: .22, s: .62, two: 1 }, .07, 8, 3);
       const v = [[-a - .1, H1 - 1.28, .33 + d], [a + .1, H1 - 1.28, .33 + d], [a + .1, H1 - .98, .3 + d], [-a - .1, H1 - .98, .3 + d]]; p.quad(...v, { l: 'scallop', c: st === 'stripe' ? c : mixHex(c, 0xffffff, .2), cut: 1, two: 1, w: .16, noh: 1 }, [0, .82, W / 1.7, 0]);
@@ -99,7 +89,7 @@ export class World {
   }
   board(s, p) {
     const { layer, half } = this.signUV[s.i], o = { L: layer, g: .28, noh: 1, e: .22 }, v0 = (half + .985) / 2, v1 = (half + .015) / 2, h = .96, w = 1.92;
-    const at = this.loc(s, s.side < 0 ? s.w / 2 - .45 : -s.w / 2 + .45, 0); // the near (south) edge
+    const at = this.loc(s, s.side < 0 ? s.w / 2 - .45 : -s.w / 2 + .45, -1.0); // the near (south) edge
     const q = this.pen(at.z); q.move(at.x, 3.05, at.z).ry(s.side < 0 ? .10 : -.10); q.push().move(-s.side * 1.2, 0, .12).rx(-.34);
     q.quad([-w / 2, 0, .05], [w / 2, 0, .05], [w / 2, h, .05], [-w / 2, h, .05], o, [0, v0, 1, v1]); q.quad([w / 2, 0, -.05], [-w / 2, 0, -.05], [-w / 2, h, -.05], [w / 2, h, -.05], o, [0, v0, 1, v1]);
     q.box(0, -.05, 0, w + .1, .05, .16, { l: 'planks', c: 0x8a4a2a, noh: 1 }); q.box(0, h, 0, w + .1, .06, .16, { l: 'planks', c: 0x8a4a2a, noh: 1 }); for (const x of [-w / 2 - .025, w / 2 + .025]) q.box(x, -.05, 0, .05, h + .11, .16, { l: 'planks', c: 0x8a4a2a, noh: 1 }); q.pop();
@@ -190,6 +180,8 @@ export class World {
     this.perches.push(this.perch(p, r.f(-2, 2), y + .8, .05));
   }
   alley(a, i) {
+    { const q = rng(1700 + i), kind = ['banyan', 'gulmohar', 'mango', 'banyan', 'palm', 'mango'][(i * 5 + (a.side > 0 ? 2 : 0)) % 6], X = cx(a.z) + a.side * (HALF + 3.3), Z = a.z; if (kind === 'palm') { for (let k = 0; k < 3; k++) this.palm(X + a.side * k * .7 + q.f(-.3, .3), Z + q.f(-1.2, 1.2), q.f(8, 11.5), q); this.banana(cx(Z) + a.side * (HALF + .5), Z - .6, 1.1, q); } else this.tree(X, Z, kind === 'banyan' ? q.f(7, 7.8) : q.f(6, 7), kind === 'banyan' ? q.f(3.5, 4.1) : q.f(2.8, 3.3), q, kind === 'banyan' ? 230 : 170, kind); if (kind !== 'palm' && q.chance(.6)) this.banana(cx(Z) + a.side * (HALF + .2), Z + (q.chance(.5) ? 1.1 : -1.1), .85, q);
+      const P2 = this.pen(Z); P2.move(X, 0, Z); if (kind === 'banyan') { P2.lathe(0, 0, 0, [[1.7, 0], [1.7, .42], [1.6, .5], [.5, .5]], { l: 'plinth', c: 0xffe8cc, s: 1.1 }, 16); for (let k = 0; k < 5; k++) P2.string([Math.cos(k * 1.25) * .8, 1.2 + k * .1, Math.sin(k * 1.25) * .8], [Math.cos(k * 1.25 + 1.4) * .8, 1.2 + k * .1, Math.sin(k * 1.25 + 1.4) * .8], .08, { l: 'marigold', w: .05 }, 5, .06); } this.obst.push([X - a.side * .3, Z, kind === 'banyan' ? 1.7 : .9]); }
     const r = rng(900 + i), m = slope(a.z), x = cx(a.z) + a.side * (HALF + .2), p = this.pen(a.z); p.move(x, 0, a.z).ry((a.side < 0 ? PI / 2 : -PI / 2) + Math.atan(m)); const w = a.w + .5;
     p.box(0, 0, -7.4, w, 6.2, .4, { l: 'plaster', c: r.pick([0xe08a5a, 0x4fa89c, 0xe8c070]), sub: 1.2 }); p.quad([-.55, 0, -7.15], [.55, 0, -7.15], [.55, 2.2, -7.15], [-.55, 2.2, -7.15], { l: 'door', fit: 1, c: 0x2a6a80, e: .1 }); this.arch(p, 0, 2.2, -7.15, .55, { l: 'fanlight', e: .9, g: .5 }); this.lantern(p, 0, 2.6, -5.4, 1);
     for (let k = 0; k < 6; k++) p.box(-w / 2 + .6, 0, -6.6 + k * .32, .9, 1.4 - k * .24, .32, { l: 'stone', c: 0xf0dcb8 });
@@ -198,11 +190,17 @@ export class World {
     // sun shafts love an alley
     this.shafts = this.shafts || []; this.shafts.push({ x: x, z: a.z, side: a.side });
   }
-  tree(x, z, h, R, r, n = 90, lay = 'leaf') { const p = this.pen(z); p.move(x, 0, z); p.lathe(0, 0, 0, [[.75, 0, .6], [.45, .5], [.36, 1.4], [.3, h * .6], [.2, h * .8]], { l: 'planks', c: 0xb89a78, pleat: .14, pn: 6 }, 12); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + r(), d = R * r.f(.5, .8), y = h * r.f(.8, 1.1); p.rod([0, h * r.f(.35, .6), 0], [Math.cos(a) * d, y, Math.sin(a) * d], .16, { l: 'planks', c: 0xb09070, r1: .04 }, 5); p.bush(Math.cos(a) * d, y + .2, Math.sin(a) * d, R * .52, { l: lay, w: .3 }, n / 10, r); } p.bush(0, h * 1.12, 0, R * .75, { l: lay, w: .3 }, n * .35, r); }
+  tree(x, z, h, R, r, n = 90, lay = 'banyan') { // a tree older than the street: many trunks, hanging roots, a roof of leaves
+    const p = this.pen(z), bk = { l: 'bark', c: lay === 'banyan' ? 0xe8d8c8 : 0xd8b898, noh: 1 }; p.move(x, 0, z); const m = lay === 'banyan' ? 5 : 1; p.lathe(0, 0, 0, [[.95, 0, .6], [.62, .4], [.48, 1.3], [.40, h * .55], [.24, h * .85]], { ...bk, pleat: .16, pn: 7 }, 14); for (let i = 1; i < m; i++) { const a = i / m * TAU + r(), d = r.f(.45, .8); p.rod([Math.cos(a) * d, 0, Math.sin(a) * d], [Math.cos(a) * d * 1.9, h * .72, Math.sin(a) * d * 1.9], .26, { ...bk, r1: .13 }, 7); }
+    const N = Math.round(9 + R * 1.4), C = [[0, h * 1.06, 0, R * .5]]; for (let i = 0; i < N; i++) { const a = i * 2.4, q = Math.sqrt((i + .6) / N), d = R * q * .86, y = h * (1.04 - q * q * .30) + r.f(-.25, .25); C.push([Math.cos(a) * d, y, Math.sin(a) * d, R * r.f(.30, .40)]); if (i % 2 === 0) p.rod([Math.cos(a) * d * .2, h * .62, Math.sin(a) * d * .2], [Math.cos(a) * d, y - .3, Math.sin(a) * d], .15, { ...bk, r1: .04 }, 5); }
+    for (const [X, Y, Z, q] of C) { p.bush(X, Y, Z, q * 1.25, { l: lay, w: .22 }, Math.round(n / N), r, .62); } if (lay === 'banyan') for (let i = 0; i < 13; i++) { const a = r() * TAU, d = R * r.f(.3, .85), Y = h * .85; p.rod([Math.cos(a) * d, r.chance(.5) ? 0 : r.f(1, 3.4), Math.sin(a) * d], [Math.cos(a) * d * .97, Y, Math.sin(a) * d * .97], r.f(.02, .06), { ...bk, r1: .03 }, 4); }
+    this.perches.push({ x: x + R * .3, y: h * 1.12 + .2, z }, { x: x - R * .35, y: h * 1.05 + .2, z: z + R * .3 });
+  }
+  banana(x, z, k, r) { const p = this.pen(z); p.move(x, 0, z).scale(k); for (let j = 0; j < 3; j++) { const X = r.f(-.5, .5), Z = r.f(-.4, .4), h = r.f(1.5, 2.6); p.rod([X, 0, Z], [X * 1.1, h, Z * 1.1], .14, { c: 0x8aa848, r1: .09, noh: 1 }, 7); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + j, L = r.f(1.5, 2.1), dr = r.f(.2, .9); p.push().move(X * 1.1, h - .05, Z * 1.1).ry(a); let q; const o = { l: 'banana', cut: 1, noh: 1 }; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, y = Math.sin(t * 1.9) * .9 * (1 - dr * .4) - dr * t * t * 1.1, zz = L * t, v = [p.v(-.32, y, zz, -.3, 1, 0, 0, t, o, .8, undefined, t * .6), p.v(.32, y, zz, .3, 1, 0, 1, t, o, 1, undefined, t * .6)]; if (q) { p.face(q[0], v[0], v[1], q[1], o); p.face(v[0], q[0], q[1], v[1], o); } q = v; } p.pop(); } } }
   palm(x, z, h, r) { const p = this.pen(z); p.move(x, 0, z); const lx = r.f(-1, 1), lz = r.f(-.6, .8); let q = [0, 0, 0]; for (let i = 1; i <= 6; i++) { const t = i / 6, e = [lx * t * t, h * t, lz * t * t]; p.rod(q, e, .2 - t * .08, { l: 'planks', c: 0xc0a07c, r1: .2 - (t + .16) * .08, s: .8 }, 7); q = e; } for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + r() * .4, dr = r.f(.1, 1.1); p.push().move(...q).ry(a); const f = 2.7, seg = 5; let pr; for (let k = 0; k <= seg; k++) { const t = k / seg, y = .5 * Math.sin(t * 2) * (1.1 - dr) - dr * t * t * 1.5, z = f * t, o = { l: 'palm', cut: 1, sh: .7 + .3 * t, noh: 1 }, v = [p.v(-.62, y - .18, z, -.4, 1, 0, 0, t, o, 1, undefined, t * .7), p.v(0, y, z, 0, 1, 0, .5, t, o, 1, undefined, t * .7), p.v(.62, y - .18, z, .4, 1, 0, 1, t, o, 1, undefined, t * .7)]; if (pr) for (const [A, B] of [[0, 1], [1, 2]]) { p.face(pr[A], v[A], v[B], pr[B], o); p.face(v[A], pr[A], pr[B], v[B], o); } pr = v; } p.pop(); } for (let i = 0; i < 6; i++) p.ball(q[0] + Math.cos(i) * .2, q[1] - .2, q[2] + Math.sin(i) * .2, .15, { c: i % 2 ? 0x8a9a3c : 0xc88a3c, g: .3, noh: 1 }); }
   behind() { // the city goes on, in rougher strokes
     const r = rng(31337), pal = [0xe8d0a4, 0xd98a5c, 0x6fb0a8, 0xf0b85c, 0xd87a80, 0x7fa8c8, 0xf4e6c8, 0xc87048, 0x8fc0a0];
-    for (const side of [-1, 1]) for (let row = 0; row < 4; row++) for (let z = 2; z > -LEN - 24;) {
+    for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let z = 2; z > -LEN - 24;) {
       const w = r.f(5.5, 9), zc = z - w / 2; z -= w + r.f(0, .8); if (zc < CROSS[0] + 1.5 && zc > CROSS[1] - 1.5) continue; if (zc < -LEN + 2 && row === 0) { }
       const x = cx(zc) + side * (HALF + 7.6 + row * 7.6 + 3.2), h = r.f(4.5, 9.5) - row * .3, c = r.pick(pal), p = this.pen(zc); p.move(x, 0, zc).ry(side < 0 ? PI / 2 : -PI / 2); const D = 6.4;
       p.box(0, 0, -1, w, h, D, { l: 'plaster', c, sub: 2.6, top: { l: 'terrace', c: 0xffeed4, sub: 2 } });
@@ -226,9 +224,9 @@ export class World {
     { const z = -99.5, x = cx(z) - 2.5, p = this.pen(z); p.move(x, 0, z); p.lathe(0, 0, 0, [[.16, 0], [.12, .1], [.1, .9], [.14, .95], [.05, 1.15]], { c: 0x1f6a5a, g: .6 }, 10); p.rod([0, .7, 0], [.3, .66, 0], .04, { l: 'brass', g: .9 }); p.rod([0, 1, 0], [-.4, 1.3, 0], .025, { c: 0x1f6a5a }); p.disc(.35, .02, 0, .4, { c: 0x5a4a3a, g: .75 }, 12); K.vase(p, .36, 0, .9, { l: 'brass', g: .92 }, 0); this.obst.push([x, z, .35]); }
     const bike = (z, off, yaw, c) => { const x = cx(z) + off, p = this.pen(z); p.move(x, 0, z).ry(yaw).rz(.16); for (const X of [-.5, .5]) { p.push().move(X, .34, 0).rx(PI / 2); p.lathe(0, -.015, 0, [[.31, 0], [.34, .015], [.31, .03]], { c: 0x181416, g: .5 }, 16); p.lathe(0, .015, 0, [[.31, 0], [.34, -.015], [.31, -.03]].reverse(), { c: 0x181416 }, 16); for (let k = 0; k < 6; k++) p.rod([-Math.cos(k / 6 * PI) * .3, 0, -Math.sin(k / 6 * PI) * .3], [Math.cos(k / 6 * PI) * .3, 0, Math.sin(k / 6 * PI) * .3], .006, { c: 0xd8d0c0, g: .8 }, 3); p.pop(); } const o = { c, g: .7 }; p.rod([-.5, .34, 0], [-.12, .3, 0], .018, o); p.rod([-.12, .3, 0], [-.22, .82, 0], .018, o); p.rod([-.5, .34, 0], [-.2, .74, 0], .014, o); p.rod([-.2, .74, 0], [.38, .76, 0], .018, o); p.rod([-.12, .3, 0], [.38, .7, 0], .018, o); p.rod([.36, .86, 0], [.5, .34, 0], .018, o); p.rod([.36, .88, -.24], [.36, .88, .24], .015, { l: 'brass', g: .9 }); p.ball(-.24, .86, 0, .07, { c: 0x5a2a14, g: .5 }, .04, .06); }; bike(-37.5, -2.6, 1.5, 0x1a5a4a); bike(-104, 2.55, 1.62, 0x8c1a1a); bike(-61.5, 2.6, 1.7, 0x23305a);
     for (let k = 0; k < 40; k++) { const z = -3 - r() * (LEN - 8), sd = r.pick([-1, 1]), x = cx(z) + sd * r.f(2.65, 2.95), p = this.pen(z); p.move(x, 0, z); const t = r(); if (t < .4) p.quad([-.3, 0, 0], [.3, 0, 0], [.3, .4, 0], [-.3, .4, 0], { l: 'grass', cut: 1, two: 1, w: .2 }, [0, 1, 1, 0]); else if (t < .7) K.sack(p, 0, 0, r.pick([0xf0cc6c, 0xd42a16, 0xe8d8b0, 0x6a8c2c]), .5, 0); else K.crate(p, 0, 0, .5, .4, .4, 0, r() * 2); }
-    this.tree(cx(-79.6) + 7.2, -96.8, 6.2, 4.4, r, 120); // the banyan at the crossing
+    this.tree(cx(-79.6) + 7.4, -96.8, 7.4, 4.4, r, 220); // the banyan at the crossing
     { const z = -96.8, x = cx(-79.6) + 7.2, p = this.pen(z); p.move(x, 0, z); }
-    this.tree(cx(-101) - 7.8, -92.2 - 1.6, 7, 4.2, rng(5), 110); this.tree(cx(-2) + 7.6, -2.6, 6.4, 3.6, rng(8), 90);
+    this.tree(cx(-101) - 7.4, -92.2 - 1.6, 7.4, 4.2, rng(5), 200, 'gulmohar'); this.tree(cx(-2) + 8, -3.2, 7, 4, rng(8), 200, 'mango'); this.tree(cx(-4) - 8.4, -3.4, 7.4, 4.2, rng(9), 190);
   }
   crossing() {
     const zc = (CROSS[0] + CROSS[1]) / 2, p = this.pen(zc), r = rng(55); this.tramZ = zc;
@@ -259,13 +257,12 @@ export class World {
     const far = rng(9); for (let i = 0; i < 12; i++) { const X = x + far.f(-42, 42), Z = z - far.f(14, 44), h = far.f(8, 17), Q = this.pen(Z); Q.move(X, 0, Z); Q.box(0, 0, 0, far.f(5, 9), h, 5, { l: 'plaster', c: far.pick([0xf0d8b0, 0xe0a878, 0xc0d0c8]), sub: 3 }); if (i % 2) { Q.lathe(0, h, 0, [[2.2, 0], [2.6, .8], [2.3, 2], [1.2, 3.2], [.1, 4]], { l: 'plaster', c: far.pick([0x5fb0a8, 0xf0e0c0, 0xe8b850]) }, 16); } }
   }
   overhead() { // strings across the lane, seen from above as they pass
-    const r = rng(404), H = z => [cx(z) - HALF + .1, cx(z) + HALF - .1]; let k = 0;
+    const r = rng(404), H = z => [cx(z) - HALF - 5.6 * LEAN + .1, cx(z) + HALF + 5.6 * LEAN - .1]; let k = 0;
     for (let z = -11; z > -LEN + 8; z -= r.f(5.5, 8)) { if (z < CROSS[0] + 2 && z > CROSS[1] - 2) continue; const p = this.pen(z), [a, b] = H(z), y = r.f(5.2, 6.2), y2 = r.f(5.2, 6.2), z2 = z + r.f(-2.2, 2.2), t = k++ % 4;
       if (t === 0) p.string([a, y, z], [b, y2, z2], .5, { l: 'marigold', w: .25 }, 16, .06);
       else if (t === 1 || t === 3) { p.wire([a, y, z], [b, y2, z2], .4, .01, 0x3a2418, 12); const n = 19; for (let i = 1; i < n; i++) { const q = i / n, X = lerp(a, b, q), Y = lerp(y, y2, q) - .4 * 4 * q * (1 - q), Z = lerp(z, z2, q), c = RICH[(i + k) % 10], o = { c, w: .5, noh: 1 }; for (const f of [1, -1]) { const v = [p.v(X - .14, Y, Z, 0, .5, f, 0, 0, o, 1, undefined, .05), p.v(X + .14, Y, Z, 0, .5, f, 0, 0, o, 1, undefined, .05), p.v(X, Y - .32, Z + .06, 0, .5, f, 0, 0, o)]; f > 0 ? p.tri(v[2], v[1], v[0], o) : p.tri(v[0], v[1], v[2], o); } } }
       else { p.wire([a, y, z], [b, y2, z2], .3, .01, 0x3a2418, 12); for (const q of [.28, .5, .72]) { const X = lerp(a, b, q), Y = lerp(y, y2, q) - .3 * 4 * q * (1 - q) - .75, Z = lerp(z, z2, q), c = [0xff6a3a, 0xffc040, 0x3ad0b0, 0xff70a8][(k + Math.round(q * 9)) % 4]; p.lathe(X, Y, Z, [[.06, 0], [.17, .1], [.2, .26], [.15, .42], [.06, .5]], { c, e: .9, g: .3, noh: 1 }, 8); this.glows.push([X, Y + .25, Z, .6, c]); if (q === .5) this.lamps.push([X, Y, Z, .7, 1]); } }
     }
-    for (let z = -20; z > -LEN + 20; z -= 24) { const p = this.pen(z); p.wire([cx(z) - HALF, 7.4, z], [cx(z - 12) + HALF, 7.8, z - 12], .5, .014, 0x18121a, 12); p.wire([cx(z) - HALF, 7.6, z + .4], [cx(z - 12) + HALF, 8, z - 11.6], .55, .014, 0x18121a, 12); const q = .5; this.perches.push({ x: lerp(cx(z) - HALF, cx(z - 12) + HALF, q), y: 7.15, z: z - 6 }, { x: lerp(cx(z) - HALF, cx(z - 12) + HALF, .58), y: 7.2, z: z - 7 }); }
   }
   // ---- ground --------------------------------------------------------------------------------------------
   ground() {
@@ -297,7 +294,7 @@ export class World {
   // ---- your own shop, which grows ---------------------------------------------------------------------------------
   stages() {
     this.finishGround(); const s = this.shops.you, W = s.w, r = rng(2024), H1 = 3.3; this.stage = [];
-    const mk = fn => { const b = { o: new Buf(), t: new Buf() }, p = new Pen(b.o, b.t), L0 = this.lamps.length, G0 = this.glows.length; p.move(s.x, 0, s.z).ry(s.yaw); fn(p); const g = new THREE.Group(); for (const k of ['o', 't']) if (b[k].n) this.finish(b[k], k, g); this.group.add(g); this.stage.push({ g, glows: this.glows.slice(G0) }); };
+    const mk = fn => { const b = { o: new Buf(), t: new Buf() }, p = new Pen(b.o, b.t), L0 = this.lamps.length, G0 = this.glows.length; p.move(s.x, 0, s.z).ry(s.yaw).lean(LEAN); fn(p); const g = new THREE.Group(); for (const k of ['o', 't']) if (b[k].n) this.finish(b[k], k, g); this.group.add(g); this.stage.push({ g, glows: this.glows.slice(G0) }); };
     mk(p => { p.box(.2, Y0, 1.0, 1.7, .05, 1, { l: 'gunny', c: 0xf0dcb0 }); p.box(1.6, Y0, .9, .45, .3, .32, { c: 0x4a6a5c, g: .6 }); K.table(p, -.9, 1.1, .6, .24, .36); p.box(-.9, Y0 + .25, 1.1, .42, .03, .28, { l: 'ledger', fit: 1 }); K.crate(p, 2.7, .6, .6, .45, .5); K.crate(p, -2.9, .5, .7, .5, .5); });
     mk(p => { K.mat(p, .5, .75, 2.6, 1.15); for (let i = 0; i < 7; i++) p.box(-2.2 + (i % 2) * .05, Y0 + i * .085, .5, .42, .08, .3, { c: i % 2 ? 0xb8241c : 0x8c1a16, g: .25 }); const a = W / 2 - .5; p.cloth([-a, H1 - .5, .28], [a, H1 - .5, .28], [a + .1, H1 - 1, 1.2], [-a - .1, H1 - 1, 1.2], { l: 'stripe', c: 0xf08a10, w: .12, g: .25, s: .62, two: 1 }, .07, 8, 3); p.quad([-a - .1, H1 - 1.28, 1.23], [a + .1, H1 - 1.28, 1.23], [a + .1, H1 - .98, 1.2], [-a - .1, H1 - .98, 1.2], { l: 'scallop', c: 0xf08a10, cut: 1, two: 1, w: .16 }, [0, .82, W / 1.7, 0]); K.vase(p, 2.4, 1.2, 1.3, { l: 'brass', g: .93 }); p.quad([-.65, .025, 3.05], [.65, .025, 3.05], [.65, .025, 1.75], [-.65, .025, 1.75], { l: 'rangoli', cut: 1, fit: 1 }); });
     mk(p => { const y = H1 + .28, d = .95, w = W - .3, c = 0x1b8f86; p.quad([-W / 2, H1 + .02, .03], [W / 2, H1 + .02, .03], [W / 2, s.top - .3, .03], [-W / 2, s.top - .3, .03], { l: 'plaster', c, sub: 1.2 }); const q = { ...s, trim: 0xfff0cc, sh: 0xc8342c, r }; for (const x of [-2.4, 0, 2.4]) this.opening(p, q, x, y + .08, .95, 1.75, .06, x === 0); p.box(0, y - .1, d / 2, w, .12, d, { l: 'planks', c: 0xc07a48, skip: '' }); this.rail(p, 0, y + .02, 0, w - .04, d - .04, 'jali', { c: 0xffe4b0 }); for (let i = 0; i <= 4; i++) p.lathe(-w / 2 + .06 + i * (w - .12) / 4, y + .02, d - .06, [[.07, 0], [.05, .12], [.06, .9], [.04, 1], [.05, 1.9], [.1, 2.1], [.1, 2.3]], { l: 'planks', c: 0xe0a060, g: .4 }, 8); for (let i = 0; i < 26; i++) p.bush(-w / 2 + .4 + r() * 2, y + .9 - r() * r() * 1.8, d + .02, .36, { l: 'bougain', w: .4 }, 2, r); for (const x of [-3.4, 3.4]) { p.box(x, Y0, .3, .5, 2.4, .5, { l: 'carved', c: 0xffd0a0 }); } });
