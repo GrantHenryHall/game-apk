@@ -1,5 +1,5 @@
 // Brighter than white. The street is drawn as always, and a second channel says how far each highlight should rise
-// above paper white (1 is not at all, one half is four times; never 0, which would lose the color on the way across). Where the screen and the browser allow it, both are shown together on an extended-range canvas.
+// above paper white (1 is not at all, one half is six times; never 0, which would lose the color on the way across). Where the screen and the browser allow it, both are shown together on an extended-range canvas.
 const WG = `
 @group(0) @binding(0) var t: texture_2d<f32>;
 @vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i32(i & 1u) * 4 - 1), f32(i32(i >> 1u) * 4 - 1), 0., 1.); }
@@ -8,7 +8,7 @@ fn enc(c: vec3f) -> vec3f { return select(1.055 * pow(max(c, vec3f(0.)), vec3f(1
 @fragment fn f(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let s = textureLoad(t, vec2i(p.xy), 0); let c = lin(s.rgb);
   let w = vec3f(dot(c, vec3f(.8225, .1774, 0.)), dot(c, vec3f(.0332, .9669, 0.)), dot(c, vec3f(.0171, .0724, .9108))); // into the wider primaries, and half way past them for the dyes
-  return vec4f(enc(mix(w, c, .5) * (1. + 6. * (1. - s.a))), 1.); }`;
+  return vec4f(enc(mix(w, c, .5) * (1. + 10. * (1. - s.a))), 1.); }`;
 const high = () => matchMedia('(dynamic-range: high)').matches || matchMedia('(video-dynamic-range: high)').matches;
 // resolves to null when this browser cannot do it; sure: the screen itself says it is a high-range one
 export async function hdrScreen(src, force) {

@@ -29,7 +29,7 @@ void main(){
     vec3 hot=max(s-.80,0.)*.95+max(w-.62,0.)*.8; c+=hot*uBloom;  // blown highlights bleed
   c=mix(c,max(c,s*.92+w*.12),uSoft);                       // diffusion filter over the lens
   c+=uLeak.rgb*uLeak.a*exp(-pow(length((vUv-uLeakPos)*vec2(.8,1.)),2.)*3.2);
-  c*=uExposure; float top=max(c.r,max(c.g,c.b))*.65+L(c)*.35;
+  float top=(max(c.r,max(c.g,c.b))*.65+L(c)*.35)*.90; c*=uExposure;
   vec3 x=1.-exp(-c*1.18); x=mix(x,min(c,1.),.30);           // shoulder, then let it clip
   x=pow(max(x,0.),vec3(1./2.2));
   float l=L(x); x=mix(vec3(l),x,uSat);                        // rich
@@ -40,10 +40,11 @@ void main(){
   vec2 gp=floor(vUv*uRes/1.5); float tk=floor(uTime*14.); x+=(hash(gp+tk*7.13)+hash(gp*1.7+tk*3.1)-1.)*mix(.030,.014,l);   // a little film grain, fourteen frames a second
   if(uSepia>0.){ float g=L(x); x=mix(x,vec3(g*1.08+.06,g*.9+.03,g*.68),uSepia); }
   x=mix(x,uFadeCol,uFade); x+=uFlash;
+  if(uHdr>0.){ x=clamp(x,0.,1.); x=mix(x,x*x*(3.-2.*x),.30); x=pow(x,vec3(1.10)); }   // with room above white, the rest can sit lower
   // 16-bit colour: 5 bits red, 6 green, 5 blue, and a fine dither to hide the steps
   float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 q=vec3(31.,63.,31.); x=floor(clamp(x,0.,1.)*q+mix(.5,b,.8))/q;
   // how far above white this point should shine, for screens that can: sun on cloth a little, brass and lamps a lot
-  top*=1.+uDark*.8; float up=.20*smoothstep(.85,1.7,top)+.62*pow(smoothstep(1.25,3.4,top),.85)+.30*smoothstep(.10,.9,L(hot)*uBloom)*smoothstep(.55,1.3,top); o=vec4(x,uHdr>0.?1.-.5*clamp(up*(1.-uFade)*(1.-uSepia*.6)+uFlash*.5,0.,1.):1.); }`, { ...this.g, t: { value: null }, soft: { value: null }, wide: { value: null }, uRes: { value: new THREE.Vector2() } });
+  top*=1.+uDark*.8; float up=.10*smoothstep(.70,1.5,top)+.64*pow(smoothstep(1.05,3.2,top),.85)+.26*smoothstep(.10,.9,L(hot)*uBloom)*smoothstep(.6,1.4,top); o=vec4(x,uHdr>0.?1.-.5*clamp(up*(1.-uFade)*(1.-uSepia*.6)+uFlash*.5,0.,1.):1.); }`, { ...this.g, t: { value: null }, soft: { value: null }, wide: { value: null }, uRes: { value: new THREE.Vector2() } });
   }
   size(w, h, samples = 4) {
     const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };

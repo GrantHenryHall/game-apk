@@ -73,8 +73,8 @@ export class Trade {
   gfmt(t, g) { return t.replace(/\{g\}/g, NAMES[g]).replace(/\{G\}/g, cap(NAMES[g])); }
   tip(truth) { const m = this.s.m, G = Object.keys(m).filter(g => Math.abs(m[g].f - 1) > .15 && PRICE[g] < Math.max(9, this.s.purse * 1.2)), g = this.r.pick(G), up = m[g].f > 1; return [g, this.r() < truth ? up : !up]; }
   home(z, dt, still) {
-    const h = this.hour, s = this.s; if (!this.pitched && this.dwell > .4) { this.pitched = true; const n = this.net(), k = h > 17.4 ? 'evening' : !s.spoke.home ? (s.spoke.home = 1, 'morning') : n < 26 ? 'poor' : n < 90 ? 'some' : n < 260 ? 'rich' : 'vast'; this.T.say('trade', z.who, this.line('m' + k, MUNIM[k]), { prio: 3 }); }
-    if (h < 17.4) { this.rest = still && this.dwell > 3.2; return 0; } this.rest = false; if (!still || this.dwell < 1.2) { this.p = Math.max(0, this.p - dt * 1.5); return .6; } if (this.fill(dt, 2.6)) this.close(); return 1;
+    const h = this.hour, s = this.s; if (!this.pitched && this.dwell > .4) { this.pitched = true; const n = this.net(), k = h > 15.2 ? 'evening' : !s.spoke.home ? (s.spoke.home = 1, 'morning') : n < 26 ? 'poor' : n < 90 ? 'some' : n < 260 ? 'rich' : 'vast'; this.T.say('trade', z.who, this.line('m' + k, MUNIM[k]), { prio: 3 }); }
+    if (h < 15.2) { this.rest = still && this.dwell > 3.2; return 0; } this.rest = false; if (!still || this.dwell < 1.2) { this.p = Math.max(0, this.p - dt * 1.5); return .6; } if (this.fill(dt, 2.6)) this.close(); return 1;
   }
 }
 const c_x = t => t.L.cat.x, c_z = t => t.L.cat.z;

@@ -43,7 +43,7 @@ export class Director {
     const free = r.shuffle(SHOPS.map(x => x.id).filter(x => !front.has(x) && !used.has(x) && !sellers.includes(x))), who = () => r.pick(['merchant', 'plain', 'clerk', 'muslim', 'marwari', 'parsi', 'woman']), cast = (l, b) => [0, 1].map(j => { let k = j && b ? b : who(); while (k === 'woman' && l.some((t, i) => i % 2 === j && /my (own )?wife/i.test(t))) k = who(); return k; });
     // hints: most are honest, some are not, and none is labelled
     const G = r.shuffle(Object.keys(market)).sort((a, b) => Math.abs(market[b].f - 1) - Math.abs(market[a].f - 1)).slice(0, 6); G.slice(0, 5).forEach((g, k) => { const up = market[g].f > 1, tell = r.chance(.70) ? up : !up, at = free.pop(); if (!at) return; const l = r.pick(HINTS[g][tell ? 'up' : 'down']), h0 = k < 4 ? 5.5 : 9; this.it.push({ at, h: [h0, 15.5], hint: g, kinds: cast(l), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); });
-    r.shuffle(PAIRS).slice(0, 7).forEach((l, k) => { const at = free.pop(); if (!at) return; this.it.push({ at, h: k < 3 ? [5.5, 12] : k < 5 ? [11, 17] : [16, 22], kinds: cast(l, r.chance(.2) && 'british'), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }); this.boot = true; return wed;
+    r.shuffle(PAIRS).slice(0, 7).forEach((l, k) => { const at = free.pop(); if (!at) return; this.it.push({ at, h: k < 3 ? [5.5, 12] : k < 5 ? [11, 17] : [16, 22], kinds: cast(l, r.chance(.2) && 'british'), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }); for (const i of this.it) if (i.h[0] > 14) i.h = [12.6 + Math.min(1.8, (i.h[0] - 14) * .3), 17]; this.boot = true; return wed;
   }
   far(p, P, d = 19) { return Math.abs(p.z - P.z) > d || this.boot; }
   stage(it, P) { // bring the actors on
