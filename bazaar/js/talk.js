@@ -23,7 +23,7 @@ export class Talk {
     const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)), live = [];
     for (let i = this.b.length - 1; i >= 0; i--) {
       const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w || o.W !== W) { o.W = W; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
-      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((9.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
+      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((11.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
       o.f = Math.min(1, (o.dur - o.t) / .5, o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
     }
     // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
@@ -33,7 +33,7 @@ export class Talk {
 }
 
 export class Director {
-  constructor(life, world, talk, st) { this.L = life; this.w = world; this.T = talk; this.s = st; this.it = []; this.r = rng(Date.now() & 0xfffff); this.bark = 6; this.heard = 0; }
+  constructor(life, world, talk, st) { this.L = life; this.w = world; this.T = talk; this.s = st; this.it = []; this.r = rng(Date.now() & 0xfffff); this.bark = 2.5; this.heard = 0; }
   clear() { for (const i of this.it) this.strike(i); this.it = []; }
   day(market) {
     this.clear(); const s = this.s, r = this.r, d = s.day, used = new Set(['you']); s.arc = s.arc || {}; let wed = false;
@@ -59,15 +59,15 @@ export class Director {
     for (const it of this.it) {
       const s = this.w.shops[it.at], D = it.act ? Math.hypot(it.x - P.x, it.z - P.z) : 99;
       if (it.st === 0 && hour > it.h[0] - .5) { const vis = it.visit !== undefined ? this.w.shops[it.who[it.visit]] : null; if (this.far(s, P) && (!vis || this.far(vis, P, 16))) this.stage(it, P); else if (hour > it.h[1]) it.st = 4; }
-      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.6 : 7.2; if (hour >= it.h[0] && D < need && !locked && (!run || run.far)) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
+      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.8 : 8.4; if (hour >= it.h[0] && D < need && !locked && (!run || run.far)) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
       else if (it.st === 2) {
-        it.far = D > 9.5; it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
+        it.far = D > 11; it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
         for (const [k, a] of it.act.entries()) { const on = cur && cur[0] === k && it.t > .4; a.say = on ? 1 : 0; if (a.isPlayer) continue; a.talk = damp(a.talk || 0, on ? 1 : .05, 6, dt); const o = cur && cur[0] !== k ? it.act[cur[0]] : it.act[(k + 1) % it.act.length]; if (o && o !== a) { const y = Math.atan2(o.x - a.x, o.z - a.z); if (a.rig === 'sit') { let df = (y - a.home) % TAU; if (df > Math.PI) df -= TAU; if (df < -Math.PI) df += TAU; a.yaw = dampAngle(a.yaw, a.home + clamp(df, -.8, .8), 4, dt); } else a.yaw = dampAngle(a.yaw, y, 4, dt); } }
-        if (it.t <= 0) { it.i++; if (it.i >= it.say.length) { it.st = 3; it.t = 12; for (const a of it.act) a.say = 0; this.bark = Math.max(this.bark, 5); if (!it.far) { this.heard++; if (it.hint && this.r.chance(.45)) this.T.say('you', P, this.r.pick(THOUGHT.listen), { cls: 'mind', prio: 2 }); } } else { const [k, t] = it.say[it.i]; it.t = this.T.time(t) + .25; if (!it.far) this.T.say('scene' + k, it.act[k], t, { tint: k, prio: 2 }); } }
+        if (it.t <= 0) { it.i++; if (it.i >= it.say.length) { it.st = 3; it.t = 12; for (const a of it.act) a.say = 0; this.bark = Math.max(this.bark, 3.5); if (!it.far) { this.heard++; if (it.hint && this.r.chance(.45)) this.T.say('you', P, this.r.pick(THOUGHT.listen), { cls: 'mind', prio: 2 }); } } else { const [k, t] = it.say[it.i]; it.t = this.T.time(t) + .25; if (!it.far) this.T.say('scene' + k, it.act[k], t, { tint: k, prio: 2 }); } }
       }
       else if (it.st === 3) { it.t -= dt; for (const a of it.act || []) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .1, 3, dt); if (a.keeper) a.busy = false; } if (it.t < 0 && D > 18 && it.act) { this.strike(it); it.st = 4; } }
     }
-    this.boot = false; this.bark -= dt; if (this.bark < 0 && !audible && !locked) { this.bark = this.r.f(5, 10); const C = this.L.walkers.filter(a => Math.hypot(a.x - P.x, a.z - P.z) < 5.2 && a.z < P.z + 3); if (C.length) { const a = this.r.pick(C), me = this.r.chance(.22) && !/boy|girl|british|memsahib|sailor/.test(a.kind), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(a.kind); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } }
+    this.boot = false; this.bark -= dt; if (this.bark < 0 && !audible && !locked) { const C = this.L.walkers.filter(a => !a.hidden && Math.hypot(a.x - P.x, a.z - P.z) < 6.8 && a.z < P.z + 3.5); this.bark = C.length ? this.r.f(3.5, 7) : .5; if (C.length) { const a = this.r.pick(C), me = this.r.chance(.22) && !/boy|girl|british|memsahib|sailor/.test(a.kind), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(a.kind); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } }
     this.audible = audible; return audible;
   }
   pass(kind) { const own = VOICES[kind], k = own && (/boy|girl/.test(kind) || this.r.chance(.6)) ? kind : '', B = this.bags = this.bags || {}; if (!B[k] || !B[k].length) B[k] = this.r.shuffle((k ? own : PASSING).slice()); return B[k].pop(); }
