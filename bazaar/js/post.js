@@ -10,12 +10,12 @@ export class Post {
     this.r = renderer; this.levels = 6; this.down = []; this.up = [];
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); this.quad.frustumCulled = false; this.scene.add(this.quad);
-    this.g = { uExposure: { value: 1 }, uBloom: { value: .5 }, uSoft: { value: .3 }, uShadowTint: { value: new THREE.Color() }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uSat: { value: 1.2 }, uContrast: { value: 1.2 }, uBlack: { value: .02 }, uLeak: { value: new THREE.Vector4(0, 0, 0, 0) }, uLeakPos: { value: new THREE.Vector2(1, 1) }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uTime: { value: 0 }, uFlash: { value: 0 }, uSepia: { value: 0 } };
+    this.g = { uExposure: { value: 1 }, uBloom: { value: .5 }, uSoft: { value: .3 }, uShadowTint: { value: new THREE.Color() }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uSat: { value: 1.2 }, uContrast: { value: 1.2 }, uBlack: { value: .02 }, uLeak: { value: new THREE.Vector4(0, 0, 0, 0) }, uLeakPos: { value: new THREE.Vector2(1, 1) }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uTime: { value: 0 }, uFlash: { value: 0 }, uSepia: { value: 0 }, uHdr: { value: 0 }, uDark: { value: 0 } };
     this.mPre = mat(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=min(texture(t,vUv+px*vec2(-1,-1)).rgb,14.)+min(texture(t,vUv+px*vec2(1,-1)).rgb,14.)+min(texture(t,vUv+px*vec2(-1,1)).rgb,14.)+min(texture(t,vUv+px*vec2(1,1)).rgb,14.); o=vec4(c*.25,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.mDown = mat(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture(t,vUv).rgb*4.; c+=texture(t,vUv+px*vec2(-1,-1)).rgb+texture(t,vUv+px*vec2(1,-1)).rgb+texture(t,vUv+px*vec2(-1,1)).rgb+texture(t,vUv+px*vec2(1,1)).rgb; o=vec4(c/8.,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.mUp = mat(`uniform sampler2D t,a; uniform vec2 px; uniform float k; void main(){ vec3 c=vec3(0.); c+=texture(t,vUv+px*vec2(-1,0)).rgb+texture(t,vUv+px*vec2(1,0)).rgb+texture(t,vUv+px*vec2(0,-1)).rgb+texture(t,vUv+px*vec2(0,1)).rgb; c+=2.*(texture(t,vUv+px*vec2(-.5,.5)).rgb+texture(t,vUv+px*vec2(.5,.5)).rgb+texture(t,vUv+px*vec2(.5,-.5)).rgb+texture(t,vUv+px*vec2(-.5,-.5)).rgb); o=vec4(mix(texture(a,vUv).rgb,c/12.,k),1.); }`, { t: { value: null }, a: { value: null }, px: { value: new THREE.Vector2() }, k: { value: .6 } });
     this.mFin = mat(`
-uniform sampler2D t,soft,wide; uniform float uExposure,uBloom,uSoft,uSat,uContrast,uBlack,uFade,uTime,uFlash,uSepia; uniform vec3 uShadowTint,uHiTint,uFadeCol; uniform vec4 uLeak; uniform vec2 uLeakPos,uRes;
+uniform sampler2D t,soft,wide; uniform float uExposure,uBloom,uSoft,uSat,uContrast,uBlack,uFade,uTime,uFlash,uSepia,uHdr,uDark; uniform vec3 uShadowTint,uHiTint,uFadeCol; uniform vec4 uLeak; uniform vec2 uLeakPos,uRes;
 float L(vec3 c){ return dot(c,vec3(.2627,.678,.0593)); }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec3 tm(vec2 u){ vec3 c=texture(t,u).rgb; return c/(1.+max(c.r,max(c.g,c.b))); }
@@ -29,7 +29,7 @@ void main(){
     vec3 hot=max(s-.80,0.)*.95+max(w-.62,0.)*.8; c+=hot*uBloom;  // blown highlights bleed
   c=mix(c,max(c,s*.92+w*.12),uSoft);                       // diffusion filter over the lens
   c+=uLeak.rgb*uLeak.a*exp(-pow(length((vUv-uLeakPos)*vec2(.8,1.)),2.)*3.2);
-  c*=uExposure;
+  c*=uExposure; float top=max(c.r,max(c.g,c.b))*.65+L(c)*.35;
   vec3 x=1.-exp(-c*1.18); x=mix(x,min(c,1.),.30);           // shoulder, then let it clip
   x=pow(max(x,0.),vec3(1./2.2));
   float l=L(x); x=mix(vec3(l),x,uSat);                        // rich
@@ -42,7 +42,8 @@ void main(){
   x=mix(x,uFadeCol,uFade); x+=uFlash;
   // 16-bit colour: 5 bits red, 6 green, 5 blue, and a fine dither to hide the steps
   float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 q=vec3(31.,63.,31.); x=floor(clamp(x,0.,1.)*q+mix(.5,b,.8))/q;
-  o=vec4(x,1.); }`, { ...this.g, t: { value: null }, soft: { value: null }, wide: { value: null }, uRes: { value: new THREE.Vector2() } });
+  // how far above white this point should shine, for screens that can: sun on cloth a little, brass and lamps a lot
+  top*=1.+uDark*.8; float up=.20*smoothstep(.85,1.7,top)+.62*pow(smoothstep(1.25,3.4,top),.85)+.30*smoothstep(.10,.9,L(hot)*uBloom)*smoothstep(.55,1.3,top); o=vec4(x,uHdr>0.?1.-.5*clamp(up*(1.-uFade)*(1.-uSepia*.6)+uFlash*.5,0.,1.):1.); }`, { ...this.g, t: { value: null }, soft: { value: null }, wide: { value: null }, uRes: { value: new THREE.Vector2() } });
   }
   size(w, h, samples = 4) {
     const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };

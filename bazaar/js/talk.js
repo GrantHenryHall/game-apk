@@ -6,7 +6,7 @@ import { SHOPS } from './shops.js'; import { buzzWords } from './haptics.js';
 
 const TINT = ['#fffaf0', '#fff0d6', '#effaf4', '#fff0ee'];
 // when each word of a line is spoken, in seconds: an even pace, a breath at a comma, a longer one at a stop
-const pace = (w, k = 1) => { let t = 0; return w.map((x, i) => { const at = t; t += (.17 + Math.min(9, x.length) * .008 + (/[,;:]$/.test(x) ? .12 : /[.?]$/.test(x) ? .30 : 0)) * k; return at; }); };
+const pace = (w, k = 1) => { let t = 0; return w.map((x, i) => { const at = t; t += (.115 + Math.min(9, x.length) * .006 + (/[,;:]$/.test(x) ? .09 : /[.?]$/.test(x) ? .22 : 0)) * k; return at; }); };
 export class Talk {
   constructor(layer) { this.layer = layer; this.b = []; this.v = new THREE.Vector3(); const f = document.fonts; if (f && f.load) Promise.all([f.load('500 14px Alegreya'), f.load('italic 500 14px Alegreya')]).then(() => { for (const o of this.b) o.w = 0; }).catch(() => { }); }
   // how long a line needs: to be said, and then to be looked at once more
