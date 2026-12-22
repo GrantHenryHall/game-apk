@@ -1,0 +1,65 @@
+// Words in the air, and who is saying what to whom today.
+import * as THREE from '../vendor/three.module.min.js';
+import { rng, clamp, damp, dampAngle, TAU } from './util.js';
+import { ARCS, HINTS, PAIRS, PASSING, ABOUT_YOU, THOUGHT, CAST, BUYERS } from './stories.js';
+import { SHOPS } from './shops.js';
+
+const TINT = ['#fff5dc', '#ffdcae', '#d6f5ec', '#ffd6dc'];
+export class Talk {
+  constructor(layer) { this.layer = layer; this.b = []; this.v = new THREE.Vector3(); }
+  time(s) { return 1.25 + s.length * .056; }
+  // key replaces whatever that key was saying
+  say(key, who, text, { tint = 0, dur, prio = 1, cls = '', up = 0 } = {}) {
+    this.hush(key, true); const el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; const w = text.split(' '); w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = (i * .055) + 's'; el.append(s, ' '); }); this.layer.append(el);
+    const o = { key, who, el, t: 0, dur: dur || this.time(text) + .5, prio, up, w: 0, h: 0, a: 0, x: 0, y: 0 }; this.b.push(o); return o;
+  }
+  hush(key, quick) { for (const o of this.b) if (o.key === key && !o.out) { o.out = true; o.dur = Math.min(o.dur, o.t + (quick ? .18 : .45)); } }
+  has(key) { return this.b.some(o => o.key === key && !o.out); }
+  busy(p) { return this.b.some(o => !o.out && o.prio >= p); }
+  update(dt, cam, W, H, P) {
+    const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)); const live = []; for (let i = this.b.length - 1; i >= 0; i--) { const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w) { o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; } const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); let x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H; const near = a === P ? 1 : clamp((9.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5); const fade = Math.min(1, (o.dur - o.t) / .4, o.t / .1) * near * (o.prio < top ? .0 : 1); o.a = damp(o.a, fade, 9, dt); o.tx = clamp(x, o.w / 2 + 6, W - o.w / 2 - 6); o.ty = clamp(y, o.h + 14, H - 24); live.push(o); }
+    live.sort((a, b) => b.ty - a.ty); for (let i = 1; i < live.length; i++) for (let j = 0; j < i; j++) { const a = live[j], b = live[i]; if (a.a > .05 && Math.abs(a.tx - b.tx) < (a.w + b.w) / 2 && b.ty > a.ty - a.h - 2 && b.ty - b.h < a.ty) b.ty = a.ty - a.h - 2; }
+    for (const o of live) { if (o.t < .05 || !o.x) { o.x = o.tx; o.y = o.ty; } o.x = damp(o.x, o.tx, 14, dt); o.y = damp(o.y, o.ty, 14, dt); o.el.style.transform = `translate3d(${(o.x - o.w / 2).toFixed(1)}px,${(o.y - o.h).toFixed(1)}px,0)`; o.el.style.opacity = o.a.toFixed(3); }
+  }
+}
+
+export class Director {
+  constructor(life, world, talk, st) { this.L = life; this.w = world; this.T = talk; this.s = st; this.it = []; this.r = rng(Date.now() & 0xfffff); this.bark = 6; this.heard = 0; }
+  clear() { for (const i of this.it) this.strike(i); this.it = []; }
+  day(market) {
+    this.clear(); const s = this.s, r = this.r, d = s.day, used = new Set(['you']); s.arc = s.arc || {}; let wed = false;
+    for (const id in BUYERS) used.add(BUYERS[id].at); const sellers = ['tea', 'brass', 'attar', 'sandal', 'cotton', 'spice', 'silk', 'pearl'], front = new Set();
+    const L = r.shuffle(ARCS).sort((a, b) => (a.id === 'the wedding' ? -1 : 0) - (b.id === 'the wedding' ? -1 : 0) || ((s.arc[a.id] || {}).n || a.start) - ((s.arc[b.id] || {}).n || b.start)); let n = 0;
+    for (const a of L) { const q = s.arc[a.id] || (s.arc[a.id] = { i: 0, n: a.start }); if (d < q.n || n >= 8 || q.i >= a.beats.length) continue; const b = a.beats[q.i]; if (front.has(b.at)) continue; const vis = new Set(this.it.flatMap(x => x.who)); if (b.who.some(w => w !== 'YOU' && vis.has(w))) continue; if (a.id === 'the wedding' && q.i === 2) wed = true; front.add(b.at); n++; this.it.push({ arc: a.id, ...b, st: 0, i: -1, t: 0 }); q.i++; q.n = a.id === 'the wedding' ? d + 1 : d + (r.chance(.6) ? 1 : 2); if (q.i >= a.beats.length) q.n = 999; }
+    const free = r.shuffle(SHOPS.map(x => x.id).filter(x => !front.has(x) && !used.has(x) && !sellers.includes(x))), who = () => r.pick(['merchant', 'plain', 'clerk', 'muslim', 'marwari', 'parsi', 'woman']);
+    // hints: most are honest, some are not, and none is labelled
+    const G = r.shuffle(Object.keys(market)).sort((a, b) => Math.abs(market[b].f - 1) - Math.abs(market[a].f - 1)).slice(0, 6); G.slice(0, 5).forEach((g, k) => { const up = market[g].f > 1, tell = r.chance(.70) ? up : !up, at = free.pop(); if (!at) return; const l = r.pick(HINTS[g][tell ? 'up' : 'down']), h0 = k < 4 ? 5.5 : 9; this.it.push({ at, h: [h0, 15.5], hint: g, kinds: [who(), who()], who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); });
+    r.shuffle(PAIRS).slice(0, 7).forEach((l, k) => { const at = free.pop(); if (!at) return; this.it.push({ at, h: k < 3 ? [5.5, 12] : k < 5 ? [11, 17] : [16, 22], kinds: [who(), r.chance(.2) ? 'british' : who()], who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }); this.boot = true; return wed;
+  }
+  far(p, P, d = 19) { return Math.abs(p.z - P.z) > d || this.boot; }
+  stage(it, P) { // bring the actors on
+    const s = this.w.shops[it.at], own = it.who.filter(w => w === it.at || (w === 'broker2' && it.at === 'broker')); it.act = []; const list = it.kinds || it.who, out = list.filter(w => !own.includes(w) && w !== 'YOU'), k = this.L.keepers[it.at]; let j = 0;
+    for (const w of list) { if (w === 'YOU') { it.act.push(P); continue; } if (own.includes(w)) { const a = this.L.keepers[w]; a.busy = true; it.act.push(a); continue; } const a = it.kinds ? this.L.actor(null) : this.L.actor(w); if (it.kinds) { const b = this.L.actor('_'); Object.assign(a, b, this.dress(w)); } const solo = own.length && out.length === 1, x = solo ? clamp((k ? this.local(s, k) : 0) + .45, -s.w / 2 + 1, s.w / 2 - 1) : (out.length === 1 ? .3 : (j - .5) * 1.15) + (it.kinds ? this.r.f(-1.2, 1.2) * (j ? 0 : 1) + (j ? it.ox || 0 : 0) : 0); if (it.kinds && !j) it.ox = x + .57; const p = this.w.loc(s, x, 2.3 + (j % 2) * .12); this.L.place(a, p.x, p.z, s.yaw + Math.PI); it.act.push(a); a.busy = true; j++; }
+    const C = it.act.filter(a => a !== P); it.x = C.reduce((q, a) => q + a.x, 0) / C.length; it.z = C.reduce((q, a) => q + a.z, 0) / C.length; if (it.act[1] === P) { it.x = C[0].x; it.z = C[0].z; } for (const a of C) { const o = C.length > 1 ? C[C[0] === a ? 1 : 0] : P; if (a.keeper) continue; a.home = Math.atan2(o.x - a.x, o.z - a.z); a.yaw = a.home; } it.st = 1;
+  }
+  dress(k) { return this.L.dressAs(k); }
+  local(s, a) { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return (a.x - s.x) * c - (a.z - s.z) * n; }
+  strike(it) { if (!it.act) return; for (const a of it.act) { if (a.isPlayer) continue; a.say = 0; a.busy = false; if (!a.keeper) this.L.remove(a); } it.act = null; }
+  update(dt, P, hour, locked, night) {
+    let audible = false; const run = this.it.find(i => i.st === 2);
+    for (const it of this.it) {
+      const s = this.w.shops[it.at], D = it.act ? Math.hypot(it.x - P.x, it.z - P.z) : 99;
+      if (it.st === 0 && hour > it.h[0] - .5) { const vis = it.visit !== undefined ? this.w.shops[it.who[it.visit]] : null; if (this.far(s, P) && (!vis || this.far(vis, P, 16))) this.stage(it, P); else if (hour > it.h[1]) it.st = 4; }
+      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.6 : 7.2; if (hour >= it.h[0] && D < need && !locked && (!run || run.far)) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
+      else if (it.st === 2) {
+        it.far = D > 9.5; it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
+        for (const [k, a] of it.act.entries()) { const on = cur && cur[0] === k && it.t > .4; a.say = on ? 1 : 0; if (a.isPlayer) continue; a.talk = damp(a.talk || 0, on ? 1 : .05, 6, dt); const o = cur && cur[0] !== k ? it.act[cur[0]] : it.act[(k + 1) % it.act.length]; if (o && o !== a) { const y = Math.atan2(o.x - a.x, o.z - a.z); if (a.rig === 'sit') { let df = (y - a.home) % TAU; if (df > Math.PI) df -= TAU; if (df < -Math.PI) df += TAU; a.yaw = dampAngle(a.yaw, a.home + clamp(df, -.8, .8), 4, dt); } else a.yaw = dampAngle(a.yaw, y, 4, dt); } }
+        if (it.t <= 0) { it.i++; if (it.i >= it.say.length) { it.st = 3; it.t = 12; for (const a of it.act) a.say = 0; this.bark = Math.max(this.bark, 5); if (!it.far) { this.heard++; if (it.hint && this.r.chance(.45)) this.T.say('you', P, this.r.pick(THOUGHT.listen), { cls: 'mind', prio: 2 }); } } else { const [k, t] = it.say[it.i]; it.t = this.T.time(t) + .25; if (!it.far) this.T.say('scene' + k, it.act[k], t, { tint: k, prio: 2 }); } }
+      }
+      else if (it.st === 3) { it.t -= dt; for (const a of it.act || []) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .1, 3, dt); if (a.keeper) a.busy = false; } if (it.t < 0 && D > 18 && it.act) { this.strike(it); it.st = 4; } }
+    }
+    this.boot = false; this.bark -= dt; if (this.bark < 0 && !audible && !locked) { this.bark = this.r.f(5, 10); const C = this.L.walkers.filter(a => Math.hypot(a.x - P.x, a.z - P.z) < 5.2 && a.z < P.z + 3); if (C.length) { const a = this.r.pick(C), me = this.r.chance(.24), t = me ? this.r.pick(ABOUT_YOU[Math.min(4, this.s.stage)]) : this.pass(); a.say = 1; const o = this.T.say('bark', a, t, { prio: 1, tint: this.r.i(0, 3) }); setTimeout(() => { a.say = 0; }, o.dur * 1000); } }
+    this.audible = audible; return audible;
+  }
+  pass() { if (!this.pl || !this.pl.length) this.pl = this.r.shuffle(PASSING); return this.pl.pop(); }
+}
