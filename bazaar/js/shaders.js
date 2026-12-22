@@ -5,19 +5,19 @@ import * as THREE from '../vendor/three.module.min.js';
 export const U = { // shared by reference between every material
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(.5, .7, -.4) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() },
-  uFogDen: { value: .02 }, uRim: { value: new THREE.Color() }, uLampK: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 },
+  uFogDen: { value: .02 }, uMist: { value: 0 }, uRim: { value: new THREE.Color() }, uLampK: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 },
   uSM: { value: new THREE.Matrix4() }, uShadow: { value: null }, uCam: { value: new THREE.Vector3() }, uTex: { value: null },
   uHole: { value: new THREE.Vector3(0, 0, 0) }, uHoleR: { value: new THREE.Vector2(1, 1) }, uWind: { value: 1 }, uHero: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 const LAMPCOL = 'vec3(1.0,0.56,0.22)';
 
 export const LIGHT = /* glsl */`
-uniform float uTime,uFogDen,uLampK,uNight,uWet; uniform vec3 uSun,uSunCol,uSky,uGnd,uFog,uFogSun,uRim,uCam; uniform mat4 uSM; uniform vec4 uHero;
+uniform float uTime,uFogDen,uMist,uLampK,uNight,uWet; uniform vec3 uSun,uSunCol,uSky,uGnd,uFog,uFogSun,uRim,uCam; uniform mat4 uSM; uniform vec4 uHero;
 uniform highp sampler2DShadow uShadow;
 float sunShadow(vec3 wp, vec3 N){
   vec3 p=(uSM*vec4(wp+N*.07,1.)).xyz; vec2 e=abs(p.xy-.5)*2.; float edge=max(e.x,e.y); if(edge>1.||p.z>1.) return 1.;
-  float r=0.; const float t=1./2048.; p.z-=.0012;
-  r+=texture(uShadow,p+vec3(-.7,-1.2,0.)*t)*.25; r+=texture(uShadow,p+vec3(1.2,-.6,0.)*t)*.25; r+=texture(uShadow,p+vec3(.6,1.2,0.)*t)*.25; r+=texture(uShadow,p+vec3(-1.2,.6,0.)*t)*.25;
+  float r=0.; const float t=1./2048.; p.z-=.0014;
+  r+=texture(uShadow,p+vec3(-.6,-1.6,0.)*t); r+=texture(uShadow,p+vec3(1.6,-.6,0.)*t); r+=texture(uShadow,p+vec3(.6,1.6,0.)*t); r+=texture(uShadow,p+vec3(-1.6,.6,0.)*t); r+=texture(uShadow,p+vec3(-2.4,-1.9,0.)*t)*.5; r+=texture(uShadow,p+vec3(2.2,1.9,0.)*t)*.5; r+=texture(uShadow,p+vec3(1.8,-2.4,0.)*t)*.5; r+=texture(uShadow,p+vec3(-1.8,2.4,0.)*t)*.5; r/=6.;
   return mix(r,1.,smoothstep(.86,1.,edge));
 }
 float clouds(vec2 p){ p=p*.045+vec2(uTime*.012,uTime*.007); float a=sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9+1.)); a+=.5*sin(p.x*6.3+p.y*4.1); return smoothstep(-.9,.25,a); }
@@ -37,9 +37,11 @@ vec3 shade(vec3 alb, vec3 N, vec3 wp, float ao, float gloss, vec3 lamp, float em
   c+=alb*emis*uNight*vec3(3.4,2.0,.95);
   return c;
 }
-vec3 fogged(vec3 c, vec3 wp){
-  vec3 q=wp-uCam; float d=length(q); q/=d; float f=1.-exp(-pow(max(d-15.,0.)*uFogDen,1.35)); f*=mix(1.,.72,smoothstep(0.,14.,wp.y));
-  float s=pow(max(dot(q,uSun),0.),3.); return mix(c,mix(uFog,uFogSun,s),clamp(f,0.,.96));
+vec3 fogged(vec3 c, vec3 wp){ // clear at your feet, gold and white further up the street
+  vec3 q=wp-uCam; float d=length(q); q/=d; float s=pow(max(dot(q,uSun)*.5+.5,0.),3.); vec3 col=mix(uFog,uFogSun,s);
+  float f=1.-exp(-pow(max(d-36.,0.)*uFogDen,1.3)); f*=mix(1.,.80,smoothstep(0.,14.,wp.y));
+  if(uMist>.01){ vec2 m=wp.xz*vec2(.13,.075)+vec2(uTime*.030,uTime*.018); float w=sin(m.x*2.1+sin(m.y*1.7+uTime*.05)*1.3)*sin(m.y*2.6+sin(m.x*1.3)*1.6)*.5+.5; w=w*.62+.38*(sin(m.x*5.3+m.y*3.1+uTime*.06)*sin(m.y*6.1-m.x*2.2)*.5+.5); float far=smoothstep(34.,66.,d); f=1.-(1.-f)*(1.-uMist*w*w*(.16+.62*far)*exp(-max(wp.y,0.)*.17)); }
+  return mix(c,col,clamp(f,0.,.94));
 }
 `;
 const SWAY = /* glsl */`
@@ -68,13 +70,17 @@ void main(){ vec3 p=position;
 uniform highp sampler2DArray uTex; in vec2 vUv; flat in float vL; out vec4 o; void main(){ ${cut ? 'if(texture(uTex,vec3(vUv,vL)).a<.45) discard;' : ''} o=vec4(1.); }`
     : LIGHT + (cut ? HOLE : '') + /* glsl */`
 uniform highp sampler2DArray uTex; in vec2 vUv; in vec3 vN,vP,vLamp; in vec4 vCol; flat in vec3 vMat; flat in float vL; out vec4 o;
-void main(){ ${cut ? 'hole();' : ''} vec4 t=texture(uTex,vec3(vUv,vL)); ${cut ? 'if(t.a<.45) discard;' : ''}
+void main(){ ${cut ? 'hole();' : ''} vec4 t=texture(uTex,vec3(vUv,vL)); ${cut ? 'float cov=clamp((t.a-.42)/max(fwidth(t.a),.02)+.5,0.,1.); if(cov<.02) discard;' : ''}
   vec3 tint=vCol.rgb*vCol.rgb; vec3 alb=${cut ? 't.rgb*tint' : 'mix(t.rgb,t.rgb*tint,t.a)'}; vec3 N=normalize(vN); ${cut ? '' : ''}
   float g=vMat.x; g=g>.8?g:max(g,uWet*.42*smoothstep(.2,1.,N.y)); float sh=sunShadow(vP,N);
   vec3 c=shade(alb*mix(1.,.72,uWet*(1.-g)),N,vP,vCol.a,g,vLamp,vMat.z,sh); ${cut ? 'c+=alb*uSunCol*max(dot(-N,uSun),0.)*sh*.55;' : ''}
-  o=vec4(fogged(c,vP),1.); }`;
-  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms, vertexShader: vs.replace(/uniform float uTime,uWind;/, 'uniform float uTime,uWind;'), fragmentShader: fs, side: depth && cut ? THREE.DoubleSide : THREE.FrontSide });
+  o=vec4(min(fogged(c,vP),vec3(5.)),${cut ? 'cov' : '1.'}); }`;
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, alphaToCoverage: cut && !depth, uniforms, vertexShader: vs.replace(/uniform float uTime,uWind;/, 'uniform float uTime,uWind;'), fragmentShader: fs, side: depth && cut ? THREE.DoubleSide : THREE.FrontSide });
   return m;
+}
+
+export function signMaterial(tex) { // painted boards: always readable, day or night
+  const m = worldMaterial({}); m.uniforms.uTex = { value: tex }; m.fragmentShader = m.fragmentShader.replace('o=vec4(min(fogged(c,vP),vec3(5.)),1.);', 'vec3 b=t.rgb*(1.02-uNight*.34); c=mix(c,b,.72); o=vec4(mix(c,fogged(c,vP),.45),1.);'); return m;
 }
 
 export function groundMaterial(LAY) {
@@ -82,17 +88,17 @@ export function groundMaterial(LAY) {
     glslVersion: THREE.GLSL3, uniforms: U,
     vertexShader: /* glsl */`in vec4 aCol,aLamp; in float aMix; out vec3 vP,vLamp,vN; out vec4 vCol; out float vMix; void main(){ vP=position; vN=normal; vCol=aCol; vLamp=aLamp.rgb; vMix=aMix; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: LIGHT + /* glsl */`uniform highp sampler2DArray uTex; in vec3 vP,vLamp,vN; in vec4 vCol; in float vMix; out vec4 o;
-void main(){ vec2 q=vP.xz; // a gray road that sixty years of carts, feet and monsoons have been over
+void main(){ vec2 q=vP.xz; // a dust road that sixty years of carts, feet and monsoons have been over
   float n=texture(uTex,vec3(q*.045,${LAY.earth}.)).g, n2=texture(uTex,vec3(q.yx*.23+.3,${LAY.earth}.)).g, n3=texture(uTex,vec3(q*vec2(.62,.40)+.7,${LAY.earth}.)).g, cxz=3.*sin(q.y*.037+.4)+1.3*sin(q.y*.081+1.)-2.2, u=q.x-cxz, au=abs(u);
-  vec3 alb=vec3(.205,.196,.184)*(.74+n*.18+n2*.24+n3*.16);
-  float dust=smoothstep(.7,3.3,au+(n-.45)*3.8+(n2-.45)*2.8)*.92; dust=max(dust,smoothstep(.50,.72,n*.62+n2*.42)*.66); vec3 earth=mix(vec3(.300,.215,.140),vec3(.36,.28,.195),n3)*(.80+n2*.40); alb=mix(alb,earth,dust);           // dust drifts in from the edges
-  float rut=0.; for(int i=0;i<4;i++){ float o=(i<2?-.95:.95)+(i%2==0?-.62:.62), w=o+sin(q.y*.21+float(i))*.10; rut+=exp(-pow((u-w)*(7.+n2*5.),2.)); } alb*=1.-.30*min(rut,1.)*(.35+n3*1.1); alb=mix(alb,earth*1.05,min(rut,1.)*.22*n);                                                       // where the wheels go
-  float st=smoothstep(.62,.80,sin(q.x*1.7+sin(q.y*.9)*1.3+4.)*sin(q.y*.83+cos(q.x*1.1)*1.5)*.5+.5+(n3-.5)*.35); alb*=1.-st*.34;                                                                                                      // old stains: water, oil, tea
-  float fleck=step(.985,fract(sin(dot(floor(q*13.),vec2(12.98,78.2)))*43758.5)); alb=mix(alb,vec3(.46,.36,.20),fleck*.55*smoothstep(.8,2.6,au+n));                                                                                   // chaff and straw
+  vec3 alb=mix(vec3(.262,.190,.132),vec3(.352,.266,.190),n)*(.70+n2*.34+n3*.24);                                                      // packed earth, pale and warm
+  float dust=smoothstep(.9,3.4,au+(n-.45)*3.2+(n2-.45)*2.4)*.8; vec3 earth=mix(vec3(.350,.262,.182),vec3(.430,.335,.242),n3)*(.80+n2*.34); alb=mix(alb,earth,dust);        // finer dust lies along the edges
+  float worn=smoothstep(.60,.78,n*.55+n2*.5)*(1.-dust*.7); alb=mix(alb,vec3(.190,.158,.130)*(.7+n3*.7),worn*.55);                                             // where the old metalling shows through
+  float rut=0.; for(int i=0;i<4;i++){ float o=(i<2?-.95:.95)+(i%2==0?-.62:.62), w=o+sin(q.y*.21+float(i))*.10; rut+=exp(-pow((u-w)*(7.+n2*5.),2.)); } alb*=1.-.34*min(rut,1.)*(.35+n3*1.0);                                                       // where the wheels go
+  float st=smoothstep(.62,.80,sin(q.x*1.7+sin(q.y*.9)*1.3+4.)*sin(q.y*.83+cos(q.x*1.1)*1.5)*.5+.5+(n3-.5)*.35); alb*=1.-st*.30;                                                                                                      // old stains: water, oil, tea
+  float fleck=step(.985,fract(sin(dot(floor(q*13.),vec2(12.98,78.2)))*43758.5)); alb=mix(alb,vec3(.60,.48,.28),fleck*.5*smoothstep(.8,2.6,au+n));                                                                                   // chaff and straw
   float pud=smoothstep(.60,.74,sin(q.x*.9+sin(q.y*.43)*1.7)*sin(q.y*.37+cos(q.x*.5))*.5+.5+n*.1); float wet=clamp(uWet*(.55+pud*.45),0.,1.); vec3 N=vec3(0.,1.,0.);
   if(uWet>.01){ vec2 c=fract(q*1.6)-.5; vec2 id=floor(q*1.6); float s=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5); float t=fract(uTime*1.3+s); float rr=length(c+vec2(s-.5,fract(s*7.)-.5)*.4); N.xz+=normalize(c+1e-4)*sin((rr-t*.42)*60.)*smoothstep(.06,.0,abs(rr-t*.42))*(1.-t)*.5*uWet; N=normalize(N);}
   float sh=sunShadow(vP,vN); alb*=mix(1.,.55,wet); vec3 c=shade(alb,N,vP,vCol.a,mix(.08,.62,wet),vLamp,0.,sh);
-  c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(1.03,1.,.95),.66*(1.-dust*.9)*(1.-uNight*.55)); // the light may be golden; the road stays gray
   vec3 V=normalize(uCam-vP); vec3 R=reflect(-V,N); vec3 e=fakeEnv(R); float fr=.10+.9*pow(1.-max(dot(N,V),0.),3.); c=mix(c,c*.6+e*vCol.a*.9+vLamp*vLamp*uLampK*vec3(3.,1.5,.5),wet*fr);
   vec2 hd=(vP.xz-uHero.xy); c+=alb*uHero.w*exp(-dot(hd,hd)*.35)*vec3(1.,.72,.42);
   o=vec4(fogged(c,vP),1.); }`,
