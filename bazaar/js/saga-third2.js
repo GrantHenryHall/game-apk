@@ -15,7 +15,7 @@ You need not make that face. It is a long time ago. It is twenty-three years, ne
 Nobody else would draw from it. It was a year before they would touch it. They were walking to the tank, with children, in the heat. I got tired of looking at it. I came out, I let down the rope, and I drank it in front of them. It was perfectly good. It was a little salt. Somebody had to say that it was only water.
 Is that a bell? No. Go on, go and shout, you have got a chest. Go up toward the tower, they have all gone down to the sea, everybody goes to the sea. And if you find him you are to bring him here first, he will be thirsty. Tell him that I will not say one word about the frog.
 
-# well.4 | day 11 | after trunk | sets jamna.told | call You. Were you the one who sent him to me?
+# well.4 | day 11 | to 16 | after trunk | sets jamna.told | call You. Were you the one who sent him to me?
 Did you send him here? The locksmith?
 >No. He told me about it. I did not tell him what to do.
 He came at six, when there is nobody about. He had put on a clean shirt. Twenty years I have known that man, he comes every morning with one bucket, he says, if it is not a trouble. He puts down the rope tidily. He never takes the last of it. I used to think, there is somebody who was well brought up. And he stands there, on the third step, he knows that one, and he says, I opened the trunk.
@@ -40,7 +40,7 @@ About locks. I do not listen. He was telling me about one that is for two keys, 
 I am fifty-one years old. I have a bad hip. I have told him that it is a sensible thing to put in a third bucket, on the pulley, because there are four new families, and he is going to do it on Sunday. That is all that it is. What are you smiling at? Put your own foot down on that step and see how you like it.
 
 @locks
-# locks.2 | day 6 | sets trunk | call Please, sit down. I would like to ask you to be my box for a moment.
+# locks.2 | day 6 | to 10 | sets trunk | call Please, sit down. I would like to ask you to be my box for a moment.
 You asked me a question, the other day, when I had your lamp in my eyes. Whether I had always asked them. I said no, and I asked you to put down the lamp. That was discourteous. I would like to finish it.
 >You do not owe it to me.
 No. But you are quiet, and I have noticed that things go into you and one does not hear them fall. I was nineteen. I had come down from Aligarh, I had been here for a month, in a shed behind the corn store. I was so good, brother! You cannot think how good I was. I used to walk along the road, and I could hear them, all the locks in all of those doors, like birds. And there came to me a man, very polite. He said, I have an old trunk, I have lost the key.
@@ -76,7 +76,7 @@ In the time it takes to say it. And afterward it will have been opened. That is 
 =>There are eleven on that sill.
 =So there are. I will tell you what I shall do. I will put my tools away, one by one, and roll them up. I am very slow about it. And if you have not said anything by the time I tie the string, you will take it home shut, and I will have had the pleasure of not opening it. There. That is the last one. It is a pretty box. If ever you should want it, it is the third point of the star. You need only breathe in.
 
-# locks.4 | day 13 | after trunk | sets taj.sign | call Come and look at my sign. My son is furious.
+# locks.4 | day 13 | to 16 | after trunk | sets taj.sign | call Come and look at my sign. My son is furious.
 I have had it altered. Can you read it from there?
 >It says, I can open. And then there is a patch.
 I had him paint out anything. He told me it was the best word in it. He said, father, it is what brings them in. I said, that is what I have against it.
@@ -87,7 +87,7 @@ I drank it. I stood in the shop there. It was two gallons, brother, I was at it 
 I have noticed that the third step of hers is lower than the rest. Have you noticed it? It has always worried me. She goes up and down there with that hip. I was thinking that if a person were to come along very early, with a bit of dressed stone, before anybody is up. It is only an inch and a quarter. I have measured it. You do not think that she would mind?
 
 @quilts
-# quilts.2 | day 6 | sets no.fund | call Come and hold the other end, brother. I have got something to ask you, and I cannot do it standing still.
+# quilts.2 | day 6 | to 14 | sets no.fund | call Come and hold the other end, brother. I have got something to ask you, and I cannot do it standing still.
 Take the corner. It is only Mr. Kapadia. Now, that teacher, your Miss Mehta, she was here, and she asked me for the old forms. I have kept them all. And she sat there on the trunk, and she looked at the stamps, and she got pinker and pinker, and she said, oh, it is only for a sum. And she cannot tell a lie, that one, she does it like somebody walking in another woman's shoes. What is it that she has found?
 >You should ask her.
 I am asking you, because you will not go pink. You go sort of flat. There is no fund. Is there?
@@ -101,7 +101,7 @@ You have let go of Mr. Kapadia.
 >I am sorry.
 Pick him up, he has got no feeling in that leg. Now, I will not ask you who it is. I only want to know if he is ill. If it is only that he is ill, that is different. Then somebody ought to send him something.
 
-# quilts.3 | day 12 | sets shankar.letter | call Read this to me. I have got my hands full. No, I have not. Read it anyway.
+# quilts.3 | day 12 | to 15 | sets shankar.letter | call Read this to me. I have got my hands full. No, I have not. Read it anyway.
 Harilal has been here. He would not sit. He had it inside his cap, he put it down on Mrs. Desai and he ran. He is a grown man! He ran down my steps like a boy who has broken a window. Read me what it says, I have read it, I want to hear it in trousers.
 >It says, my dear Rukmini, light of my house. By the time that this is in your hand the wide sea will lie between us, but the heart is a poor sailor and stays at home.
 No, no, not that one. That one I have got. That came in the ordinary way, it came on the Saturday, I know it by heart. It is very fine. I never could hear him in it. The other sheet. That is the one Harilal wrote down, when he was talking, before he made it nice. He has had it in a drawer.
@@ -127,7 +127,7 @@ Well, he had one. He had three helpings. Gauri did her trick for him with the ti
 Now, you see that there? I have got it pinned out on the floor. There is the sock, that goes in the center. I have the bit of paper with the brick on it, I have stitched that in behind, where it will not show. There is a hair of mine. There is a corner off the bellows, Vishnu let me have it. And do you know, it is enough. I had always thought that one needed a whole shirt.
 
 @inlay
-# inlay.2 | day 8 | sets ardeshir.box | call Warm. Oh, you are very warm today. Come away from the door.
+# inlay.2 | day 8 | after thebox | sets ardeshir.box | call Warm. Oh, you are very warm today. Come away from the door.
 You have been to see that weeping merchant. You have been standing in front of a star with sixteen points.
 >How do you know?
 Your thumb has been on the third one. You are rubbing it with your finger. It has a burr, I never took it off, it was a Friday. So. It has turned up. I have been in to see it once a year, you know, I go in and I ask him the price of a chandelier. I look at it from the side. I say, good morning, madam.
@@ -137,7 +137,7 @@ Nineteen hundred and four. He came on the Monday, he was as dry as a stick, he h
 She came in on the Wednesday like a bird into a kitchen. She had you with her, in a manner of speaking, it was out to there. She said, has my husband been here about a secret? I said, madam, I could not say. She said, good, then I would like to have one too, and it has got to be behind his, and it must be opened by somebody who is not being careful at all. I said, but that is impossible! She said, is it? And she took one of my biscuits.
 I was three weeks over it. I have made a clock that can bow. I have never had such trouble. How do you make a drawer which keeps shut for a careful man? I will tell you, because it was the best thing that I ever did, and nobody has seen it. No. I shall not tell you. Cold. Cold. I am as cold as a fish. You go and find out first what is in his.
 
-# inlay.3 | day 12 | sets mother.list | call Hot! Hot! Put it down before you drop it. No! Drop it!
+# inlay.3 | day 12 | after thebox | sets mother.list | call Hot! Hot! Put it down before you drop it. No! Drop it!
 You have got it with you. You have had it open. You have found one drawer, you pressed and you were patient, and now you have been at it for two days with a hairpin.
 >There is nothing there to press. I have tried all sixteen.
 Of course you have. You did it in order. You are his son. Now stand up. Hold it out in front of you. What are you afraid of?
@@ -160,7 +160,7 @@ When did she?
 Hm. I see. Well! That is much better than hair. Have a biscuit. Take two. You are standing on the cushion.
 
 @gems
-# gems.2 | day 6 | sets emerald | call Sh. It is you. It is the merchant with the tired foot. Is that door shut?
+# gems.2 | day 6 | to 10 | sets emerald | call Sh. It is you. It is the merchant with the tired foot. Is that door shut?
 Is it shut? Did you hear the latch? You cannot trust that latch.
 >It is shut.
 Sit there where I can hear you. That wheel is out of true today, or it is my wrist. Since that business in the road I have been thinking. That boy, he had never done a thing wrong, and they broke him. And I have, and nobody has laid a finger on me. I will tell you about the finest stone that I ever had in my hand.
@@ -189,7 +189,7 @@ Oh, that is clever. That is very clever! I tell everybody that I have left my gl
 Would he? I have not been insulted for a year, they are so gentle with me, I thought that I was dying. Which side of the road is it on? Wait. Do not take my arm! You go in front, and you walk so that I can hear you. Put your feet down. I will follow the one that is tired.
 
 @stars
-# stars.2 | day 6 | sets lucky.day, sank.joshi | call You are going to ask me about a wedding, and I am going to be embarrassed.
+# stars.2 | day 6 | to 10 | sets lucky.day, sank.joshi | call You are going to ask me about a wedding, and I am going to be embarrassed.
 Sit. The left. I have been asked to find a day for Kantilal Mehta's girl. The teacher. It is to a railway man, from the audit, a decent quiet person with a mother. I have been through the whole of June. It is a beautiful month. There is hardly an hour in it that you could not get married in.
 >Then you have given them one.
 I said, the twenty-sixth. I said it, and I saw that I had put a blot. I will be frank with you. I do not choose days any more, I have not for some years, I tell them, everything until noon is favorable, on the whole. I find lost things. I do umbrellas. They think that I am being modest. I did choose one. I have the paper here, under the mat, that is what you trip over.
@@ -199,7 +199,7 @@ It was a Friday. Vithaldas had come to me, he had one leg in his trousers. He sa
 They had tickets for the Wednesday! That ship got to Rangoon in five days, it had a band on board. I have been over it, and I have been over it. I thought that there must be some mistake in the figures. I had other people look at it, I sent it to a man in Benares, I told him that it was for a christening. He wrote back, my dear colleague, it is perfect.
 It is perfect! That is what is the matter! If I had made a mistake, then I could mend it. There it sits. It was the luckiest day in seven years. The next time that you see that girl, would you ask her something for me? Ask her if she wants to be married. It is not in the almanac. I never thought to look.
 
-# stars.3 | day 12 | sets joshi.wife | call You did not trip! You were going to trip!
+# stars.3 | day 12 | to 12 | sets joshi.wife | call You did not trip! You were going to trip!
 I moved the mat. I took out the paper from under it. It is most disturbing, people come in here now quite upright.
 >What have you done with the paper?
 My wife has it. She is back! She came on the Tuesday. I had worked out that it would be the Thursday, there was no doubt about it, I had put on a clean shirt for the Thursday. She walked in at that door and I was in my vest, eating out of the pot. She said to me, is that the bullock's dish?
@@ -211,7 +211,7 @@ I said, no. She said, well, then.
 That is all. She put it in with the kindling. I have studied this for thirty years, I have written to Benares! And do you know that I slept? I did not get up for the conjunction. I have told that schoolmistress that she can have her evening whenever she likes. She asked me if tomorrow was a lucky day for it. I said, madam, tomorrow there will be thunder, the harmonium has not been played for fifteen years, and nobody knows his part. I should take an umbrella. She laughed! I never knew that she could do that. She has got quite a loud one.
 
 @letters
-# letters.2 | day 6 | sets fund.letters | call My dear Sirs. Gentlemen. No. Sit down, I am addressing nobody.
+# letters.2 | day 6 | to 9 | sets fund.letters | call My dear Sirs. Gentlemen. No. Sit down, I am addressing nobody.
 To the Honorable Secretary, the Relief Fund. Sir. No. My dear Sir. You have not yet. No! How do you ask a person who does not exist why he is late?
 >You know that there is no fund.
 Close that. Who told you? Was it that teacher? She has been in here with her sums, she looked at my shelf. Look at this. Look at the back of it. You will see there is a hand, with a finger, not known at this address. Do you know how many of those I have? I have a hundred and seventy-eight. Every month Rukmini comes in, she sits there, she says, Harilal, thank them nicely, and I do. I send it to the Fort. And about nine days after it comes back to me.
@@ -223,7 +223,7 @@ Who has?
 I wrote it! That is not. Well. Yes. I suppose that I sometimes take one down. Of an evening. There is a very good one about a goat.
 You see, I had thought, when she stopped, I mean, when the money did, that I should have to say something. I have been sitting here since Tuesday. I have sold four hundred condolences. I can do grief for you in three weights. And I look out of that window, there is my own wife going across the yard, she goes slowly, with her hand in the small of her back. It will be any day now. We were married for twelve years, we had stopped speaking of it. And I have not said one word to her about it. I have only noticed that I am correcting her more.
 
-# letters.3 | day 10 | sets savita.letter | call Dear husband. No, do not go. I have to read this to somebody.
+# letters.3 | day 10 | to 10 | sets savita.letter | call Dear husband. No, do not go. I have to read this to somebody.
 I have had a customer. It was in all that rain. She came in with her veil down to here, she sat where you are, she was very large, she took up the stool and some of the air beside it. She put down two annas. She says, write me a letter. I said, to whom, madam? She said, it is to my husband. He is a man who cannot be told things.
 >It was your wife.
 I did not know it! I swear to you, I had my head down, I was cutting the pen. I said, where does he live? She said, he is a step and a half away. I wrote that. I thought, that is rather good. And then I smelled the soap.
@@ -235,7 +235,7 @@ And she says, put, I am frightened. Put, that I know he is as well, because ther
 I could not do it. I had blotted it, all down the one side. I said, madam, I will bring it up to you. And she said, you had better, I have paid for the delivery.
 So there it is. It has got my own name on it. I have been holding it since four o'clock. I have written nine thousand of these, brother, and I never knew what it was like, on this end. It is so heavy! How do they open it? How do people stand it? I have only got to go up those stairs. There are fourteen of them.
 
-# letters.4 | day 11 | sets put.a.brick | call I have got a bad line on my conscience. It is the best line that I ever saw.
+# letters.4 | day 11 | to 11 | sets put.a.brick | call I have got a bad line on my conscience. It is the best line that I ever saw.
 You knew Shankar? No, you would have been too small. He was the harmonium. He came in on the Thursday, at about seven at night, he had a face like a lantern, he told me that he was sailing in the morning, and would I put down something for his wife? He had never done it before. He sat on his hands.
 >What did he say?
 I had not been at it long. I was very full of myself, I had the moon in every letter. He says, tell her that I have got the cabin over the engine. And I put, the wide sea will lie between us. He says, tell her to eat. I put, the heart is a poor sailor. He was very much struck with that, he asked me how I had thought of it. And then he looks out of there, for a good while, and he says, put. I do not want to go. I am ashamed about the bed, I said that I would mend the leg. Put a brick.
@@ -245,7 +245,7 @@ I wrote it down. I always take it down as they say it. And I said to him, my fri
 It is here. It is in the drawer, with the hand on top, and the finger. I look at it when some young fellow comes to me and says, Harilal, make it a bit finer. After yesterday I cannot. You see, now I have had one. I went up those stairs. She said to me, it is about time. I had been carrying a letter for a day, with the moon nowhere in it, and I sat on the edge of our bed, and I howled.
 I shall have to take it round to her. Rukmini. I have thought that I might leave it on the step. I have thought that I might get somebody else to write a note to go with it.
 
-# letters.5 | day 14 | sets sitara.born | call Shah! Brother! What do you say? What does a person say?
+# letters.5 | day 14 | to 15 | sets sitara.born | call Shah! Brother! What do you say? What does a person say?
 It is a. She is. I have had no. Sit down! I cannot find the chair.
 >I heard it on the stairs. It is a girl.
 In all that thunder! They were calling out those names, over there, one could hear it when the wind dropped. I was out on the landing. Moti-ma put me out, she said that I was describing it. And there was the thunder, and it stopped, and there was this other noise. I said, what is that? I thought that it was a gate! And the old woman put her head round, and she says, well, come in, do you want it in writing?
@@ -257,7 +257,7 @@ There is a form. I have got to fill it in for the municipality, by noon. There i
 I am going to write it now. Hold down the paper, would you, my hand is. It is six letters. How do you make an S?
 
 @things
-# things.2 | day 8 | sets thebox | call You are Shah. You are that Shah. Come round by the side. No, come in by the front.
+# things.2 | day 8 | not thebox | sets thebox | call You are Shah. You are that Shah. Come round by the side. No, come in by the front.
 Come in by the front, please. It is a point of honor with me. I told you that I had never heard of anybody called Shah. I put a helmet on you. I have not slept.
 >You need not tell me anything.
 You are so kind! It is terrible when people are kind. I say no more. It was your father. You will want to sit down on something, take the bishop. It was in nineteen twelve, about this season. Now, everybody comes to me by the side. They have a shawl up, they cough. They say that they are looking for the tram. And I hear the front door. It has a bell on it, I had not heard that bell for years, I dropped a soup plate. And in walks a thin man in a black cap in broad daylight. He says, good afternoon. My name is Manibhai Shah. I have come to sell something, because I need the money.
@@ -279,8 +279,9 @@ He took one of them. He told me that I had better keep the other, on account of 
 Now they all come. They stand there and they say it right out. They say, I need the money. I had a lady, she said it as if she were jumping into a tank. There, that is all, and nobody had died of it! I give more. I cannot help it. I shall be ruined. Mind the diver, he is not for sale. I have grown fond of him.
 
 @clay
-# clay.2 | day 8 | sets horse | call Ha! You held on to your hat. You have not got a hat. Come round to the back, out of this.
-Come in under here, it's the only thing on this street that won't blow over. That's him. Go on, he doesn't bite.
+# clay.2 | day 8 | to 13 | sets horse | call Ha! You held on to your hat. You have not got a hat. Come round to the back.
+[!d9] Come in under here, it's the only thing on this street that won't blow over.
+That's him. Go on, he doesn't bite.
 >He is very big.
 He's the best that ever came out of this yard, and it wasn't me who did it. That's my mother's. I was only treading the clay for her. Look at that neck! Look at how he's got his ears, he's heard something. I've been trying to do those ears for years, and mine always look as if they were listening to me.
 >Why is he still here?
@@ -303,12 +304,12 @@ What would I say! I said, what do you suppose they do, count? I had to go and bl
 Push! He's stuck on the rail. Not there, you'll have his leg off! It's a pity you can't see your own face. All right, all together. My mother always said to me that they'd come for him. She said, somebody will come for him, he's got his ears up.
 
 @sweets
-# sweets.2 | day 7 | sets refused, sank.ladkaka | call Son. Come in, come in from that. Have you found him? Have something hot.
+# sweets.2 | day 7 | to 13 | sets refused, sank.ladkaka | call Son. Come in, come in from that. Have you found him? Have something hot.
 [!d8] Eat that. You cannot shout on nothing. I have sent out four trays, there are people out there that I have never seen before, they are all calling him and they do not even know what he looks like. He has got eleven annas on my book. I went to look at it. Marbles, it says, and then I had put, jalebi, for a bird.
-[d8] He is home, he has been in here, he has had nine. I could not stop him. I had all day yesterday to look at my book, he has eleven annas in there. Jalebi, it says, for a bird.
+[d8] He is home, he has been in here, he has had nine. I could not stop him. I had all of that day to look at my book, he has eleven annas in there. Jalebi, it says, for a bird.
 >You never say no to them.
 No.
-I did it one time, son. I am going to tell you, because I have been standing here for two days with nobody to talk to but the syrup. There was a man called Shankar. He played the harmonium, he had long fingers, he was always wiping them. He owed me for sweets, he owed thirty rupees. It had been going on since his wedding. And I was not like this. I was a careful man! I had a brother who was in trouble, and I had just had somebody run off, I had said to my wife, that is the finish of it.
+I did it one time, son. I am going to tell you, because I have been standing here with nobody to talk to but the syrup. There was a man called Shankar. He played the harmonium, he had long fingers, he was always wiping them. He owed me for sweets, he owed thirty rupees. It had been going on since his wedding. And I was not like this. I was a careful man! I had a brother who was in trouble, and I had just had somebody run off, I had said to my wife, that is the finish of it.
 >And he came in to ask for more time.
 He came in to ask me for thirty more! It was the Thursday. He said, Ladkaka, there is a chance for me to get away on that ship, but I do not want to go. My wife is not well in the mornings. If you would let me have thirty, just to get to the end of the month, then I need not take it. He had got his cap in his hand. And I said, Shankar, I have been a fool for long enough. I shut the book. I was proud of it! I went home and I told my wife, I said it to him straight out, and she said, good.
 So he went on the boat.
@@ -327,7 +328,7 @@ Forty-one rupees and nine annas. And we were going down it, and he has his finge
 So that is two of us. He says that he has found it is a good deal lighter with a handle at each end. And then he ate a pound and a half, and he said to put it in the book.
 
 @tower
-# tower.2 | day 6 | sets bhola.asked | call Can you keep a secret? Is it true that you never say anything?
+# tower.2 | day 6 | to 6 | sets bhola.asked | call Can you keep a secret? Is it true that you never say anything?
 Is it true? Kusum says you never say anything to anyone. She says you've got it all written down.
 >I say something now and then.
 But if it was a secret? If it was somebody's life? Come here. Down here. It's Kutub. That's the brown one, the one who isn't in the book. He's gone. He didn't come in last night, he always comes last, he waits till they've finished and then he walks in like he's the landlord. And I know where he is! I heard him. I put a bell on his leg, it's off a cat. He's on the tower of the Victoria, up on the top. He's got himself caught, I think, there's wires and everything. And he's got nobody, he's not anybody's.
@@ -348,7 +349,7 @@ They'd say no! They'd say, it's only a bird. They always say that. It's only a. 
 =>I am trying to think what would be the best thing.
 =He hasn't got time for that. He's got a bell on, and there's a hawk. I'm not going to say anything else. I'm just going to look at you till you forget that I told you. There. Have you forgotten?
 
-# tower.3 | day 9 | sets bhola.home | call I'm not allowed to come down. I'm not allowed to do anything. Come up here!
+# tower.3 | day 9 | to 11 | sets bhola.home | call I'm not allowed to come down. I'm not allowed to do anything. Come up here!
 I'm not allowed off this step till I'm twelve. Everybody has hit me. Jamna-ben hit me and then she held on to my ears and then she hit me again.
 >And how is Kutub?
 He's in the book! I put him in the book. He's forty-five. He's had a bath. He'd only got the bell stuck in a gutter, if I hadn't put it on him he'd have been all right. That's what's called ironical, Leela-ben said. She said it, and then she had to go out of the room.
@@ -363,7 +364,7 @@ He's in the book! I put him in the book. He's forty-five. He's had a bath. He'd 
 [bhola.quiet] Well, you can say it now. You've got to say a thing so that I can practice believing you.
 Did you hear about the kings? I did them all, on Tara's back, with my eyes shut. I left out a William. She says there was a bit in the middle where I was singing, and I wasn't, that was her. And do you know what you can see from up there? When it blew off? You can see all of it. You can see our street, and that street, and your one, and there's people on all of them, and they were all standing still, and they all had their faces this way up. I thought something had happened.
 
-# tower.4 | day 12 | sets bhola.box | call I've got a job. I've got two jobs. Do you want to look at Delhi?
+# tower.4 | day 12 | to 14 | sets bhola.box | call I've got a job. I've got two jobs. Do you want to look at Delhi?
 He left it to me. Kadar-kaka did. He'd put a bit of paper in it, it said, for the boy with the voice like a crow. That's me! Everybody cried, and Behram-kaka said that it was a professional insult.
 >Do you know how to work it?
 There's a string. It sticks at Benares, you've got to lean. I'm going to do it properly when they let me, they've got it with flowers on now. I've been practicing it up here. See Delhi, see Agra! The pigeons don't like it.
@@ -385,22 +386,23 @@ There's just the steps. And the dog. I'd had that old man in it for a week! I ne
 Kusum says it's the damp. Do you think that it's the damp?
 
 @midwife
-# midwife.2 | day 9 | sets mother.birth | call Feet first! Sit by me. I have got a lamp, and nobody to look at.
-Sit on the step. No, close, I cannot be shouting on a holiday. Look at them all with their little lights. I have had my hands on every one of those behinds.
+# midwife.2 | day 9 | to 12 | sets mother.birth | call Feet first! Sit by me. I have got nobody to look at.
+Sit on the step. No, close, I cannot be shouting.
+[!d10] Look at them all with their little lights. I have had my hands on every one of those behinds.
 >You were going to tell me about the night that I was born.
 Was I? I told you, you were a horror. What do you want? You want to know about her. They always come round to it, the big quiet ones, they say, was it a hot night? It was hot. She was a small thing with a crooked tooth. She made jokes. I do not hold with it, you want your breath. She says to me, about the nineteenth hour, Moti-ma, I think that he has changed his mind. I said, he cannot, there is only the one way out. She said, tell him that there is a sale on.
 >I never knew that she was funny.
 Nobody told you? What did they tell you?
 >That she was very good. That she had suffered.
 Good! She bit me! She had a mouth on her like a boatman, once it got going. Your father was out there on the stairs, he had gone through all of the lamps, and she would shout out to him, Mani, what time is it? And he would shout it back to her. To the minute! It was the only thing that he could think of to do, and I tell you, it was a help. She says, he is never wrong, you know. I am having the only thing in this family that was ever late. And when you did come out, and I had hit you, and you frowned, I put you there, on her. She looked at you, and you looked at her. She said, I beg your pardon, were you busy?
-What? What is it? You have got something in your eye. That is oil, it is these lamps.
+What? What is it? You have got something in your eye. That is only smoke.
 >What did you wash me in?
 In my bowl. My blue one. It was my mother's, I washed everybody in it. And she would not give it back! She was up and about, I went round there, she says, he likes it. He has got it on his head. I let her have it. I thought, I will get it off her when she has finished with him.
 Where is it?
 >My clerk keeps his pencil shavings in it.
 In my bowl! Four hundred babies! You bring that here. You wash it, and you bring it. I have got a big one coming, up there, over the letter-writer's, any night now, and she is thirty-four, and it is lying all across. I would like to have my bowl.
 
-# midwife.3 | day 14 | sets bowl.used | call Eighteen hundred and seven! Come here. Give me your arm, I have been up all night.
+# midwife.3 | day 14 | to 15 | after mother.birth | sets bowl.used | call Eighteen hundred and seven! Come here. Give me your arm, I have been up all night.
 Seven pounds, and feet first. Feet first! There has not been one of those since you.
 >It went well?
 It went like a cart up a hill! She was at it from noon. And there is that fool on the landing, saying, it is as if a flower. I put him out. I had the thunder, I had the lamp going out, and there is somebody ringing a bell and shouting names. I was up to here. I said to that girl, now you listen to me. I had one that was lying like this, he is twenty-two now and he sells weights. His mother told him that there was a sale on. And she laughed! She laughed so much, and it turned. Round it came, like a fish. I felt it go under my hand.
@@ -412,7 +414,7 @@ I know what they are calling her. I have been sitting here thinking about it. I 
 Here, take it. Take the bowl. I have rinsed it. No, you keep it, I am eighty, what do I want with it? There will be somebody who will want to put it on his head.
 
 @khadi
-# khadi.2 | day 9 | sets vasudha.out | call Oh, good. Somebody to tell. Come in, mind the constable, he is spinning.
+# khadi.2 | day 9 | to 11 | sets vasudha.out | call Oh, good. Somebody to tell. Come in, mind the constable, he is spinning.
 Did you know that they give you a number? I was three hundred and eleven. I kept wanting to tell people that it was prime.
 >Were they rough with you?
 They were embarrassed. They put me in with a very large woman who had hit her brother-in-law with a pump. She told me that I had nice hands. I sat on my bench, and I waited to feel noble, and all that I felt was that I wanted to wash my hair. And I thought about that boy. I had told him where to stand.

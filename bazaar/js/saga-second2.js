@@ -2,7 +2,7 @@
 import { read } from './saga-read.js';
 export const SECOND2 = read(`
 @edward
-# edward.2 | day 4 | sets strip | call Come round to the back. I have got something that nobody has paid to see.
+# edward.2 | day 4 | to 13 | sets strip | call Come round to the back. I have got something that nobody has paid to see.
 Sit on the bucket. I am going to show you nineteen seconds.
 >Of what?
 I took it myself! I had a camera for one week, the man wanted it back. I went down to the quay, I was going to do the sea. And there was a crowd of theater people getting on board a boat, all with flowers on. I thought, that will do. There. Now look. I have to go slowly or it tears.
@@ -23,7 +23,7 @@ Then it was him, after all?
 >He is not crying. He has got something in his eye. He is laughing, look at his shoulders. The other one has just told him that he has missed the boat.
 Run it again. Get off that bucket, I want to sit down.
 
-# edward.3 | day 8 | sets alliance | call Whisper. If they hear me from next door I will have to be polite to them.
+# edward.3 | day 8 | to 14 | sets alliance | call Whisper. If they hear me from next door I will have to be polite to them.
 You know what they are saying? They are going to pull me down as well. The both of us, him and me, with the same hammer! One big hall, two thousand seats, and a machine that talks. I went over there. I have not been inside of that place in nineteen years.
 >What did Sundarlal say?
 He was at his mirror. He said, ah, the lantern slides. I said to him, good morning, the wax fruit. We always begin so. And then he moved a hat off the chair. I sat down on it. It has got one leg shorter, he had it made for the king in the second act so that he would look uneasy.
@@ -64,7 +64,7 @@ What an uncomfortable question. You must have been a horrible child. Because he.
 >You said that you had not gone yourself.
 Did I? The lamp is smoking. We will have to stop there.
 
-# natak.3 | day 9 | sets bapu, sank.sundar | call Do not look at me. I have not got anything on my face.
+# natak.3 | day 9 | to 12 | sets bapu, sank.sundar | call Do not look at me. I have not got anything on my face.
 Sit behind me, please. You can have me in the mirror. I do not do this without paint, as a rule, I feel as if I had come out without my skin.
 >I can come tomorrow.
 Tomorrow I will be somebody else. You asked me a thing the other night, and I had trouble with the lamp. I was to have gone, in that ship. I was down for the best cabin. And on the Thursday there was a quarrel. It was about a billing. It was how large my name should be on a poster, in Rangoon, where nobody can read it. They had made me the same size as Amrit Naik.
@@ -102,7 +102,7 @@ I threw a pot of cold cream at him. It was a good throw. It went into his ear. T
 Is that my bell? No. That will be the string. If you touch that string there, it rings in the box and he writes it down.
 
 @hoarding
-# hoarding.2 | day 5 | sets hoarding.kamala | call Is she there? Is she still there? Do not point!
+# hoarding.2 | day 5 | to 10 | sets hoarding.kamala | call Is she there? Is she still there? Do not point!
 Is she still there?
 >Your wife? She is at the bottom of the ladder.
 What has she got with her?
@@ -126,7 +126,7 @@ I do not know what to do when it moves.
 >He says that he does not know what to do when it moves.
 ~kamala: The man is an idiot. Tell him that there is fish. Tell him it is on the table, and it is not going to come up a ladder.
 
-# hoarding.3 | day 11 | sets wall | call Hey! Shoulders! How do you draw a man if nobody knows what he looked like?
+# hoarding.3 | day 11 | to 14 | sets wall | call Hey! Shoulders! How do you draw a man if nobody knows what he looked like?
 Come up here. Only to the third rung. I have got a question for you, I cannot shout it.
 >You have painted out the lemonade.
 She was peeling. They paid me until June, let them sue me. Do you know how much wall that is? That is ten men and a woman side by side, at four feet each, from the knee up. I have been round to the houses. I said, have you got a photograph? They have got two between them, and in one of those he is in a crown and a beard.
@@ -152,7 +152,7 @@ He has got a pot of blue in his hand. I gave him a good one. I put his ear on la
 Biscuits. I have got to live. But she is going to have her own nose on. I have told them, it is that nose or you can find somebody else.
 
 @costume
-# costume.2 | day 6 | sets gold, sank.mehrun | call Mm. Shut the curtain. The girls are out.
+# costume.2 | day 6 | to 11 | sets gold, sank.mehrun | call Mm. Shut the curtain. The girls are out.
 Hold this end. I only talk when they are out, they think that I was born at fifty with a mouth full of pins.
 >Shall I take those from you?
 No. If I take them out I will say too much. You have been asking about that ship. They tell me that you do not say anything, you just stand there and people fall into you. They had forty-one costumes with them. Mine. It was the entire stock. My husband had been dead for one year, I had two girls, and one in here. I had dressed them all, the king and the villain, I did the wings for that boy. And I said to Vithaldas, I must have some security. It was business! What was I to do? I had to eat.
@@ -169,7 +169,7 @@ What?
 It is the best I ever bought. It has never lost its color.
 >She would have liked to know that.
 
-# costume.3 | day 12 | sets costume.gift | call Hold out your arms. No, do not ask me. Hold them out.
+# costume.3 | day 12 | to 20 | after gold | sets costume.gift | call Hold out your arms. No, do not ask me. Hold them out.
 Arms. Turn. Mm. I knew it. It is too long in the sleeve, you have been standing with your elbows in.
 >What is it?
 It is a coat. Be quiet. I have had that cloth for fifteen years, there was one length left over, I never cut it. It was too good for a king. Zubeida wanted it for the Moghul. I said, you leave that alone, it is waiting for somebody.
@@ -178,11 +178,11 @@ Who said anything about a bridegroom? Did I say that? Rashida, did you hear me s
 >What sort of gold is it?
 I went round to that jeweler. He is an old man, I asked him, did you melt all of it, that time? He said, madam, it was fifteen years ago. And he went away into the back and he looked in some tin. He keeps the ends. There was about this much. A bead, off a clasp. I had him draw it out into thread, he said that it was the thinnest that he had ever done. It goes twice round the left wrist. Now you can say something.
 >I do not know what to say.
-Good. Then mind the pins, and take it off slowly. Shirin! Where is that child? There are eleven of them who want dressing for tomorrow and one of the queens has let out her own gusset. You see what it is like. Do I look like a woman who has got time to stand here? Go away. Do not fold it! You hang it!
+Good. Then mind the pins, and take it off slowly. Shirin! Where is that child? There are eleven of them who want dressing and one of the queens has let out her own gusset. You see what it is like. Do I look like a woman who has got time to stand here? Go away. Do not fold it! You hang it!
 
 @tache
-# tache.2 | day 4 | sets mustache | call Psst. Sir. I've sold it four times tonight, but you can have it for nothing.
-Everybody's telling it tonight. It is the lamps. I've had a clerk in here, and he told me the whole of it, he had the sinking and the thief, he'd even got the mustache. He said, it was a big red one! I couldn't say anything. I was standing there biting my hand.
+# tache.2 | day 4 | to 13 | sets mustache | call Psst. Sir. I've sold it four times this week, but you can have it for nothing.
+Everybody's telling it. I've had a clerk in here, and he told me the whole of it, he had the sinking and the thief, he'd even got the mustache. He said, it was a big red one! I couldn't say anything. I was standing there biting my hand.
 >You know about the mustache.
 Know about it! Between the two of us. I sold it to him.
 >To Vithaldas?
@@ -207,7 +207,7 @@ He was so interested! He said, how much? I said, a bag. He says, what did I do w
 And I began to laugh, and I was crying, I had it running down here, and there was nothing to catch it. That's what they're for, sir. I never knew that. Forty-one years old. I could put it in the window. It keeps the soup out, and it keeps this in.
 
 @magic
-# magic.2 | day 7 | sets berth.given, sank.magic | call Senhor? Is that you? Come nearer to the lamp.
+# magic.2 | day 7 | to 11 | sets berth.given, sank.magic | call Senhor? Is that you? Come nearer to the lamp.
 [!d8] Stand near to the lamp, so that I may see who it is that I am deceiving. Have they found the little boy?
 [!bhola.found] >Not yet. They have been calling since five.
 [!d8] I went as far as the tank. I called.
@@ -236,8 +236,8 @@ I taught it to her. I sat there on the bed for an hour, among all those dead peo
 There is something in your collar, senhor. Permit me. No, it is only a leaf. I did not put that there.
 
 @rockets
-# rockets.2 | day 6 | sets rockets.father | call DON'T COME IN! All right. Come in. Walk like a cat.
-Sit there. I've got a quarter of an ounce of something in that saucer, and I don't know what it'll do. Did you hear it, yesterday? The bang?
+# rockets.2 | day 6 | to 13 | sets rockets.father | call DON'T COME IN! All right. Come in. Walk like a cat.
+Sit there. I've got a quarter of an ounce of something in that saucer, and I don't know what it'll do. Did you hear it, that day? The bang?
 >There was a stick. I did not hear a bang.
 It wasn't one of mine. That's what they're saying, they had the police round here at six o'clock, they said that somebody threw a squib at the horses. I said, count them! I've got every squib in this shop written down. I had to stand there and count squibs with a sergeant. And my FATHER came out in his vest and he told them the whole story of the relief of Mafeking.
 >Did he hear any of it?
@@ -250,7 +250,7 @@ Now go and stand behind that door. If it works I'll call you, and if it doesn't 
 
 # rockets.3 | day 14 | sets blue | call IT WAS BLUE! Did you see it? Tell me you saw it!
 DID YOU SEE IT?
->Last night? After the names?
+>After the names?
 I had one. I'd only got enough for the one. I went up there on the roof of the Victoria, in that rain, with it under my skirt. I was waiting for the thunder to get out of the way. I'd told them, don't look for it, it might not be anything. And I had my father there, he'd got hold of the chimney. I lit it. And I thought, that's it, it's damp, nine years, it's gone fsss.
 >I saw it.
 What color was it?
@@ -263,7 +263,7 @@ He can't have heard anything because there wasn't anything to hear. He was looki
 I'm going to do a wheel now. It's for a christening, it's all pink. I don't mind. I've got the recipe on the wall, look, you can't read it, I had wet hands. I'm not selling that one. There was a man who came by this morning, he'd give me fifty rupees. He wanted it for a tooth powder.
 
 @drums
-# drums.2 | day 6 | sets drums.left | call Come in slowly. You are walking like a man who has seen something.
+# drums.2 | day 6 | to 14 | sets drums.left | call Come in slowly. You are walking like a man who has seen something.
 Sit. Do not tell me that you are sorry, I have had that all day. They come in on the one foot, sorry, sorry, sorry, like a cart with a bad wheel.
 >I have been at the hakim's. He is keeping it in water.
 I know. I was there. I took hold of it, before they had put the splints on, I had to know. I have been holding that hand for two years. I could tell you every bone, I have shouted at them all. There were four that did not know me.
@@ -288,7 +288,7 @@ He cannot do anything yet. It comes in just after it should. Every time, just be
 Again, I said. Do it again. Do not make it better.
 
 @circus
-# circus.2 | day 3 | sets tara.down | call Don't ask. Everyone's asked. I'm not going up.
+# circus.2 | day 3 | to 7 | sets tara.down | call Don't ask. Everyone's asked. I'm not going up.
 I'm not going up. You can go and tell them. You can put it in the newspaper.
 >I had not asked.
 No. You didn't. Sit on that, then, it's only wet. Uncle's told everybody it's the wind. It isn't the wind, I've been up in worse than this with a fever. Have you got anything to eat?
@@ -315,7 +315,7 @@ It was horrible. It was going like a skipping rope. You know I told you there is
 Oh, he told me all about pigeons! He went on and on. He'd got it buttoned up in his shirt. He says to me, are you scared? I said, yes. He says, me too, do you want to hold Kutub? So we had half a bun each and I held it. And then I said, now you get on my back, and you shut your eyes and you tell me the kings of England, slowly. He got as far as the Georges, he had to go back. He'd left out a William.
 Nobody clapped. Did you hear that? I got to the end, I'd got hold of the pole, and there were I don't know how many people down there, and there wasn't one that clapped. I thought, now they're learning.
 
-# circus.4 | day 12 | sets tara.paper | call Did you know about the paper? In his hat? Did you?
+# circus.4 | day 12 | to 16 | sets tara.paper | call Did you know about the paper? In his hat? Did you?
 He's told me. Uncle has. He got down on his knees, in the ring, he had the red coat on. I thought that he was rehearsing.
 >What did he tell you?
 You know what. It's on your face. Everybody in this whole street knows things and they walk round me as if I was a hole. He had a paper. It said not to go. And he couldn't read it, and he put it in his hat, and he went and had his dinner. And my mother and father were on that boat. He says to me, it was me who killed them, Tara. And then I asked him, what's for supper?
@@ -339,7 +339,7 @@ I got it wrong, you see. I'd thought, they were nobody. I thought, they were jus
 You've got crumbs on your front. That's the first time that I've ever seen you with anything on your front.
 
 @damoo
-# damoo.2 | day 6 | sets damoo.shrunk | call Four lions! Sir. Step in. There is no performance.
+# damoo.2 | day 4 | to 7 | sets damoo.shrunk | call Four lions! Sir. Step in. There is no performance.
 There is no performance. I have hung up a board. INDISPOSED, it says. I had to ask the baker how to spell it.
 >Because of Tara?
 She sits there with the horses. She won't look at me! I bring her the milk, and she says, thank you, Mr. Damodar. MISTER! I had that child in my hat, sir. When she had the measles I sat up for nine nights doing the voices of all the animals. I did a giraffe.
@@ -351,7 +351,7 @@ I was going to! I was going to tell her when she was ten. And then she'd got the
 I saw them go. I have been standing underneath those knees for thirteen years. I tell people it's art, I say, observe the poise! And I'm down there with my hand on the rope, and I'm saying to God, take the lion. Take the horses. I'd offered Him the whole circus, sir, by about the middle, every night. And she'd get to the other end, and I would take it all back again. I suppose that He has noticed.
 Three lions. I don't know what I'm saying. You haven't seen anybody going by with a basket of, no. It's just that she likes a mango, and I looked, and it's a bad year for them. I will tell you, there's more to it than Kolhapur. There is a thing in this hat. I'm not going to tell you what it is. I only want to have said to somebody that there is a thing in this hat.
 
-# damoo.3 | day 11 | sets hat, sank.damoo | call Sir. Can you read? I mean, can you read English?
+# damoo.3 | day 11 | to 11 | sets hat, sank.damoo | call Sir. Can you read? I mean, can you read English?
 You read English. I've seen you, you read that board at the bank. Come in here, behind the horse. She's asleep. No, not the horse, Tara.
 >What have you got there?
 It's my hat. I have had it for sixteen years. I've had it relined twice, and I took this out, and I put it back in again. I want you to read it to me. I want you to do it in a small voice.
@@ -379,7 +379,7 @@ She calls me Uncle. It's not Mister. It's only that she says it as if she was pu
 I only wanted to tell somebody. Bat. I'd always thought that when I learned it, it would be something about the lions.
 
 @akhara
-# akhara.2 | day 6 | sets bhima.stood | call Good morning. Please, you must excuse my face.
+# akhara.2 | day 6 | to 10 | sets bhima.stood | call Good morning. Please, you must excuse my face.
 Please, it is only the left side. It looks worse than it is. I have been thrown by experts.
 >I saw you there. You were standing in front of them.
 I do not know how that was. I had gone out for almonds. They were all sitting down in the road and there was a space, and I thought, somebody ought to stand there. I am very bad at being hit. I mean that I am no good at not hitting back, it has been my profession since I was twelve years old. You feel a man's weight come, and your hands go by themselves.
@@ -391,7 +391,7 @@ Somebody hit me on it. I will tell you what I minded. The mill manager came yest
 Water. It is very good water. The boys have been kind about it. They have not made the joke. They came this morning, they all did their squats, and nobody looked at my face, and then little Tukaram says, guruji, what were you muttering? I said, when? He said, when they were hitting you. We were by the wall. You were saying something.
 I told him that I was praying. I would not like you to think that I tell lies as a rule.
 
-# akhara.3 | day 11 | sets bhima.poem | call Would you please stand where I can see you? I am going to do something foolish.
+# akhara.3 | day 11 | to 13 | sets bhima.poem | call Would you please stand where I can see you? I am going to do something foolish.
 There are nine of them in there. I have told them to come early. I said that I would show them a new hold.
 >And will you?
 In a way. Please to look at this. Is it legible? I have written it out large. I could not sleep, the old man had died, Kadar, with his box. He used to let me look for nothing, when I was a boy, and I was so big already that I had to lie down on the ground. And I thought, he had one, and he never sang it. He told people that it was there, at the back. He only showed it to them on the last evening. I thought, that is me. That is just what I am going to do.
@@ -409,8 +409,8 @@ You said that about leaned.
 You were. Yes. You will stay at the back, please? You need not do anything. Only if I should stop, if you would cough. They tell me that you have a very good cough. What was it that he used to say, the old man, before the first one? Put your face there, child. Bend.
 
 @bakery
-# bakery.2 | day 5 | sets all.night | call I'm up. I'm up. You've found me out. I was thinking.
-Did it wake you, that whistle? It didn't go. That is what woke everybody. I had the trays out, and it got to be ten to six and there wasn't any whistle, and I stood there holding a loaf. You don't know how loud a thing is.
+# bakery.2 | day 5 | to 13 | sets all.night | call I'm up. I'm up. You've found me out. I was thinking.
+[!d6] Did it wake you, that whistle? It didn't go. That is what woke everybody. I had the trays out, and it got to be ten to six and there wasn't any whistle, and I stood there holding a loaf. You don't know how loud a thing is.
 >I was going to ask you about something that you said. Two men who went by here all night.
 Did I say that? It'll have been about three o'clock. I say things at three. It was a long time ago, I'd only just stopped being afraid of the oven.
 >You counted them seven times.
@@ -434,10 +434,10 @@ There's a light on, and somebody in a white cap. That wrestler told me. He said 
 Do you know who's been past? Old Shah's clerk. In his good coat. Twenty-five to four, and he was going down to look at the water, and he was talking to himself. I nearly said, where are you off to? I nearly asked him. I'm getting to be like everybody else.
 
 @harmonium
-# harmonium.2 | day 8 | sets reed, sank.vishnu | call Quickly, shut the door. It is howling in the key of nothing.
-Is it still blowing? I have stuffed cotton in the keyhole. It goes up a third when it comes round the cinema. I shall go out of my mind.
->They have got the boy down.
-I know. I heard nothing. It was the most beautiful thing that I have heard in this street in forty years, four hundred people, and they were not making any noise. I went out and I stood in it with my eyes shut. And then some fool dropped a bucket.
+# harmonium.2 | day 8 | to 12 | sets reed, sank.vishnu | call Quickly, shut the door. It is howling in the key of nothing.
+[!d9] Is it still blowing? I have stuffed cotton in the keyhole. It goes up a third when it comes round the cinema. I shall go out of my mind.
+[!d9] >They have got the boy down.
+[!d9] I know. I heard nothing. It was the most beautiful thing that I have heard in this street in forty years, four hundred people, and they were not making any noise. I went out and I stood in it with my eyes shut. And then some fool dropped a bucket.
 >I came to ask you about that one. With the dust on it.
 I knew that you would. You look at it. Everybody else looks at the varnish. It is not in for repair. I told you, it is ten minutes' work, and I have not done it, and I am not going to do it. It belonged to a man named Shankar. He played for the Victoria. He had it off me new, he paid for it in installments, two rupees, one rupee, once he brought me a fish.
 >He was drowned with the others.
@@ -448,7 +448,7 @@ It is a thing one says! I said, it is only a buzz, nobody will hear it over a sh
 >And you have never touched it.
 Once a year I put one finger on it. In March. It buzzes. I have spent my life going round after people with an oil can, I cannot eat my dinner if there is a tap. And that is the one sound in the world that I will not have mended. Do not lean on the lid.
 
-# harmonium.3 | day 13 | sets reed.mended | call Listen to this. Do not say anything. Only tell me if you hear it.
+# harmonium.3 | day 13 | to 13 | sets reed.mended | call Listen to this. Do not say anything. Only tell me if you hear it.
 There. What did you hear?
 >One note. It was clear.
 There was no buzz?
@@ -463,8 +463,8 @@ It has gone to the theater. It is to be played tonight. She knows one tune, her 
 Well! He was wrong as well, then! He had been playing it wrong for years, and I never knew. I have got to sit there tonight, in the third row, and listen to it.
 
 @teeth
-# teeth.2 | day 9 | sets gas | call Mr. Shah. There is nothing wrong with your teeth. Sit down in any case.
-You may keep your mouth shut. It is I who am going to open mine. It is a public holiday, and my nurse is out.
+# teeth.2 | day 9 | to 11 | sets gas | call Mr. Shah. There is nothing wrong with your teeth. Sit down in any case.
+You may keep your mouth shut. It is I who am going to open mine. My nurse is out.
 >Is it one of the books?
 It is the third from the left, the summer of nineteen eleven. I have been thinking about your question. You asked me whether I ever told them. I have never had a reason to, until I put out a lamp for this festival. I had written a label for it, so that nobody should mistake it for a professional sign, and that Miss Mehta stopped, and read it, and asked whether I was any good at percentages. We talked for an hour. She told me about eleven money orders. And I went upstairs, and I took down number three.
 >What is in it?
@@ -488,7 +488,7 @@ He sends me stamps for my nephew. He came in, he had asked to have the wrong too
 Now, I have something here for you to see. I am rather pleased with it. You remember that I put out a lamp, and I had to put a label on it, private, not a clinic? The old gentleman with the shoes, he stopped, he is always stopping. He read it, and he asked me, where are you from? I drew myself up. I said, Mazagaon. And he said, oh, how nice, which end? I was so unprepared that I told him. He used to steal guavas from the house next door. Over the coconuts! He remembers my father. He says that he had an excellent laugh. I never once heard my father laugh, Mr. Shah. I have written that down. In English.
 
 @peep
-# peep.2 | day 4 | sets kadar.sings | call Is that the big child? Come here. Night is the best time for it.
+# peep.2 | day 4 | to 4 | sets kadar.sings | call Is that the big child? Come here. Night is the best time for it.
 Bend. I have got a lamp behind it, for the night market, it brings out the moon. See Delhi, see Agra! It wants the dark. You can see what my father was trying to do.
 >Your voice is tired.
 It is an old rope. I have a cough that comes and sits on it. No, no, I must sing, there are children. If I do not sing they look at the edges. Do you want to hear something? They are all telling that ship tonight. The one with the players in her. They come up here to me and they say, Kadar, have you got a slide of it, with the waves? With people in the water? I could have made a fortune. They were very put out.

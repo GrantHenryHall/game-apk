@@ -2,7 +2,7 @@
 import { read } from './saga-read.js';
 export const THIRD = read(`
 @well
-# well.1 | day 1 | sets jamna.met | call Mind the step. The third one is lower.
+# well.1 | day 1 | to 10 | sets jamna.met | call Mind the step. The third one is lower.
 Mind the third step. It is lower than you think. Everybody thinks that it is the same as the others.
 >Thank you. Is this your well?
 It is nobody's. It is my rope.
@@ -39,7 +39,7 @@ Was that it? You know her, then. You take it. You are going that way.
 How should I know what you should say to people? Tell her that it was under the ledge. Tell her that I did look. Hoy! Not with the spade! You will have the whole side in!
 
 @locks
-# locks.1 | day 1 | sets taj.met | call Please, come in. It is not locked. People always laugh at that.
+# locks.1 | day 1 | to 5 | sets taj.met | call Please, come in. It is not locked. People always laugh at that.
 It is not locked. You were going to knock. I ask everybody to forgive the sign, my son painted it, it says that I can open anything. I would have left out the anything.
 >Is it not true?
 It is quite true. That is what I have against it. Would you hold up the lamp for me? A little to this side. This is a strongbox from the Customs, the man who had the key has gone to live with his daughter. There are six levers in there. I put this in, and I ask them. You do not force it. Any fellow with a hammer can force it. I say to the first one, brother, how long have you been standing there, are you not tired? There. He is sitting down.
@@ -53,7 +53,7 @@ Every week. They come in, and they say, it is my own box, I have lost the key. A
 Third one. Fourth. He is a stubborn fellow. No. I did not always ask them. Would you put the lamp down now, please? I can do the rest in the dark.
 
 @quilts
-# quilts.1 | day 2 | sets orders.late, shankar | call Come and hold up the other end, brother. I have only got two arms.
+# quilts.1 | day 2 | to 11 | sets orders.late, shankar | call Come and hold up the other end, brother. I have only got two arms.
 Take that corner. Now walk back. Further. There, is she not beautiful? That is the whole of old Mrs. Desai. That is what she was married in, that is her cooking, that is the blue she had on when the Prince went by, and this bit here with the ink on it, she had gone to vote. It was only for the dairy, but she went.
 >You make them out of the clothes of people who have died.
 I make them for the ones who have not! What are they going to do with them all? They keep them in a trunk with neem leaves. They open it up once a year, and it smells, and they have a cry and shut it. So I say, give it to me. And then they have got her on their feet every night in the cold weather. Her son says that it even snores. Move your hand, you are on her knee.
@@ -87,7 +87,7 @@ I said to him, warm. I do not tell people. If you tell them, then it is a cupboa
 Did I tell you?
 
 @gems
-# gems.1 | day 1 | sets panna.met | call Sh. Whoever you are. Stand still.
+# gems.1 | day 1 | to 10 | sets panna.met | call Sh. Whoever you are. Stand still.
 Sh.
 >I only wanted to
 Sh! There. No, she has gone. What do you want? Is that Popat?
@@ -105,7 +105,7 @@ You do not cut round it. You find out which way it is leaning. Now that is your 
 Who is? Popat? When was this?
 
 @stars
-# stars.1 | day 1 | sets joshi.met | call You will trip on that mat. There. I did tell you.
+# stars.1 | day 1 | to 11 | sets joshi.met | call You will trip on that mat. There. I did tell you.
 You were going to trip on that mat.
 >You might have said so before.
 I did say it before. I said it, and then you came in. That is all that anybody can do. Sit down, on the left, the right leg of that one is not reliable. What was the hour of your birth?
@@ -121,7 +121,7 @@ She is at her brother's. She is there for a rest. There is nothing in the chart 
 You see? They all of them say that. And afterward they come back, and they say, Joshi, how did you know?
 
 @letters
-# letters.1 | day 1 | sets harilal.met | call Respected sir. No. Dear brother. No. You, there!
+# letters.1 | day 1 | to 5 | sets harilal.met | call Respected sir. No. Dear brother. No. You, there!
 Dear sir. Respected sir. To the light of my. No. Sit down, sit down, what is it to be? I have a love at two annas, a debt at three, and a condolence, that is one anna, they are generally short.
 >I do not need a letter.
 That is what they say who need the four-anna one. I can do it so that she will cry. I can do it so that he will pay. I did one for a man last week to his landlord, about a drain, and the landlord came round here in person, he wanted to know who the poet was.
@@ -137,9 +137,9 @@ What about them?
 I do not. I. Well, one lives here. One is on the spot. There is nobody that I would, my wife is just up there, she is a step and a half away, I can hear her putting down the pan. One does not write to a person about a pan. Let us see, now. Esteemed sir. Your shoulders are those of a man with something on his mind.
 
 @things
-# things.1 | day 3 | sets abdeali.met | call Good day. You did not see me. I did not see you.
+# things.1 | day 3 | to 7 | sets abdeali.met | call Good day. You did not see me. I did not see you.
 You have not seen me and I have not seen you. That is how it is done here. What have you got under your coat?
->Nothing. I came in out of the rain.
+>Nothing. I only came in to look.
 Oh, thank goodness. Then I need not look away. I am always looking away, I have got a permanent crick in the neck from my delicacy. You are a buyer, then. It is much less painful. Please. Look at everything, it would all like to be looked at.
 >Is that a diving suit?
 From the harbor works. The gentleman does not need it. I say no more about it. That chandelier is from a house on Malabar Hill, very good people, they told everybody that it had gone to be cleaned. That was in nineteen nineteen. That pram, now. No, we will not speak of the pram.
@@ -165,7 +165,7 @@ I made my cousin's boy a cat once. It came up to here. What about you, then? You
 So are you. You've got clay on your nose. No, don't. It suits you. It's the first thing that I've seen on you that wasn't ironed.
 
 @sweets
-# sweets.1 | day 1 | sets ladkaka.met | call Son! Open your mouth.
+# sweets.1 | day 1 | to 14 | sets ladkaka.met | call Son! Open your mouth.
 Open. Quick, while it is hot. Well?
 >It is very good.
 What is it? Is it the cardamom? Is there too much?
@@ -181,7 +181,7 @@ You have still got his name! He would come down at noon, in one shoe, calling ou
 He is on page one. I never turn back that far. Here. Take two more for the road. That one is for you, and that one is for whoever you meet.
 
 @tower
-# tower.1 | day 1 | sets bhola.met | call Don't move! There's one on your head.
+# tower.1 | day 1 | to 5 | sets bhola.met | call Don't move! There's one on your head.
 Don't move! There's one on your head. She only wants to see. That's Begum. She's the third cleverest.
 >Is she going to stay there?
 She'll go in a minute. If you'd got a hat on she wouldn't have. We don't like hats. I've got forty-four, and there are nineteen just visiting, and one that comes and goes, he's brown, I don't put him in the book. My grandfather had a hundred and ten but there was a hawk. Do you want to know how they know where home is?
@@ -209,7 +209,7 @@ I said, there is one extra. Is that a sweet you have got there in your hand? Is 
 No. You never did.
 
 @khadi
-# khadi.1 | day 3 | sets vasudha.met | call Come in, do. He gets so bored if nobody comes.
+# khadi.1 | day 3 | to 4 | sets vasudha.met | call Come in, do. He gets so bored if nobody comes.
 Come in. Sit where he can see you, will you? By the window. He has written nothing since breakfast, and I feel responsible.
 >Who has?
 The constable, over there, beside the drain. That is Shinde. He has been set to watch me since February. He has to put down everybody who goes in and out, and what they are carrying. He is not very good at spelling, so if you have got a long name, say it to him slowly when you leave.

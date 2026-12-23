@@ -20,7 +20,7 @@ What are you doing?
 >I was going to fetch the shoe. Somebody will want it.
 Wait. I will come along with you. You take that side, and I will do this one. There must be another one somewhere, there generally is.
 
-# leela.6 | day 6 | sets leela.engaged | call You may come in. They are drawing a cow. You had better congratulate me.
+# leela.6 | day 6 | to 6 | sets leela.engaged | call You may come in. They are drawing a cow. You had better congratulate me.
 I am going to be married. You had better congratulate me, everybody has. The man with the milk did it first, I had to ask him what for.
 >I. Congratulations.
 Thank you. That makes nineteen.
@@ -62,7 +62,7 @@ Is that how it is done? All right. I will take this side. Mr. Shah, if I say any
 Which left?
 >Yours.
 
-# leela.8 | day 8 | sets leela.slept | call Sh. They are asleep. All forty-one, I have given them a holiday, and nobody will go home.
+# leela.8 | day 8 | to 8 | sets leela.slept | call Sh. They are asleep. All forty-one, I have given them a holiday, and nobody will go home.
 Sit on that one, it is only the infants' bench. You will have your knees in your ears.
 >Is he asleep too?
 He is under my table. He has got that bird with him. I have been told that it is against six different regulations. Look at them all. I said, you may go home, and Kusum said, we would rather stay here and see that he does not go anywhere. So they have been guarding him. They dropped off one at a time, like that, like candles.
@@ -88,9 +88,9 @@ Would you? I thought that you would say the other. I had got it all worked out, 
 Hm. Forty-one swans. That is twelve rupees and thirteen annas. That is nearly three months of Poona.
 >I thought that you had stopped saving for it.
 I know that I have. I found that I had put it into the tin again this morning. It is a habit. It is like you and the horse, one gets attached to a figure.
-Mr. Shah. What did you mean by it? On Thursday, or whenever it was. You said, congratulations. I have been thinking about it, on and off. You have quite an exact way of talking, as a rule. If somebody says to you that it is a warm day you look up at it first.
->I did not mean anything by it.
-No. That is what I had thought. It was the first time that I ever heard you say a thing which was not so.
+[leela.engaged] Mr. Shah. What did you mean by it? When I told you. You said, congratulations. I have been thinking about it, on and off. You have quite an exact way of talking, as a rule. If somebody says to you that it is a warm day you look up at it first.
+[leela.engaged] >I did not mean anything by it.
+[leela.engaged] No. That is what I had thought. It was the first time that I ever heard you say a thing which was not so.
 Look, he is lighting the big one. One ought to have a person there when he does that, he says that otherwise he is talking to himself. Stand over here. No. You are in my. Yes, there.
 
 # leela.10 | day 10 | to 10 | at bank | sets leela.queue | call Do not say anything clever. I am in a queue.
@@ -110,7 +110,7 @@ My feet are wet. Hold this. Take the umbrella, I want to have both my hands. Exc
 There. My knees have gone. Is she moving? Do not turn round. Is she moving?
 >She is looking at the hen.
 
-# leela.11 | day 11 | sets leela.vote | call Do you want to see something? I have done the first honest bit of arithmetic in this whole street.
+# leela.11 | day 11 | to 11 | sets leela.vote | call Do you want to see something? I have done the first honest bit of arithmetic in this whole street.
 I took a vote.
 >On what?
 On my wedding. I was so tired of being congratulated. So I went round with a slate, I started from the tower, I did all of both sides. I said, there is a proposal that I should marry Mr. Vakil of the audit office, it is a secret ballot, you need not give your reasons. Ayes here, and noes there, and that is for people who do not know. Seventy-one houses. They would all give their reasons. Rukmini wept. Jamna said to me, whatever for? The locksmith asked if he could think about it, and he came running after me with his spectacles off.
@@ -125,7 +125,7 @@ So it is seventy-two. It ought to be a round number, it bothers me, I have gone 
 Yes. You had gone to see whether the scales had come. You count everything, Mr. Shah. You counted the lamps, and you counted those poor men, you counted how long it took. You had every single thing in the road, and I looked at my slate last night and I thought, that is funny. He has not counted that.
 Give me the chalk. No, I am going to rub it out. I need it for fractions.
 
-# leela.12 | day 12 | sets leela.doors | call I have been to eleven doors. I should like to sit down with somebody who will not say anything.
+# leela.12 | day 12 | to 12 | sets leela.doors | call I have been to eleven doors. I should like to sit down with somebody who will not say anything.
 Eleven doors. I did it alphabetically, it did not help.
 >What did you tell them?
 That there would be an evening, at the theater, and that the names would be read. I had a speech, I had it on a card. The first one was Nathu's sister, and I got as far as, good morning. She said, is it about Nathu? As if I had come from the police. It was fifteen years ago and she had her hand up to her throat. I put the card in my bag.
@@ -181,10 +181,10 @@ I have good eyes. Go on down, they are both there. No, wait a moment. I wanted t
 No. There are some things that one ought to see from about here. I was thinking, while I was up on that stage last night. Do you know who it was that I could not stop looking at? It was all of the ones who had said, present. That conjuror. He had got his chin up, he was crying down the side of his nose, and he had said it for the clown, and he said it as if he had just been found. All of them did. It was as if I had been calling out their names, and not the others'.
 >I thought that too.
 Did you? You did not say so.
->You were asleep. On the infants' bench. You had your head on Africa.
-Did you stay?
->I had to see that nobody trod on you. I left when it was light.
-Hm. I had wondered who put the blanket. It smelled of brass.
+[leela.slept] >You were asleep, that time, on the infants' bench. You had your head on Africa. I did not say so then, either.
+[leela.slept] Did you stay?
+[leela.slept] >I had to see that nobody trod on you.
+[leela.slept] Hm. I had wondered who put the blanket. It smelled of brass.
 What do you suppose that he will say to you? The old one?
 >I think that he will say that he is sorry he is late.
 And what will you say?
@@ -207,7 +207,7 @@ Say that again. You would want a surety, I suppose. My father.
 Oh.
 Nobody has ever.
 Have you got a paper? You have, it is in your pocket, you had it ruled! When did you rule it?
->On the ninth. When you told me that you had put it into the tin again.
+>Some days ago. I thought that it might be wanted.
 Give me the pen. It is spluttering. L, K, M. I have made a blot. I have signed ten thousand reports and I never in my life signed anything that was about me. Well. There you are. You have got a debtor. Is there anything else that a creditor says?
 >It is three years. That is one thousand and ninety-five days.
 One thousand and ninety-six. There is a leap year.

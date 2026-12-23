@@ -32,6 +32,7 @@ export class Arc {
   spot(e) { const mid = z => U.STREETS && U.STREETS.main ? U.STREETS.main.mid(z) : U.cx(z); if (e.at === 'dock') return { x: mid(e.dz) + e.dx, z: e.dz, yaw: e.yaw === undefined ? Math.PI : e.yaw }; const s = this.shop(e.at); if (!s) return null; const p = this.w.loc(s, e.dx === undefined ? 1.35 : e.dx, e.dz === undefined ? 2.25 : e.dz); return { x: p.x, z: p.z, yaw: s.yaw + (e.turn || 0) }; }
   // people cross the city while you are looking somewhere else
   walk(P) {
+    for (const f in TIDE) if (this.day() >= TIDE[f] && !this.has(f)) this.set(f); // what everybody has heard by then, whether they stood there or not
     if (this.day() > 16 && !this.has('signed')) this.set(['signed', 'sign.late']); // it was settled without you
     const L = this.L, d = this.day(), fresh = this.last !== d || this.t++ < 4, far = p => fresh || Math.hypot(p.x - P.x, p.z - P.z) > 27; this.last = d;
     for (const id of MOVERS) {
@@ -57,6 +58,7 @@ export class Arc {
   news(place = 'main') { const d = this.day(); return NEWS.filter(n => d >= n.day && d <= (n.to || n.day) && (!n.place || n.place === place) && this.ok(n.after)).flatMap(n => n.l); }
   dawn() { const L = DAWNS2[Math.min(this.day(), DAWNS2.length) - 1]; return typeof L === 'function' ? L(this) : L; }
 }
+const TIDE = { mangoes: 3, sitara: 5 };
 // one story, whoever asks for it
 let ONE = null; export const theArc = (s, o) => ONE && ONE.s === s ? Object.assign(ONE, o) : (ONE = new Arc(s, o));
 const HOME = {}; for (const id in CAST2) if (!CAST2[id].guest) HOME[id] = 1; for (const id of ['you', 'shroff', 'broker', 'bangle', 'shoes', 'clock', 'press', 'ship']) HOME[id] = 1;
