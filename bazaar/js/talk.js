@@ -21,10 +21,10 @@ export class Talk {
   has(key) { return this.b.some(o => o.key === key && !o.out); }
   busy(p) { return this.b.some(o => !o.out && o.prio >= p); }
   update(dt, cam, W, H, P) {
-    const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)), live = [];
+    const nigh = a => a === P ? 1 : clamp((13.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5), top = Math.max(0, ...this.b.filter(o => !o.out && nigh(o.who) > .05).map(o => o.prio)), live = []; // only somebody who can be heard may silence the others
     for (let i = this.b.length - 1; i >= 0; i--) {
       const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w || o.W !== W) { o.W = W; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
-      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((13.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
+      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = nigh(a);
       o.f = Math.min(1, (o.dur - o.t) / .5, o.prio > 2 ? 1 : o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
     }
     // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
