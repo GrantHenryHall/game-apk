@@ -38,7 +38,7 @@ void main(){
   float gr=max(0.,x.g-max(x.r,x.b)); x+=vec3(.24,-.10,-.02)*gr; float cy=max(0.,min(x.g,x.b)-x.r); x+=vec3(.16,-.06,-.02)*cy; float rd=max(0.,x.r-max(x.g,x.b)); x+=vec3(-.06,.07,.01)*rd; // vegetable dyes: olive in the green, earth in the red
   x=max(x-uBlack,0.)/(1.-uBlack); vec3 k=x*x*(3.-2.*x); x=mix(x,k,uContrast);
   l=clamp(L(x),0.,1.); x+=uShadowTint*(1.-l)*(1.-l)*(1.-l)*.9*smoothstep(0.,.25,l+.10); x*=mix(vec3(1.),uHiTint,smoothstep(.35,.95,l));
-  x*=mix(uHdr>0.?.27:.39,1.,smoothstep(.03,.50,L(x)));       // shade goes properly dark; whatever the sun touches is left alone
+  x*=mix(uHdr>0.?.39:.52,1.,smoothstep(.03,.50,L(x)));       // shade goes properly dark; whatever the sun touches is left alone
   float v=dot(c0*vec2(1.15,1.),c0*vec2(1.15,1.)); x*=mix(vec3(1.),vec3(.80,.80,.84),smoothstep(.16,.55,v)*.6);
   vec2 gp=floor(vUv*uRes/1.5); float tk=floor(uTime*14.); x+=(hash(gp+tk*7.13)+hash(gp*1.7+tk*3.1)-1.)*mix(.030,.014,l);   // a little film grain, fourteen frames a second
   if(uSepia>0.){ float g=L(x); x=mix(x,vec3(g*1.08+.06,g*.9+.03,g*.68),uSepia); }
