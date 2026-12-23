@@ -293,6 +293,7 @@ export class Happenings {
   }
   update(dt, { sky, night = 0, locked }) {
     const P = this.P; this.night = night; this.voice -= dt; this.gi = 0; this.kit.begin(); const vz = P.vz || 0; this.idle = P.walk < .15 ? this.idle + dt : 0; if (Math.abs(vz) > .5) { this.way = damp(this.way === undefined ? -1 : this.way, Math.sign(vz), .7, dt); this.head = this.way > .35 ? 1 : this.way < -.1 ? -1 : this.head; }
+    if (P.deal) { this.next = Math.max(this.next, 5); const D = this.dir; if (D) { D.rested = Math.max(D.rested || 0, .5); for (const i of D.it) if (i.st === 2 && !i.far) { if (!this.deal) for (const k of [0, 1, 2]) this.T.hush('scene' + k); i.t = Math.max(i.t, 1.2); } } } this.deal = P.deal; // somebody is bargaining at the shop: nothing new begins, and nobody else starts a story
     if (locked) { this.dark = (this.dark || 0) + dt; if (this.dark > 1.5) { if (this.on.length) this.clear(); this.next = this.r.f(7, 12); this.close(); return; } } else this.dark = 0;
     for (const S of this.on.slice()) { let go; try { go = S.tick(dt); } catch (e) { console.error('happening', S.name, e); go = false; } if (!go || Math.abs((S.max ? S.a[0] ? S.a[0].z : S.z : S.z) - P.z) > 75) this.stop(S, Math.abs((S.a[0] || S).z - P.z) > 60); }
     // whatever has wheels waits
