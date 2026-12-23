@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { rng, TAU, PI, css, mixHex, clamp } from './util.js';
 import { carve, CUTS } from './carving.js';
+import { rajLayers, RAJCUTS } from './rajpaint.js';
 
 const S = 256;
 const names = [];
@@ -243,7 +244,7 @@ export function buildTextureArray(signs, maxAniso) {
 }
 // push colour into fully transparent texels of cutout layers so mips don't go black at the edges
 function bleed(data) {
-  for (const n of ['scallop', 'jali', 'iron', 'baluster', 'leaf', 'bougain', 'palm', 'marigold', 'grass', 'rangoli', 'petals', 'leaflitter', 'mango', 'banyan', 'gulmohar', 'banana', 'fern', 'roots', 'fan', 'thread', ...CUTS]) {
+  for (const n of ['scallop', 'jali', 'iron', 'baluster', 'leaf', 'bougain', 'palm', 'marigold', 'grass', 'rangoli', 'petals', 'leaflitter', 'mango', 'banyan', 'gulmohar', 'banana', 'fern', 'roots', 'fan', 'thread', ...CUTS, ...RAJCUTS]) {
     const o = L[n] * S * S * 4; let R = 0, G = 0, B = 0, k = 0;
     for (let i = 0; i < S * S; i++) if (data[o + i * 4 + 3] > 200) { R += data[o + i * 4]; G += data[o + i * 4 + 1]; B += data[o + i * 4 + 2]; k++; }
     R /= k; G /= k; B /= k; for (let i = 0; i < S * S; i++) if (data[o + i * 4 + 3] < 8) { data[o + i * 4] = R; data[o + i * 4 + 1] = G; data[o + i * 4 + 2] = B; }
@@ -285,3 +286,4 @@ def('leher', (c, r) => { // leheriya: waves of dye, tinted and pale, v along the
   fill(c, 0xf0ece4); c.lineWidth = 9; for (let i = -8; i < 26; i++) { c.strokeStyle = css(i % 3 ? 0xf6e6c0 : 0xf0c060); c.beginPath(); c.moveTo(-10, i * 21 + 60); for (let x = 0; x <= S; x += 16) c.lineTo(x, i * 21 + 60 - x * .5 + Math.sin(x / S * TAU * 2) * 5); c.lineTo(S + 10, i * 21 + 60 - S * .5); c.stroke(); } const im = c.getImageData(0, 0, S, S).data, m = new Uint8Array(S * S); for (let i = 0; i < S * S; i++) m[i] = im[i * 4 + 2] > 0xd8 ? 255 : 20; sunworn(c, r); return alphaMask(c, (R, G, B, x, y) => m[y * S + x]); });
 def('mogra', (c, r) => { c.clearRect(0, 0, S, S); for (let i = 0; i < 11; i++) for (const dy of [-S, 0]) { const y = i * 23.3 + 10 + dy, red = i % 5 === 2; ell(c, 128, y + 4, 52, 13, 0, red ? 0x7a1418 : 0x8a8a5c); for (let k = 0; k < 7; k++) ell(c, 86 + k * 14, y + (k % 2) * 5 - 2, 11, 8, .5, red ? mixHex(0xc8303c, 0xffffff, k % 2 * .2) : mixHex(0xfffaf0, 0xd8dcb0, k % 2 * .5)); } }); // jasmine rope, a rose let in now and then
 CUTS.push('mogra');
+rajLayers(def, { fill, rect, circ, ell, lg, weather, alphaMask });
