@@ -10,8 +10,7 @@ import { U, signMaterial, worldMaterial, groundMaterial } from './shaders.js';
 import { facade } from './carving.js';
 import { derasar } from './derasar.js';
 import { STYLE } from './style.js';
-import { buildLane } from './lane.js';
-import { dress, roofline } from './emblems.js';
+import { dress, roofline } from './emblems.js'; import { rails } from './street.js'; import { dhow } from './stage.js';
 import { GLAZE, DOMES, LAND, RAJWARES, rooftop, bankTop, endwall, gateways, skyline, quay, backRoof, lamppost, chhatri, dome, finial, crest, toran, lantern, flag, trunk, mast } from './raj.js';
 
 const CH = 14, NCH = Math.ceil((LEN + 60) / CH), Z1 = 40;
@@ -56,7 +55,6 @@ export class World {
   finish(b, k, parent = this.group) {
     const lamp = this.bake(b), g = b.geometry(lamp), m = new THREE.Mesh(g, this.mats[k]); m.matrixAutoUpdate = false; m.userData.depth = this.mats[k + 'd']; m.userData.main = this.mats[k]; g.boundingSphere.radius += .5; parent.add(m); this.casters.push(m); return m;
   }
-  buildLane() { return this.lane || buildLane(this); } // where the tram goes. nothing of it exists until somebody rides there
   // ---- one house ---------------------------------------------------------------------------------
   house(s) {
     const p = this.pen(s.z), r = s.r, W = s.w, D = s.D, H1 = 3.3, H2 = 2.95, you = s.id === 'you'; p.move(s.x, 0, s.z).ry(s.yaw).lean(LEAN);
@@ -66,12 +64,12 @@ export class World {
     p.box(0, 0, -.25, W - .06, Y0, 3.5, { l: 'stone', c: mixHex(0xf4e4c8, s.wall, .18), sub: .9, top: r.chance(.4) ? { l: 'terrace', c: r.pick([0xe8a878, 0xe8c494, 0xd89a78]), sub: .7 } : { l: 'planks', c: r.pick([0xc08450, 0xb87848, 0xcc9460]), sub: .7 } });
     if (!you) p.box(r.f(-.8, .8), 0, 1.72, 1.7, .22, .42, { l: 'stone', c: mixHex(0xf6e8d0, s.wall, .25) }); else this.counter(p, W);
     // interior
-    const back = { ship: 'shelfbook', tea: 'shelfjar', chai: 'shelfjar', brass: 'shelfbrass', saris: 'shelfcloth', gramo: 'shelfbook', attar: 'shelfbottle', you: 'planks', umbrella: 'shelfcloth', photo: 'photos', sandal: 'carved', kites: 'bandhani', carpet: 'rug', parrot: 'ajrakh', bangle: 'shelfbottle', music: 'carved', toys: 'shelfjar', grain: 'gunny', dye: 'shelfcloth', rope: 'planks', cotton: 'gunny', basket: 'basket', spice: 'shelfjar', shroff: 'shelfbook', books: 'shelfbook', clock: 'shelfclock', broker: 'shelfbook', press: 'posters', bank: 'planks', silk: 'shelfcloth', pearl: 'carved', tailor: 'shelfcloth', flower: 'bandhani', hakim: 'shelfjar', pots: 'planks', lamps: 'shelfbrass', shoes: 'shelfcloth', soda: 'shelfbottle' }[s.id];
+    const back = s.back || { ship: 'shelfbook', tea: 'shelfjar', chai: 'shelfjar', brass: 'shelfbrass', saris: 'shelfcloth', gramo: 'shelfbook', attar: 'shelfbottle', you: 'planks', umbrella: 'shelfcloth', photo: 'photos', sandal: 'carved', kites: 'bandhani', carpet: 'rug', parrot: 'ajrakh', bangle: 'shelfbottle', music: 'carved', toys: 'shelfjar', grain: 'gunny', dye: 'shelfcloth', rope: 'planks', cotton: 'gunny', basket: 'basket', spice: 'shelfjar', shroff: 'shelfbook', books: 'shelfbook', clock: 'shelfclock', broker: 'shelfbook', press: 'posters', bank: 'planks', silk: 'shelfcloth', pearl: 'carved', tailor: 'shelfcloth', flower: 'bandhani', hakim: 'shelfjar', pots: 'planks', lamps: 'shelfbrass', shoes: 'shelfcloth', soda: 'shelfbottle' }[s.id];
     p.quad([-W / 2, Y0, -1.5], [W / 2, Y0, -1.5], [W / 2, H1, -1.5], [-W / 2, H1, -1.5], { l: back, s: .42, sh: .62, e: .32, noh: 1, sub: 1.5 });
     p.quad([-W / 2 + .03, Y0, .1], [-W / 2 + .03, Y0, -1.5], [-W / 2 + .03, H1, -1.5], [-W / 2 + .03, H1, .1].map(v => v), { l: 'planks', c: 0xa87850, sh: .5, noh: 1 });
     p.quad([W / 2 - .03, Y0, -1.5], [W / 2 - .03, Y0, .1], [W / 2 - .03, H1, .1], [W / 2 - .03, H1, -1.5], { l: 'planks', c: 0xa87850, sh: .5, noh: 1 });
     // wares
-    if (!you) { p.push(); WARES[s.id](p, r, W); if (RAJWARES[s.id]) RAJWARES[s.id](p, rng(60 + s.i), W, Y0); p.pop(); }
+    if (!you) { p.push(); (s.wares || WARES[s.id])(p, r, W, Y0); if (RAJWARES[s.id]) RAJWARES[s.id](p, rng(60 + s.i), W, Y0); p.pop(); }
     // upper storeys
     const n = s.up, top = H1 + .24 + n * H2; s.top = top;
     p.quad([-W / 2, H1, 0], [W / 2, H1, 0], [W / 2, top, 0], [-W / 2, top, 0], wall);
@@ -80,7 +78,7 @@ export class World {
     if (s.split) p.quad([0, H1, .015], [W / 2, H1, .015], [W / 2, top, .015], [0, top, .015], { ...wall, c: s.split }); facade(this, p, s); if (s.first !== undefined) endwall(p, s, s.first);
     p.box(0, top - .22, .1, W + .1, .1, .42, { ...trim, noh: 1 }); p.box(0, top - .12, .16, W + .16, .14, .56, { ...trim, noh: 1 });
     p.quad([-W / 2, top - .6, .12], [W / 2, top - .6, .12], [W / 2, top - .2, .12], [-W / 2, top - .2, .12], { l: s.i % 3 ? 'frieze' : 'glaze', c: s.i % 3 ? s.paint || 0xffffff : 0xffffff, g: .35, noh: 1 }, s.i % 3 ? [0, .98, Math.round(W / .84), .02] : [0, .02, Math.round(W / .8), .98]);
-    this.roof(p, s, top); if (!you) dress(this, p, s, top);
+    this.roof(p, s, top); if (s.emblem) s.emblem(this, p, s, top); else if (!you) dress(this, p, s, top);
     // awning
     if (s.id !== 'bank' && !you && r.chance(.0)) {
       const c = r.pick([0xe07a10, 0xc81e2c, 0x0f8a7c, 0x2850b0, 0xd8307a, 0xe8a010, 0x2a8a48]), a = W / 2 - .5, d = r.f(.45, .7), st = r.chance(.72) ? 'stripe' : 'weave';
@@ -235,10 +233,9 @@ export class World {
   }
   crossing() {
     const zc = (CROSS[0] + CROSS[1]) / 2, p = this.pen(zc), r = rng(55); this.tramZ = zc;
-    for (const dz of [-.72, .72]) p.box(cx(zc), .0, zc + dz, 120, .03, .09, { c: 0xe8e4e8, g: .9, noh: 1, l: 'brass' });
-    for (const side of [-1, 1]) for (let i = 0; i < 6; i++) for (const k of [-1, 1]) { // the cross street, fading off to either side
+    rails(this, -31, 28);
+    for (const side of [-1, 1]) for (let i = 0; i < 2; i++) for (const k of [-1, 1]) { // the first houses of the tram road, to either side
       const x = cx(zc) + side * (17 + i * 7), z = zc + k * 8.2, h = r.f(6, 10), q = this.pen(z), c = r.pick([0xe0ac68, 0xb8603c, 0xf0dcb0, 0xd8906c, 0x7c98b4]); q.move(x, 0, z).ry(k > 0 ? PI : 0); q.box(0, 0, -1, 6.8, h, 5, { l: 'plaster', c, sub: 2.4, top: { l: 'terrace' } }); q.quad([-3.7, h, 2.2], [3.7, h, 2.2], [3.7, h + 1.6, -1], [-3.7, h + 1.6, -1], { l: 'scales', c: GLAZE[(i + 2 * side + 6) % 6], s: .6, g: .25, sub: 2, noh: 1 }); q.quad([3.7, h, -4], [-3.7, h, -4], [-3.7, h + 1.6, -1], [3.7, h + 1.6, -1], { l: 'scales', c: GLAZE[(i + 2 * side + 6) % 6], s: .6, g: .25, sub: 2, noh: 1 }); q.cloth([-3, 2.8, 1.6], [3, 2.8, 1.6], [3, 2.3, 2.8], [-3, 2.3, 2.8], { l: 'stripe', c: r.pick(RICH), two: 1, w: .1 }, .06, 6, 3); q.quad([-3, 0, 1.52], [3, 0, 1.52], [3, 2.7, 1.52], [-3, 2.7, 1.52], { l: r.pick(['shelfcloth', 'shelfjar', 'shelfbrass']), s: .4, sh: .7, e: .4 }); for (let y = 3.6; y < h - 1.6; y += 2.7) for (let j = -1; j < 2; j++) q.quad([j * 2 - .45, y, 1.53], [j * 2 + .45, y, 1.53], [j * 2 + .45, y + 1.7, 1.53], [j * 2 - .45, y + 1.7, 1.53], { l: 'shutter', fit: 1, c: r.pick([0x2f6a5c, 0x8a3a28, 0x3a5a88]) }); }
-    for (const s of [-1, 1]) { const x = cx(zc) + s * 5.2, z = CROSS[1] - .2; p.push().move(x, 0, z); p.lathe(0, 0, 0, [[.12, 0], [.08, .3], [.06, 5.4]], { c: 0x1f4a44, g: .6 }, 7); p.pop(); this.obst.push([x, z, .2]); } p.wire([cx(zc) - 60, 5.5, zc], [cx(zc) + 60, 5.5, zc], .1, .016, 0x18141a, 12);
   }
   harbour() {
     const r = rng(12), p = this.pen(6); for (let x = -26; x < 26; x += 4) { p.box(x + 2, -1.6, 4.4, 4, 1.62, 1.2, { l: 'stone', c: 0xf0dcb8, sub: 1.2 }); }
@@ -246,7 +243,7 @@ export class World {
     for (const x of [-6, -3.4, 3.2, 6.5, 10]) { p.lathe(cx(0) + x, 0, 4.5, [[.22, 0], [.16, .1], [.16, .5], [.26, .55], [.2, .72], [.02, .74]], { c: 0x1c1a1e, g: .6 }, 10); this.obst.push([cx(0) + x, 4.5, .4]); }
     const pile = (x, z, a) => { for (let i = 0; i < a; i++) trunk(p, x + r.f(-1.1, 1.1), i > a * .6 ? .62 : 0, z + r.f(-.8, .8), r.f(.7, .95), .62, r.f(.6, .8), r.f(-.5, .5), i % 3); for (let i = 0; i < 4; i++) { const X = x + r.f(-1.6, 1.6), Z = z + r.f(-1, 1); p.lathe(X, 0, Z, [[.24, 0, .7], [.32, .2], [.34, .42], [.32, .64], [.24, .84]], { l: 'planks', c: 0xb06a3c }, 10); p.disc(X, .82, Z, .24, { l: 'planks', c: 0xd8a070 }, 10); } this.obst.push([x, z, 1.5]); };
     pile(cx(0) - 6.2, 1.2, 9); pile(cx(0) + 6.2, 1, 8); pile(cx(0) + 10, -.5, 10); pile(cx(0) - 10.5, 0, 10); this.palm(cx(0) + 9.6, 2.4, 9, r); this.palm(cx(0) + 11.2, 1.2, 11.5, r); this.palm(cx(0) - 14.5, 2, 10, r); tadi(this, cx(0) + 13.4, 2.2, 8.4, r);
-    const boat = (x, z, yaw, k, c, sail) => { const q = this.pen(z); q.move(x, -1.35, z).ry(yaw).scale(k); const S = 12, prof = t => .95 * Math.sin(Math.min(1, t * 1.7) * PI / 2) * Math.sin(Math.min(1, (1 - t) * 2.6) * PI / 2) + .05; let pr; for (let i = 0; i <= S; i++) { const t = i / S, w = prof(t), zz = (t - .5) * 7, up = 1 + Math.pow(Math.abs(t - .45) * 2, 3) * .9, o = { l: 'planks', c, g: .3, noh: 1 }, o2 = { l: 'planks', c: 0xf0c890, noh: 1 }; const v = [q.v(-w, up, zz, -1, .1, 0, zz * .4, 0, o), q.v(-w * .5, 0, zz, -.8, -.6, 0, zz * .4, .6, o, .6), q.v(w * .5, 0, zz, .8, -.6, 0, zz * .4, .6, o, .6), q.v(w, up, zz, 1, .1, 0, zz * .4, 0, o), q.v(-w * .9, up, zz, .9, .5, 0, zz * .4, 0, o2), q.v(-w * .5, .5, zz, 0, 1, 0, zz * .4, .5, o2, .6), q.v(w * .5, .5, zz, 0, 1, 0, zz * .4, 1, o2, .6), q.v(w * .9, up, zz, -.9, .5, 0, zz * .4, 0, o2)]; if (pr) { q.face(pr[1], v[1], v[0], pr[0], o); q.face(v[2], pr[2], pr[3], v[3], o); q.face(v[5], pr[5], pr[4], v[4], o2); q.face(v[6], pr[6], pr[5], v[5], o2); q.face(v[7], pr[7], pr[6], v[6], o2); } pr = v; } for (const z2 of [-1.6, 0, 1.6]) q.box(0, .75, z2, 1.6, .06, .3, { l: 'planks', c: 0xd89a64, noh: 1 }); q.rod([0, .4, .4], [0, 6.2, .9], .08, { l: 'planks', c: 0xb07a4c, r1: .04, noh: 1 }, 7); if (sail) { q.rod([-.1, 2, 3.4], [.1, 7.4, -1.6], .05, { l: 'planks', c: 0xb07a4c, noh: 1 }, 6); const o = { l: 'weave', c: sail, w: .4, two: 1, noh: 1 }; q.cloth([.05, 2, 3.4], [.05, 1.6, -1.4], [.05, 7.3, -1.6], [.05, 4.6, .9].map(v => v), o, -.2, 6, 6); } for (let i = 0; i < 3; i++) K.sack(q, 0, -1 + i, r.pick([0xf0cc6c, 0xe8d8b0]), .5, .5); };
+    const boat = (x, z, yaw, k, c, sail) => { const q = this.pen(z); q.move(x, -1.35, z).ry(yaw).scale(k); dhow(q, c, sail, r); };
     boat(cx(0) - 5.4, 9.3, 1.3, 1, 0x1f6a78, 0xfff0d2); boat(cx(0) + 5.6, 9.8, -1.2, 1.1, 0xa8301f, 0xf4a848); boat(cx(0) + 1, 14, 1.7, 1, 0xd89a2c, 0xf6ead0); boat(cx(0) - 11, 13, .8, 1.2, 0x2f4f8c, 0xe8d8b8); boat(cx(0) + 12, 15, -.6, 1.2, 0x1c5a4c, 0xfff0d2);
   }
   gate() { // yellow basalt and red sandstone, a cusped arch, a clock the whole street argues with

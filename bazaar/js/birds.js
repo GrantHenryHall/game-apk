@@ -122,8 +122,8 @@ export class Birds {
     const pr = L.procession; if (pr && L.elephant) { const e = L.elephant; if (e.mask !== TUSKER) { e.mask = TUSKER; e.c = [0x77716e, 0xc01028, 0xf0a010, 0, 0xd8a090]; e.scale = .98; e._p = e.ph; } e.ph = e._p; this.stride(e, clamp(pr.v) * dt, clamp(pr.v), P); e._p = e.ph; e.talk = damp(e.talk || 0, .25 + .25 * Math.sin(this.t * .6), 1, dt); }
   }
   update(dt, P, hour, night, wet) {
-    this.t += dt; this.trains(dt, P, hour, night); for (const g of this.G) { if (g.z0 === undefined) g.z0 = g.z; if (Math.abs((g.host ? g.host.z : g.z) - P.z) < 52) this.ground(g, dt, P, night); else for (const b of g.b) if (b.s) { b.s = 0; b.x = g.x + r.f(-1, 1); b.z = g.z + r.f(-1, 1); this.land(b); } }
-    this.parakeets(dt, P, hour, night, wet); this.soar(dt, P, hour, night, wet); for (const s of this.skeins) this.skein(s, dt, P, hour, wet); this.harbor(dt, P, night); this.sitters(dt, P, night, wet); this.dart(dt, P, night, wet);
+    this.t += dt; const away = this.L.away; if (!away) this.trains(dt, P, hour, night); if (!away) for (const g of this.G) { if (g.z0 === undefined) g.z0 = g.z; if (Math.abs((g.host ? g.host.z : g.z) - P.z) < 52) this.ground(g, dt, P, night); else for (const b of g.b) if (b.s) { b.s = 0; b.x = g.x + r.f(-1, 1); b.z = g.z + r.f(-1, 1); this.land(b); } }
+    this.parakeets(dt, P, hour, night, wet); this.soar(dt, P, hour, night, wet); for (const s of this.skeins) this.skein(s, dt, P, hour, wet); if (!away) this.harbor(dt, P, night); this.sitters(dt, P, night, wet); this.dart(dt, P, night, wet);
     { const m = this.mother, e = this.pet; e.hidden = m.hidden; e.x = m.x - Math.sin(m.yaw) * .95; e.z = m.z - Math.cos(m.yaw) * .95; e.y = 2.58 * m.scale; e.yaw = m.yaw + .5; const c = this.L.cow, q = this.rider; q.x = c.x - Math.sin(c.yaw) * .1; q.z = c.z - Math.cos(c.yaw) * .1; q.yaw = c.yaw + 1.2; q.talk = Math.sin(this.t * 1.3) > .7 ? .6 : 0; }
   }
 }
