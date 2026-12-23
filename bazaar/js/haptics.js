@@ -1,7 +1,13 @@
-// The street, felt in the hand. Android browsers only; elsewhere this is silence.
-const can = typeof navigator !== 'undefined' && !!navigator.vibrate; let until = 0, rank = 0; export const H = { on: true, log: null };
-const K = { step: [0, 9], tick: [1, 6], coin: [2, [12, 40, 10]], coins: [3, [14, 40, 12, 40, 10, 40, 16]], buy: [3, [22, 50, 30]], chime: [2, [12, 60, 14, 60, 20]], low: [2, [40, 60, 26]], wings: [2, [16, 26, 14, 26, 12, 28, 10, 32, 8, 36, 6]], tram: [3, [34, 70, 34, 60, 60]], cartbell: [1, [8, 60, 8]], gharry: [1, [10, 80, 10]], trumpet: [3, [60, 40, 110]], foot: [1, 26], moo: [1, 40], clock: [3, [70, 300, 50]], shutter: [2, [10, 80, 24]], hammer: [1, [8, 200, 8, 200, 8]], grow: [3, [14, 70, 18, 70, 24, 70, 40]], chai: [1, 14], whoosh: [1, 30] };
-function go(p, r) { if (!H.on) return; const t = Date.now(); if (t < until && r < rank) return; const len = typeof p === 'number' ? p : p.reduce((a, b) => a + b, 0); until = t + len; rank = r; H.log && H.log.push(p); if (can) try { navigator.vibrate(p); } catch (e) { } }
-export function buzz(name, near = 1) { const k = K[name]; if (!k || near < .25) return; go(near > .6 || typeof k[1] !== 'number' ? k[1] : Math.max(5, k[1] * near | 0), k[0]); }
-// someone is talking: one soft touch for each word as it appears
-export function buzzWords(n, gap, delay = 0) { const p = delay > 0 ? [0, delay] : []; for (let i = 0; i < Math.min(n, 24); i++) p.push(i ? 9 : 16, Math.max(20, gap - 9)); p.pop(); go(p, 2); }
+// The street, felt in the hand. Android browsers do it properly; an iPhone gets single taps where it allows them.
+const N = typeof navigator !== 'undefined' ? navigator : {}, can = !!N.vibrate, ios = !can && /iPhone|iPad|iPod/.test(N.userAgent || ''); let until = 0, rank = 0, lab = null; export const H = { on: true, log: null };
+export const felt = can ? '. Vibration is on' : ios ? '. iPhones allow only light taps' : '. No vibration on this device';
+// milliseconds. Under about 20 most phone motors never get moving, so nothing here is shorter than that.
+const K = { step: [0, 22], tick: [1, 22], coin: [2, [32, 50, 28]], coins: [3, [34, 45, 34, 45, 34, 45, 34, 45, 60]], buy: [3, [50, 60, 85]], haggle: [3, [35, 60, 35, 60, 70]], chime: [2, [30, 60, 34, 60, 50]], low: [2, [100, 70, 70]], wings: [2, [36, 26, 34, 26, 32, 28, 30, 30, 26, 36, 22]], parakeets: [2, [24, 40, 24, 60, 24, 40, 24]], tram: [3, [70, 60, 70, 50, 110]], cartbell: [1, [24, 60, 24]], gharry: [1, [26, 80, 26]], trumpet: [3, [140, 50, 240]], foot: [1, 55], moo: [1, 80], clock: [3, [140, 300, 110]], shutter: [2, [28, 80, 55]], hammer: [1, [26, 200, 26, 200, 26]], grow: [3, [30, 70, 40, 70, 55, 70, 90, 60, 160]], chai: [1, 40], whoosh: [1, 70] };
+function tap() { try { if (!lab) { lab = document.createElement('label'); lab.style.display = 'none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); lab.append(i); document.body.append(lab); } lab.click(); } catch (e) { } }
+function go(p, r) { if (!H.on) return; const t = Date.now(); if (t < until && r < rank) return; const L = typeof p === 'number' ? [p] : p, len = L.reduce((a, b) => a + b, 0); until = t + len; rank = r; H.log && H.log.push(p); if (can) try { N.vibrate(p); } catch (e) { } else if (ios) { let at = 0, last = -99; L.forEach((v, i) => { if (i % 2 === 0 && at - last > 70) { last = at; setTimeout(tap, at); } at += v; }); } }
+export function buzz(name, near = 1) { const k = K[name]; if (!k || near < .25) return; go(near > .6 || typeof k[1] !== 'number' ? k[1] : Math.max(20, k[1] * near | 0), k[0]); }
+// someone is talking: one touch for each word as it appears, the first a little firmer
+export function buzzWords(n, gap, delay = 0) { const p = []; for (let i = 0; i < Math.min(n, 24); i++) p.push(i ? 21 : 34, Math.max(24, gap - 21)); p.pop(); if (delay > 0) setTimeout(() => go(p, 2), delay); else go(p, 2); }
+// a bargain closing: the ring fills, and it presses harder as it goes
+export function buzzRing(p) { go(Math.round(24 + 46 * p), 2); }
+let met = false; export function hello() { if (met) return; met = true; go([60, 70, 110], 3); }
