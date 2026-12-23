@@ -45,7 +45,7 @@ async function boot(saved) {
   const card = async (lines, hold = 3200) => { night.innerHTML = ''; for (const t of lines) { const p = document.createElement('p'); p.textContent = t; night.append(p); await wait(60); p.classList.add('in'); await wait(1500); } await wait(hold); for (const p of night.children) p.classList.remove('in'); await wait(900); night.innerHTML = ''; };
   async function endDay() {
     if (locked) return; save(true); locked = true; talk.hush('trade'); chat.drop(); snd.at('clock'); fadeTo = 1; await wait(1900); trade.endDay(); const L = [ledger(Math.round(s.right), Math.round(s.wrong), s.gain)]; let grew = 0; const n = trade.net(); while (s.stage < 4 && n >= GROW[s.stage]) { s.stage++; grew = 1; } if (grew) { L.push(GROWN[s.stage]); if (s.stage === 4) L.push(FINALE); setTimeout(() => snd.at('grow'), 1600); } await card(L, 2600 + L.join('').length * 14);
-    s.day++; s.hour = 6.8; stage3.clear(); newDay(true); locked = false; save(true); locked = true; await card([OMEN[sky.name][s.day % 2], DAWN[(s.day * 5 + 2) % DAWN.length]].slice(0, s.day % 3 ? 1 : 2), 900); fadeTo = 0; locked = false;
+    s.day++; s.hour = 6.8; stage3.clear(); newDay(true); locked = false; save(true); locked = true; { const d = chat.arc.dawn && chat.arc.dawn(); await card([OMEN[sky.name][s.day % 2], d || (s.day % 3 ? '' : DAWN[(s.day * 5 + 2) % DAWN.length])].filter(Boolean), d ? 1500 : 900); } fadeTo = 0; locked = false;
   }
   // ---- the other streets, and the tram that goes there. each is built a little at a time while you walk
   w.streets = {}; const far = {}, moving = []; let line = null, open = [-14, 9]; const ctx = { w, L: life, fx, crowd, P, s, talk, chat, dir, trade, snd, porters, say: (who, text, o) => talk.say(who, text, o) };

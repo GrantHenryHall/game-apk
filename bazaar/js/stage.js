@@ -1,7 +1,7 @@
 // The days on which something happens to everybody at once. Nothing here waits for you, or asks anything of you: you may come by
 // while it is going on, or hear of it afterward. Which day it is, and what has happened so far, is the business of arc.js.
 import { rng, TAU, PI, lerp, clamp, smooth, damp, dampAngle, STREETS, ROAD, here } from './util.js';
-import { look } from './life.js'; import { gait } from './people.js'; import { K } from './shops.js'; import { Vehicle } from './vehicles.js';
+import { look } from './life.js'; import { gait } from './people.js'; import { K } from './shops.js'; import { Vehicle } from './vehicles.js'; import { CAST2 } from './cast.js';
 
 export function dhow(q, c, sail, r) { // seven metres, a lateen sail, and sacks
   const S = 12, prof = t => .95 * Math.sin(Math.min(1, t * 1.7) * PI / 2) * Math.sin(Math.min(1, (1 - t) * 2.6) * PI / 2) + .05; let pr; for (let i = 0; i <= S; i++) { const t = i / S, w = prof(t), zz = (t - .5) * 7, up = 1 + Math.pow(Math.abs(t - .45) * 2, 3) * .9, o = { l: 'planks', c, g: .3, noh: 1 }, o2 = { l: 'planks', c: 0xf0c890, noh: 1 }; const v = [q.v(-w, up, zz, -1, .1, 0, zz * .4, 0, o), q.v(-w * .5, 0, zz, -.8, -.6, 0, zz * .4, .6, o, .6), q.v(w * .5, 0, zz, .8, -.6, 0, zz * .4, .6, o, .6), q.v(w, up, zz, 1, .1, 0, zz * .4, 0, o), q.v(-w * .9, up, zz, .9, .5, 0, zz * .4, 0, o2), q.v(-w * .5, .5, zz, 0, 1, 0, zz * .4, .5, o2, .6), q.v(w * .5, .5, zz, 0, 1, 0, zz * .4, 1, o2, .6), q.v(w * .9, up, zz, -.9, .5, 0, zz * .4, 0, o2)]; if (pr) { q.face(pr[1], v[1], v[0], pr[0], o); q.face(v[2], pr[2], pr[3], v[3], o); q.face(v[5], pr[5], pr[4], v[4], o2); q.face(v[6], pr[6], pr[5], v[5], o2); q.face(v[7], pr[7], pr[6], v[6], o2); } pr = v; } for (const z2 of [-1.6, 0, 1.6]) q.box(0, .75, z2, 1.6, .06, .3, { l: 'planks', c: 0xd89a64, noh: 1 }); q.rod([0, .4, .4], [0, 6.2, .9], .08, { l: 'planks', c: 0xb07a4c, r1: .04, noh: 1 }, 7); if (sail) { q.rod([-.1, 2, 3.4], [.1, 7.4, -1.6], .05, { l: 'planks', c: 0xb07a4c, noh: 1 }, 6); const o = { l: 'weave', c: sail, w: .4, two: 1, noh: 1 }; q.cloth([.05, 2, 3.4], [.05, 1.6, -1.4], [.05, 7.3, -1.6], [.05, 4.6, .9].map(v => v), o, -.2, 6, 6); } for (let i = 0; i < 3; i++) K.sack(q, 0, -1 + i, r.pick([0xf0cc6c, 0xe8d8b0]), .5, .5); 
@@ -28,7 +28,7 @@ const PLAY = {
   march(S) {
     const q = new Scene(S, 'march'), r = S.r, X = mid(), Z = ROAD.z, stop = X + 1.6, ph = { p: 0, t: 0 }, L = S.lines('march'); let beat = 0;
     const rows = 5, M = []; for (let i = 0; i < rows; i++) for (let j = 0; j < 4; j++) { const wo = (i * 4 + j) % 5 === 3, c = r.pick(WHITE); const a = q.add(wo ? ['woman', { c: [r.pick(WHITE), r.pick([0xc83a2c, 0x2c5c70, 0x58754c]), c, 0xd6a47e], veil: 1 }] : [i === 3 && j === 1 ? 'boy' : 'plain', { c: [c, r.pick(WHITE), r.pick(WHITE), r.pick([0xdfb08c, 0xd6a47e, 0xe5bb98, 0xcf9c76])], hat: r.pick(CAPS), basket: 0 }], X - 37 - i * 1.5 - r.f(0, .3), Z - 2.55 + j * 1.7 + r.f(-.2, .2), PI / 2, { row: i, v: r.f(-.03, .03) }); M.push(a); }
-    const B = q.add(['plain', { c: [0xf4ecdc, 0xf0e4cc, 0xc84a34, 0xd2a07a], hat: 'turban' }], X - 35, Z, PI / 2); const C = [-2.7, -.9, .9, 2.7].map(z => q.add(['sepoy', { cane: 1 }], X + 6.4 + r.f(-.1, .1), Z + z, -PI / 2)); for (const c of C) q.solid(c); const who = n => [B, M[1], C[1], M[7], M[2]][n % 5];
+    const B = q.add(['plain', { c: [0xf4ecdc, 0xf0e4cc, 0xc84a34, 0xd2a07a], hat: 'turban' }], X - 35, Z, PI / 2); const C = [-2.7, -.9, .9, 2.7].map(z => q.add(['sepoy', { cane: 1 }], X + 6.4 + r.f(-.1, .1), Z + z, -PI / 2)); for (const c of C) q.solid(c); const who = n => [M[3], B, M[1], M[5], M[7], M[2], C[1], C[2], C[0], C[3]][n % 10];
     S.L.roadblock = [X - 46, X + 8];
     q.tick = dt => { ph.t += dt; const lead = [B, ...M];
       if (ph.p === 0) { let there = true; for (const a of M) if (!q.go(a, stop - a.row * 1.5, Z - 2.55 + (M.indexOf(a) % 4) * 1.7, .92 + a.v, dt)) there = there && a.row > 0; q.go(B, stop + 1.3, Z, .95, dt); if (T3(B, stop + 1.3, Z) < .2) { ph.p = 1; ph.t = 0; for (const a of lead) q.solid(a); } }
@@ -54,7 +54,7 @@ const PLAY = {
       if (st === 0 && Math.abs(S.P.z - b.front.z) < 16 && q.t > 8) { st = 1; const z = Math.min(S.P.z + 24, sh.front.z), x = STREETS.main.mid(z) + out * 1.2; H = S.L.actor('shroff'); Object.assign(H, { x, z, y: 0, walk: 0, ph: 0, busy: true, yaw: PI }); q.a.push(H); S.L.list.push(H); M = q.add(['hamal', { c: [0xe4d8c0, 0xe4d8c0, 0xc84a34, 0xd2a07a] }], x + .2, z + 1.5, PI, { load: 1 }); }
       if (st === 1) { const z = b.front.z, x = STREETS.main.mid(z) - out * .7, near = H.z < z + 1.4; const done = q.go(H, near ? x : STREETS.main.mid(H.z - 2) + out * .55, near ? z : H.z - 2, .82, dt); q.go(M, H.x + .25, H.z + 1.35, .95, dt); if (near && done) { st = 2; tt = 0; } } else if (st === 2) { tt += dt; q.turn(H, -out * PI / 2, dt); q.turn(M, -out * PI / 2, dt); if (tt > 24 && q.i >= (L ? L.length : 0) || tt > 60) { st = 3; } } else if (st === 3) { const d = b.front.x - out * 1.6; if (q.go(H, d, b.front.z, .6, dt) && !H.hidden) { H.hidden = true; } if (q.go(M, d, b.front.z + .1, .6, dt) || H.hidden) { M.hidden = true; st = 4; n0 = 0; tt = 0; } }
       else if (st === 4) { tt += dt; if (tt > 9) { tt = 0; n0 = Math.min(n0 + 1, 13); const g = q.a.find(a => a.n === n0 - 1); if (g) q.drop(g); } } // the queue begins to go home
-      if (st >= 1) q.say(dt, L, n => n === 0 ? H && !H.hidden ? H : q.a[3] : q.a[(n * 3 + 1) % q.a.length], 12); };
+      if (st >= 1) q.say(dt, L, n => n === 0 ? H : M, 14); };
     q.over = () => { if (H && H.clone) H.clone.hidden = false; }; return q;
   },
   // the eleventh day: four men, a green cloth, marigolds. they come from the players' quarter, and go through, and nobody sells anything
@@ -67,6 +67,16 @@ const PLAY = {
     const q = new Scene(S, 'boat'), r = S.r, x = mid(0), D = S.boat(); for (let i = 0; i < 9; i++) { const u = r.f(-3.6, 3.6), z = -3.4 - r.f(0, 3.4); q.add([r.pick(['plain', 'woman', 'merchant', 'clerk', 'muslim', 'parsi']), { cane: 0 }], x + u, z, r.f(-.35, .35), { w: 1 }); } for (const a of q.a) q.solid(a); q.z = 26; q.tick = dt => { q.t += dt; q.z = damp(q.z, 8.4, .32, dt); D.place(x + .2, q.z, PI / 2 + .12, .6, -1.35 + Math.sin(q.t * .8) * .05); S.fx.emit({ k: 2, x: x + 1.6, y: 1.15, z: q.z - .1, s: .55 + Math.sin(q.t * 9) * .04, c: [1.6, .9, .35], l: .05, al: .6 }); for (const a of q.a) q.turn(a, Math.atan2(x - a.x, 8 - a.z), dt, 1); if (S.P.z < -46) q.end(); }; q.over = () => { D.g.visible = false; }; return q;
   },
 };
+// everything smaller: a few people before somebody's door, and a few more who have stopped to look
+const OWN = { 2: 'well', 5: 'crossing', 7: 'clock', 8: 'circus', 10: '*', 11: 'peep', 13: 'natak' }; // these are staged by themselves
+function tableau(S, sc) {
+  const q = new Scene(S, 'tab' + sc.day + sc.at), r = S.r, s = S.shop(sc.at), A = S.arc, C = [], p = (x, z) => S.w.loc(s, x, z); let k = 0; for (const id of sc.who) {
+    if (id === sc.at) { C.push(S.L.keepers[id]); continue; } if (CAST2[id] || S.L.keepers[id]) { const e = A.where && A.where(id); if (e) { C.push(id); continue; } } const x = [-1.5, 1.5, -2.35, 2.35, -.9, .9][k % 6], z = [2.5, 2.6, 3.3, 3.3, 4.6, 4.7][k % 6], at = p(x, z); k++; let a;
+    if (S.L.keepers[id] && !S.L.keepers[id].hidden) { a = S.L.actor(id); Object.assign(a, { x: at.x, z: at.z, y: 0, walk: 0, ph: 0, busy: true }); q.a.push(a); S.L.list.push(a); } else a = q.add(CAST2[id] ? CAST2[id].look : [id, {}], at.x, at.z); const f = p(0, x < 0 ? 2.9 : 3.0); a.yaw = a.f = Math.atan2(f.x - a.x + (s.x - f.x) * .35, f.z - a.z + (s.z - f.z) * .35); if (id === 'baban' && sc.day === 6) { a.rig = 'sit'; a.mask -= a.mask % 2; a.y = .1; } q.solid(a); C.push(a);
+  }
+  for (let n = Math.min(sc.n || 0, 16) - sc.who.length, i = 0; i < n; i++) { const g = lerp(-1.15, 1.15, n > 1 ? i / (n - 1) : .5) + r.f(-.06, .06), R = 3.0 + (i % 2) * .75, at = p(Math.sin(g) * R, 2.4 + Math.cos(g) * R * .62), a = q.add([r.pick(['plain', 'woman', 'clerk', 'muslim', 'merchant', 'boy', 'girl', 'parsi', 'marathi']), {}], at.x, at.z); a.yaw = a.f = Math.atan2(s.x - a.x, s.z - a.z); if (i % 3 === 0) q.solid(a); }
+  const who = n => { const c = C[n % Math.max(1, C.length)]; return typeof c === 'string' ? A.actor(c) : c; }; let seen = 0; q.tick = dt => { q.t += dt; const d = Math.hypot(s.front.x - S.P.x, s.front.z - S.P.z); for (const a of q.a) if (a.rig !== 'sit') q.turn(a, a.f + Math.sin(q.t * .5 + a.ph) * .12, dt, 2); if (q.say(dt, sc.lines, who, 9) && !seen) seen = q.t; if (d > 46 || (seen && q.t > seen + 20 && d > 25)) { S.did[q.name] = seen ? 1 : 0; q.end(); } }; q.over = () => { for (const a of C) if (a && a.clone) a.clone.hidden = false; }; return q;
+}
 // on which day of the story, where you have to be for it to begin, and from what hour
 const WHEN = [
   { d: 5, n: 'march', h: 8.2, near: P => here === 'main' && Math.hypot(P.x - mid(), P.z - ROAD.z) < 24 },
@@ -76,14 +86,16 @@ const WHEN = [
   { d: 14, n: 'boat', h: 6.8, near: P => here === 'main' && P.z > -44, again: 1 },
 ];
 export class Stage {
-  constructor(ctx) { Object.assign(this, ctx); this.r = rng(1911); this.scene = null; this.done = {}; this.gap = 0; }
+  constructor(ctx) { Object.assign(this, ctx); this.r = rng(1911); this.scene = null; this.done = {}; this.did = {}; this.gap = 0; }
+  shop(id) { return this.w.shops[id] || Object.values(this.w.streets).reduce((q, k) => q || k.shops[id], null); }
   get arc() { return this.chat.arc; }
   sfx(n, x, z) { this.snd.at(n, x - this.P.x, z - this.P.z); }
-  lines(name, other, flat) { const A = this.arc, S = A && A.scenes ? A.scenes().find(q => q.key === name || q.id === name) : null, L = S && S.lines && S.lines.length ? S.lines : other; return flat && L ? L.map(l => Array.isArray(l) ? l[1] : l) : L; }
-  clear() { if (this.scene) this.scene.end(); this.done = {}; }
+  lines(name, other, flat) { const A = this.arc, n = { march: 'crossing', search: 'clock', queue: 'shroff', boat: 'steps' }[name], S = A && A.scenes && n ? A.scenes({ march: 5, search: 7, queue: 10, boat: 14 }[name]).find(q => q.at === n) : null, L = S && S.lines && S.lines.length ? S.lines : other; return flat && L ? L.map(l => Array.isArray(l) ? l[1] : l) : L; }
+  clear() { if (this.scene) this.scene.end(); this.done = {}; this.did = {}; }
   update(dt) {
     if (this.scene) { const q = this.scene, X = mid(); this.L.rbNear = !!this.L.roadblock && here === 'main' && q.a.some(a => Math.abs(a.x - X) < 6 && Math.abs(a.z - ROAD.z) < 4); q.tick(dt); return; } if ((this.gap -= dt) > 0 || !this.arc) return; this.gap = .5; const d = this.arc.day(), s = this.s, D = s.staged && s.staged.d === d ? s.staged : (s.staged = { d });
     for (const w of WHEN) if (w.d === d && s.hour >= w.h && !D[w.n] && w.near(this.P)) { if (!w.again) D[w.n] = 1; this.scene = PLAY[w.n](this); return; }
+    if (this.arc.scenes) for (const q of this.arc.scenes()) { const n = 'tab' + q.day + q.at; if (OWN[q.day] === q.at || OWN[q.day] === '*' || this.did[n] || q.place !== here || !q.lines.length) continue; const o = this.shop(q.at); if (!o) continue; const e = Math.hypot(o.front.x - this.P.x, o.front.z - this.P.z); if (e > 21 && e < 44) { this.scene = tableau(this, q); return; } }
   }
   play(name) { this.clear(); this.scene = PLAY[name](this); return this.scene; }
   // things that exist only on their day
