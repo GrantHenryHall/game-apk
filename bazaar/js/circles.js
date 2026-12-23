@@ -1,4 +1,4 @@
-// What goes round. One long thread, held by everyone and seen whole by nobody: who chalks the circles, where the thirty-nine minutes went, and who comes back.
+// What goes round, held by everyone and seen whole by nobody: who chalks the circles, and where the thirty-nine minutes went.
 // '@' names the speaker, '>' is the merchant, an empty line begins the next conversation.
 const read = t => { const O = {}; let id; for (const l of t.trim().split('\n')) { const s = l.trim(); if (s[0] === '@') { id = s.slice(1); O[id] = [[]]; } else if (!s) { if (O[id][O[id].length - 1].length) O[id].push([]); } else O[id][O[id].length - 1].push(s); } for (const k in O) O[k] = O[k].filter(c => c.length); return O; };
 
@@ -344,9 +344,9 @@ It was the right question. On the first of January, in 1906, the railway took th
 >Then where did they put them?
 On a siding.
 >A siding.
-There is a tram that is not on the board. It comes when my clock says that it is time and theirs says that it is not. I have heard the bell. I have never got on. Somebody has to keep the shop.
->What number is it?
-What do you think? Stand near the rails, and be in no hurry. It is offended by hurry.
+I went out there once, to Parel, with my lunch. There is one with grass growing on it, and a goat. I sat for a while. I can only tell you that when I got home I was not late.
+>For what?
+For anything. It wore off. By the evening I had missed a christening.
 @broker
 I will tell you what to do, and then you must do the opposite. That is my value. I am a very reliable compass, only I am mounted backwards.
 >You have never said so before.
@@ -515,14 +515,6 @@ There was a man of Sur who wanted to go straight. We tell the children about him
 Iron. Ships with no wind in them at all. And then under the sand, at home, where we are poorest, something black, that burns. My son's son will be so rich that he will have a dhow in his garden, on the grass, with a light on it.
 >Who told you that?
 One of my passengers. I took him off the Bombay steps, in the dark, and I set him down on the Bombay steps, in the dark. He wanted, he said, to have once arrived.
-
-You asked for a story and I gave you a carpet. So. A true one.
->Please.
-There was a boy on a dock, with his father. The father was leaving. No. The father was seeing off a friend. He had signed a paper for him that morning. And the friend stood in my boat, on one leg, putting on his shoe, and he was weeping. He said, Suleiman, go slowly.
->When was this?
-You were the boy. You had a blue bowl on your head like a helmet. I have been waiting for you to remember me for quite some time.
->I thought that he ran away.
-He looked at that dock until it was a thread. I never carried anything as heavy. When he comes back, he will come to those steps, there. Bring nothing. He will have the mangoes.
 @halvorsen
 Is it always so warm, or are you doing it for me?
 
@@ -545,235 +537,25 @@ In the north we have holes in the ice, where the warm comes up. Seals use them. 
 And then there is a face.
 `);
 
-// ---- car thirty-nine, and where it goes -----------------------------------------------------------------------------
-export const LANETALK = read(`
-@tram
-Car thirty-nine. It is not on the board. Stand in the ring, if you have a minute to spare. Or thirty-nine.
-
-Mind the step. It was put on for a slightly different street.
->Where does it go?
-It goes to where they put the time. You know that they took some, in 1906. I was driving. I was between the clock tower and the bank when they changed it, and I simply never got to the bank.
->You have been driving since then?
-I have been driving for thirty-nine minutes. My tea is still hot. I do wonder about my wife.
->What is it like, there?
-It is always the same evening. A good one. You know, when somebody has lit the lamps, and nobody yet has said, well, we must be going.
-
-There is no fare. People do leave things. A button, a tooth. A gentleman left me a street, folded up very small. He said, keep it for me, they are widening it.
->Do many come?
-The ones who stand still. It is a surprisingly small number. You would not think it was so difficult.
->And does everyone go back?
-All but one. She was nine. She asked me, does it have to be tomorrow? And I had never thought about it.
-
-I will tell you what I have noticed, going round. There is no terminus. I have looked for it. You think, that is the end of the line, and then there is a door, and it is the first stop.
->So where does the old man get on?
-Which old man? Oh! No, no. He never gets on. He gets off.
-@echo
-Speak up. No, do not. I have forty shelves already of people speaking up.
-
-Take that one down. Gently. That is the last word anybody said in the old fort, before they pulled down the wall.
->What was it?
-Mind. As in, mind your head. People expect more. The great ones are never any good. The best thing I have is a woman, calling somebody in from the rain, in 1855. You can hear that he is not coming.
->What do you do with them?
-I let them out, on Sundays. They go once around the lane. They always come back. That is what makes them echoes.
->Do you have my mother?
-I wondered when you would ask me. I have a little. She is laughing at a bowl. I cannot sell it. It is on hold, for a gentleman.
-@sleep
-By the pound or by the night? The naps are fresh. I would not touch the Sunday afternoons, a judge had them.
-
-People throw it away, you know. Students. Mothers. A whole night, hardly used. I go round behind them with a sack.
->What is the best that you have?
-This. A boy, four years old, being carried in from a cart, pretending to be asleep. And then really asleep. There is no stuff like it. It weighs nothing, and I cannot lift it.
->Whose was it?
-You had a sort of blanket, with a tiger on it.
->I would like to buy it.
-I am sure. But you would only use it. Leave it here, and somebody will have it who has never been carried.
-@rain
-Is it raining where you are? No, do not tell me. I will have it valued.
-
-I deal in what has not come down yet. This is a Friday. That one is a wedding, she will be furious, and tell it for the rest of her life. That tall one, I keep at the back.
->It is yellow.
-Gold. An April one. It will come down upon the docks, out of a clear sky, with a noise. After it, people will go about for weeks, quite deaf, and looking under their beds.
->Can you not keep it in the bottle?
-Young man, I am a merchant. I can only decide who gets a little warning. What do you suppose the smoke is, that you smell sometimes, and nobody has lit anything?
->Then what is this empty one?
-That is the best of them. It stopped. Your mother was at the window. She said, oh, listen. I have been offered a palace for that.
-@shadow
-Stand in front of the sheet. Do not pose. It makes them stiff.
-
-As I thought. It has been let out at the hand. Somebody is going to be holding it.
->Who?
-I only do the outline. Smaller than you. She wears something on the wrist, it breaks up the line very prettily. She walks a half step ahead, and then remembers, and waits.
->I do not know anyone like that.
-You sold her father some brass. You were adding it up. You got to the end, and she had said it already.
->That was only a customer.
-Look at the sheet, not at me. You moved your hand just now. Did you do that? I did not see you do that.
-@maps
-Everything I have is out of date. It is only that it is out of date in the other direction.
-
-This is your city. You see, there is no water here any longer, they have filled it in. A bridge goes out to sea, and comes back again, as if it had forgotten something.
->What is this, all along the top?
-Houses. They go up. One man has a whole tower, with nobody in it but his cars. Below, a very great many people who know each other's business. You would feel at home there. Below.
->Where is our street?
-There. No. Under your thumb. It is a gap between two names. But somebody has drawn a circle there, in chalk, on a printed map! I have had it cleaned twice.
->And what is it called, all of this?
-They will change it. Then they will all go on calling it the other thing, when they are tired, or in love.
-@news
-Tomorrow's! Read all about it, and then be good enough to look surprised.
-
-I do not do the headlines. People come to me for the headlines, and they go away gray. I do page six.
->What is on page six?
-A man walks to the sea, two hundred miles, to pick up a pinch of salt. That is on page one as well, but on page six it says that a woman in Dandi lent him the water jug, and got it back.
->What else?
-A cinema where the pictures talk, and the audience answers. A midnight, when nobody in the whole city will be in bed. They will ride on the roofs of the trams for nothing. My conductor friend cannot wait.
->Is there anything about me?
-There is a small notice. Lost, one yellow umbrella. Finder may keep it. It runs every year, on the same day. You are paying for it. I call that very handsome.
-@keys
-None of them fits anything. That is why they are cheap. That is why, now and then, they are not.
-
-You are going to ask me for the one like an eight that has fallen over.
->There is a box, at the bank.
-There is a box at every bank. I have sold you that key, already, eleven times. You bring it back. You say, I decided not to look.
->I do not remember it.
-You would not. You have not done it. You are much rounder in the face, and you have on a coat that has been let out.
->What is in the box?
-Do you want to know, or do you want the key?
->May I think about it?
-That is what you always say. It is the only thing about you that does not change. Look, I have it wrapped.
-@moon
-Mind the full ones. They pull at your sleeves.
-
-It is only borrowed. People forget that. The sun lends it to the moon, she lends it to the water, the water lends it to a ceiling, and somebody lies there, and cannot sleep, and feels rich.
->And you put it in jars.
-I hold the note. That one is off a canal. There was a gentleman, who had gone out to look at one, from this street. He stayed so long that his tea was drunk by somebody else.
->What is it for?
-What it is for is finding your way back to a place that you can only see by it. Take one to anybody who does not come out of her rooms. You will see.
->And when it is used up?
-Then you put the empty jar on a windowsill, and you trust everybody.
-@letters
-Nothing here was ever posted. Lower your voice, they are very shy.
-
-These are apologies. This wall. Those are, I saw you on Tuesday. That small one, up in the corner, is a boy, asking if he could have the bowl back.
->I never wrote that.
-You wrote it on the inside of your head, with the spelling mistakes. It still comes here.
->And this fat one, with the string?
-That is from a man in Ratnagiri. He writes it each spring. He gets as far as, my dear friend. Then he puts down his pen, and he goes out, and picks mangoes.
->My father would have liked to have had it.
-Your father answered it. Every year. They are side by side, on the same shelf. I do not read them, naturally. But they do lean.
-@lost
-Describe it, please. Everybody says, you would know it if you saw it. I see everything. I do not know any of it.
-
-One glove. Nine hundred umbrellas, and none of them yellow. Someone's nerve. The word that was on the tip of a schoolmaster's tongue, in jail. It was only, sorry.
->Do people come for them?
-They come for one thing, and go away with another. A judge came in here for his spectacles, and left on that horse.
->There is a flower seller, who had a sister.
-With a ribbon. Yes. She is not lost! She was most particular. She helps me on Thursdays. She has it all in alphabetical order, by how much it is missed.
->What is she called now?
-She thought about that for a long time. She says, tell her that I am called back. Any time that she likes.
-@birds
-There was a time that they had birds in them. I sell the open part, now.
-
-You buy a cage, you hang it by the window, with the door open. That is all. It is astonishing what will come in, if it knows that it can go.
->And if nothing comes?
-Then you have had a window open. It will not have hurt you.
->There is a brown one, on our street. It walks around in circles.
-Ah, you know him! He is not a bird. I mean, he is, but he is employed. When there is a page to be turned, somebody has to be there. He is a very steady little person.
->Who turns it?
-Well, look at your feet. You keep on walking.
-@clock39
-Sit down. There is no hurry here. I mean it as a description.
-
-Forty clocks, and every one with one hand. It is not broken. The other hand is in your street, on Yusufbhai's wall. When the two of them point at each other, somebody rings a bell.
->He says that he has never got on the tram.
-He comes here every night! He falls asleep in that chair, over his work, and there he is in this one. We play cards. He cheats. And then he wakes, and tells people that he was only resting his eyes.
->Should I tell him?
-I would not. He is so proud of having stayed.
->What do you call this place?
-We tried a few names. The children had the best. They call it, meanwhile.
-@old
-You are earlier than I was.
-
-Sit. No, on the left. You will hear better, later, if you get used to that side.
->Are you the one who draws the circles?
-I am the one who is caught with the chalk. Look at my knees. At my age!
->Why do you do it?
-Because they were there. When I was twenty-two I walked up that street, and there was a circle at every door that mattered, and I stood in them. Somebody had to have put them there. I looked for him for sixty years. And then one morning, I found that I had chalk in my pocket.
->So nobody thought of it.
-Nobody at all. I find that very restful. Do you know what I should have liked? Someone to tell me that I could stand in the wrong one.
->Can I?
-You do it constantly. I put them down where you stood. I do not put them down where you were right.
-
-Ask me, then. I can see that you are holding it, like an egg.
->Does it go well?
-It goes on. I was so cross, when I was told that. It goes on, and there are days in it when the light is on the brass, and she is adding up out loud in the next room, and you think, oh. This was what it was about. And then somebody comes in, for string.
->And the shop?
-There is a balcony. No one ever sits on it. That is all that I will say about the shop.
->And the city?
-It gets loud. It frightens itself, twice, very badly. You will stand in your doorway one night, with people behind you whom you do not know, and you will say, there is no one here. You will say it in your father's voice. That is the best thing that you ever do, and you will never tell anyone. So I am telling you.
->How will I know what to say?
-You will not. It will just have your mouth open already.
-
-You have come about the paper. The friend's paper. You have been going round it all day.
->If someone asks me to sign for him. What should I do?
-I came here, the first time, only to tell you that. I had it by heart. Do not sign. I had walked all that way on this knee.
->And?
-And there you were, with your ears. And I thought about who would be in the shop, if we had not lost the shop. A very well dressed man. He never once stood in the road, listening to a parrot. I did not know him at all.
->So I should sign.
-I did not say so! I say what I always say. Read it to the end. And look at him, while he is waiting.
->He sends mangoes.
-Every May. There is one year when he brings them himself. He will be standing on the steps, at the harbor, on the wrong foot. You need not say anything. Your father already did.
-
-I have something of yours. It leaks a little, if you look at it from underneath.
->That is the bowl.
-It has been to Zanzibar. It has been in a palace, there were sweets in it. It held up a bed. She found it in a market, in 1931, and she beat them down two annas, not knowing. She put it under our leak. I had to go outside.
->Can I have it?
-You will have it. That is the trouble with my telling you things, it takes away nothing at all. I thought that it would. You are looking at the bowl exactly as I looked at it.
->What was the leak like?
-Three notes. You know it already. You hum it when you think that you are adding.
-
-I may not be here, the next time. It is not sad. It is only that somebody else will want the chair.
->Who?
-Look at the door. Go on. What do you see?
->It is the harbor. It is morning. Someone is walking up from the water, with one porter. He keeps stopping.
-Is he any good?
->He listens more than he buys.
-Hm. He has terrible ears. Give him time. Now, help me up. Take this. No, it does not come off, it gets into everything. You will want to start at the bank. It is the only one that still makes me laugh.
->Where are you going?
-To be told off. I said that I was only going out for chalk.
-`);
-
 // ---- who buys, and what the new things are ---------------------------------------------------------------------------
 export const DOCKBUY = {
   okada: { at: 'dock', wants: ['cotton', 'pearls'], look: ['british', { c: [0x3a4048, 0x3a4048, 0x7a1a28, 0xf3cfae], hat: 'hair', specs: 1, tache: 0, cane: 0, grey: 0 }], call: ['Good morning. Cotton, for Osaka. Pearls also, for a wife who does not ask.', 'I look for cotton. Long in the staple, please. And one good pearl.'] },
   halvorsen: { at: 'dock', wants: ['tea', 'saffron'], look: ['british', { c: [0x1f2f48, 0x1f2f48, 0xe8b050, 0xffd2b8, 0xe8dcc0], hat: 'cap', beard: 1, grey: .5, cane: 0, belly: 1 }], call: ['Tea, for the dark months. And something yellow, so that they remember the sun.', 'I sail when I am full. Tea. Saffron, if you have it.'] },
-  clock39: { at: 'lane', id: 'clock', wants: ['tea', 'brass'], call: ['Ordinary tea! Nobody ever brings me any ordinary tea.', 'I have had the same kettle for thirty-nine minutes. Brass, if you have it. And tea.'] },
-  letters: { at: 'lane', id: 'letters', wants: ['sandal', 'attar'], call: ['They like to be kept in sandalwood. A drop of attar, for the ones to a sweetheart.', 'Sandalwood for the drawers. Attar for the envelopes.'] },
-  lost: { at: 'lane', id: 'lost', wants: ['silk', 'cotton'], call: ['Silk, to wrap the small things. Cotton, for the ones that rattle.', 'Something soft, please. It is mostly corners, what people lose.'] },
-  birds: { at: 'lane', id: 'birds', wants: ['saffron', 'pearls'], call: ['Saffron, for the color of morning. And a pearl. They like to have something to look into.', 'Have you a pearl? No reason. A visitor asked.'] },
 };
 export const DOCKLOOK = { gomes: ['goan', { grey: .6, belly: 1 }], irina: ['memsahib', { c: [0x2a2a4a, 0xf4ecec, 0xd8c8e8, 0xffe2d2], pose: 0 }], suleiman: ['muslim', { c: [0xfaf6ea, 0xf0e4cc, 0xc8502c, 0xd6a47e], hat: 'turban', beard: 1, grey: .4, scale: 1.18 }] };
 export const LANELOOK = {
-  echo: ['muslim', { c: [0x2a5a8a, 0xf0e4cc, 0xf4c850, 0xe5bb98], hat: 'fez', grey: 1, beard: 1 }], sleep: ['merchant', { c: [0x4a3a7a, 0xf4e8ff, 0xf0c0e0, 0xe5bb98], belly: 1 }], rain: ['woman', { c: [0x2a7ab8, 0x8ad0e8, 0xf4f4ff, 0xe5bb98], veil: 1 }], shadow: ['parsi', { c: [0x1c1a2c, 0x1c1a2c, 0xf0f0ff, 0xf0c8a4], grey: .3, cane: 0 }],
-  maps: ['british', { c: [0x6a5a3a, 0xe8dcc0, 0x2a6a5a, 0xffd8c4], hat: 'boater', grey: .8, specs: 1, cane: 0 }], news: ['boy', {}], keys: ['marwari', { c: [0xb8862c, 0xfff0d0, 0xc82030, 0xdfb08c], grey: 1 }], moon: ['woman', { c: [0xe8ecff, 0xb8c0f0, 0xf8f4e0, 0xe9c2a2], veil: 1 }], letters: ['clerk', { grey: .8, specs: 1 }], lost: ['bohra', { grey: .5 }], birds: ['plain', { c: [0x8a5a3a, 0xf0e4cc, 0xf09a30, 0xdfb08c], hat: 'turban', beard: 1, grey: .9 }], clock: ['muslim', { c: [0x5a4a3a, 0xf0e4cc, 0xf0e4cc, 0xe9c2a2], hat: 'skull', beard: 1, grey: 1 }],
   old: ['plain', { c: [0xfaf5ea, 0xfaf5ea, 0x2f9a5a, 0xe2b692], hat: 'hair', grey: 1, shawl: 1, tache: 1 }], tram: ['sepoy', { c: [0x1f2a5a, 0x1f2a5a, 0xf0c040, 0xe5bb98], grey: .4 }] };
-export const NEWPRICE = { news: 3, key: 4, echo: 5, sleep: 7, shadow: 9, map: 11, rain: 12, moon: 18 };
-export const NEWSELL = { echo: 'echo', sleep: 'sleep', rain: 'rain', shadow: 'shadow', maps: 'map', news: 'news', keys: 'key', moon: 'moon' };
-export const NEWNAMES = { news: 'tomorrow\'s paper', key: 'key', echo: 'echo', sleep: 'night\'s sleep', shadow: 'shadow', map: 'map', rain: 'bottled rain', moon: 'jar of moonlight' };
-// who, on the first street and at the water, has been wanting such a thing without knowing it was sold
-export const YEARN = { dinshaw: 'news', whitlock: 'sleep', begum: 'echo', steward: 'moon', delacourt: 'rain', lobo: 'map', pereira: 'shadow', hakimb: 'sleep', irani: 'rain', uncle: 'echo', okada: 'moon', halvorsen: 'shadow', letters: 'key', lost: 'map', birds: 'key', clock39: 'news' };
-export const YEARNED = { dinshaw: 'Is that tomorrow\'s? Give it here. No. Read me only the weather.', whitlock: 'A whole night? All the way through? I had forgotten that they came in that size.', begum: 'That is her voice. She is nineteen in it. Quickly, before she hears us.', steward: 'She came to the window. For the first time since the rains, she came to the window.', delacourt: 'But this is it. This is what falls on the rue Daunou, in October.', lobo: 'There is a coast on this that I have only ever dreamed about. Look, somebody has drawn in my door.', pereira: 'You cannot teach a cut like that. Look at the hem. It is not there.', hakimb: 'I have forty patients who need only this. I have been giving them bark.', irani: 'Rain! In my family we would frame it.', uncle: 'It is my sister, calling her in from the lane. She was five. Oh, you should not have.', okada: 'My wife will put this in the other cup.', halvorsen: 'For the summer. In the summer, at home, we have none at all.', letters: 'There is one drawer that I have never been able to open.', lost: 'So that is where they all go.', birds: 'It is for the door of the cage. So that I may throw it away.', clock39: 'Tomorrow. I had heard of it.' };
-export const NEWPITCH = {
-  news: [['Nothing much happens tomorrow.', 'A slow day. You could almost enjoy it.'], ['Ink is still wet.', 'Do not read it standing up.'], ['There is something on page two.', 'Everybody is asking me for this one.']],
-  key: [['I have a drawer full.', 'No door has asked for it.'], ['It has been somewhere. Feel the teeth.', 'It turns. I could not tell you what.'], ['Somebody has been in, asking for this one.', 'A door was heard, last night.']],
-  echo: [['A sneeze, in a cathedral. It was all I could get.', 'It is a small one. Under a bridge.'], ['Hold it to the good ear.', 'She is just about to say it. She has been about to for years.'], ['There is only the one. They pulled the hill down.', 'A whole crowd, and in the middle, someone calls your name.']],
-  sleep: [['It is a Monday. It has been interrupted.', 'A light one. There is a dog in it.'], ['Slept in once, by a careful owner.', 'It smells of cut grass. I do not know why.'], ['Eight hours, straight through. You do not see them any more.', 'That is a child\'s. I ought not to let it go.']],
-  shadow: [['Noon. It is mostly feet.', 'It is a little short in the leg.'], ['It will follow you. They all do.', 'Black. But hold it to the light.'], ['An evening one, forty feet of it, no seam.', 'Cut from a dancer. She has not missed it yet.']],
-  map: [['Only a suburb.', 'They never did build this one.'], ['North is wherever you would rather be.', 'Fold it the way that it wants to fold.'], ['There is a street on this that they will all be looking for.', 'It shows the way back. They nearly never do.']],
-  rain: [['A drizzle. An office sort of rain.', 'It is mostly drips.'], ['First of June. The dust is still in it.', 'Do not shake it near the bedding.'], ['It has thunder in it. Hold it by the neck.', 'The one that made them both run for the same doorway.']],
-  moon: [['Half, and some cloud.', 'It is a waning one. It is kind to faces.'], ['Off a rooftop. There were people singing.', 'Keep it covered until you need it.'], ['The full one, in October. Off the river.', 'It has not been seen like this since. I was there.']] };
-export const NEWPARROT = { news: 'The day that has not dried', key: 'The small iron word', echo: 'The second voice', sleep: 'The boat with no oars', shadow: 'The one who follows', map: 'The folded road', rain: 'The guest from the west', moon: 'The borrowed coin' };
-export const NEWUNIT = { news: 'papers', key: 'keys', echo: 'echoes', sleep: 'nights of sleep', shadow: 'shadows', map: 'maps', rain: 'bottles of rain', moon: 'jars of moonlight' };
-export const ARRIVE = [['The bell rings once. The street goes by, and then it goes by again, with the lamps lit.'], ['He does not ask you where you are going.'], ['Between the clock tower and the bank there is a turning. You have never seen it. You have always seen it.'], ['Eleven minutes to five.']];
-export const RETURN = [['It is the same minute that you left it in. Someone is still finishing the same sentence.'], ['You have chalk on your sleeve.'], ['The brass is still ringing. Nobody has looked up.']];
+export const NEWPRICE = {};
+export const NEWSELL = {};
+export const NEWNAMES = {};
+// (the names below are still asked for elsewhere; what belonged to them is gone)
+export const YEARN = {};
+export const YEARNED = {};
+export const NEWPITCH = {};
+export const NEWPARROT = {};
+export const NEWUNIT = {};
+export const ARRIVE = [['']];
+export const RETURN = [['']];
 export const CRATE = ['Sealed. It has been forwarded eleven times.', 'It knocks, when you turn it over. Politely.', 'It is lighter than it was yesterday.', 'There is a name on it. It is not a name that I would open a box with.', 'The dog will not sit near it. The cat will not leave it.', 'It says, this way up, on all six sides.'];
 export const CRATED = ['Well! So that is what it was.', 'I have wondered about that since 1919.', 'And a note. It says, there you are.', 'My grandfather would have had to sit down.', 'No birds? There were birds in the last one.'];
 export const RUSH = ['The tide turns inside the hour. I shall not argue with you.', 'They are holding the gangway for me. Quickly, name it.'];
