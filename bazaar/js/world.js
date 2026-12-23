@@ -163,10 +163,10 @@ export class World {
     p.box(0, y, .05, W, .14, .2, tr); crest(p, -W / 2, .1, W / 2, .1, y + .1, .86, mixHex(s.trim, 0xfff4e0, .5)); for (const k of [-1, 1]) { const x = k * (W / 2 - .13); p.box(x, y, .05, .28, .9, .3, tr); finial(p, x, y + .9, .05, .5, 6); }
     if (s.id === 'bank') { bankTop(this, p, s, y); this.people.push({ ...this.perch(p, -W / 2 + 1.9, y, -.45), yaw: s.yaw, kind: 'man' }); return; }
     if (s.roof === 'H') { // corner chhatri
-      const x = s.side < 0 ? W / 2 - 1.2 : -W / 2 + 1.2, z = -1.15, R = .85; p.lathe(x, y, z, [[1.25, 0], [1.25, .24], [1.1, .3]], { l: 'glaze', s: .8, noh: 1 }, 12); p.disc(x, y + .3, z, 1.1, tr, 12); chhatri(p, x, y + .3, z, 1.0, 1.45, DOMES[s.i * 5 % 6], tr, 6, 24); this.perches.push(this.perch(p, x, y + 1.7, z + 1.1));
+      const x = s.side < 0 ? W / 2 - 1.2 : -W / 2 + 1.2, z = -1.15, R = .85; p.push().move(0, y, 0).lean(-LEAN).move(0, -y, 0); p.lathe(x, y, z, [[1.25, 0], [1.25, .24], [1.1, .3]], { l: 'glaze', s: .8, noh: 1 }, 12); p.disc(x, y + .3, z, 1.1, tr, 12); chhatri(p, x, y + .3, z, 1.0, 1.45, DOMES[s.i * 5 % 6], tr, 6, 24); p.pop(); this.perches.push(this.perch(p, x, y + 1.7, z + 1.1));
       p.bush(-x, y + .5, -1.2, .7, { l: 'leaf' }, 16, r); p.lathe(-x, y, -1.2, [[.3, 0], [.4, .35], [.35, .36]], { c: 0xc8602c }, 9);
     }
-    if (s.roof === 'B') { const c = DOMES[(s.i * 5 + 2) % 6]; for (const q of [-1, 0, 1]) { const k = q ? .66 : .98; chhatri(p, q * (W / 2 - .85), y, -.8, k, k * 1.5, c, tr, q ? 4 : 6, q ? 12 : 24); } this.perches.push(this.perch(p, 1.3, y + .95, .08)); }
+    if (s.roof === 'B') { const c = DOMES[(s.i * 5 + 2) % 6]; p.push().move(0, y, 0).lean(-LEAN).move(0, -y, 0); for (const q of [-1, 0, 1]) { const k = q ? .66 : .98; chhatri(p, q * (W / 2 - .85), y, -.8, k, k * 1.5, c, tr, q ? 4 : 6, q ? 12 : 24); } p.pop(); this.perches.push(this.perch(p, 1.3, y + .95, .08)); }
     // terrace life
     rooftop(this, p, s, y); const spots = s.roof === 'F' ? r.shuffle([[-W / 4, -1.05], [W / 4, -1.05]]) : [], things = r.shuffle(['chilli', 'papad', 'chilli', 'pots', 'plants']);
     spots.forEach(([x, z], i) => { const t = things[i]; p.push().move(x, y + .01, z);
@@ -258,7 +258,7 @@ export class World {
   overhead() { // strings across the lane, seen from above as they pass
     const r = rng(404), H = z => [cx(z) - HALF - 5.6 * LEAN + .1, cx(z) + HALF + 5.6 * LEAN - .1]; let k = 0;
     for (let z = -11; z > -LEN + 8; z -= r.f(5.5, 8)) { if (z < CROSS[0] + 2 && z > CROSS[1] - 2) continue; const p = this.pen(z), [a, b] = H(z), y = r.f(5.2, 6.2), y2 = r.f(5.2, 6.2), z2 = z + r.f(-2.2, 2.2), t = k++ % 4;
-      if (t === 0) { p.string([a, y, z], [b, y2, z2], .5, { l: 'marigold', w: .25 }, 16, .1); toran(p, [a, y, z + .02], [b, y2, z2 + .02], .5, .62, 16); }
+      if (t === 0) { p.string([a, y, z], [b, y2, z2], .5, { l: 'marigold', c: 0xffc890, w: .25 }, 16, .07); toran(p, [a, y, z + .02], [b, y2, z2 + .02], .5, .62, 16); }
       else if (t === 1 || t === 3) { p.wire([a, y, z], [b, y2, z2], .4, .01, 0x3a2418, 10); const n = 15, royal = t === 3 && k % 8 === 4; for (let i = 1; i < n; i++) { const q = i / n, X = lerp(a, b, q), Y = lerp(y, y2, q) - .4 * 4 * q * (1 - q), Z = lerp(z, z2, q); if (royal && i % 3 === 0) { flag(p, X - .3, Y, Z, .62, .4); continue; } const o = { l: 'weave', c: royal ? [0xc4202c, 0xfff0d8, 0x24408c][i % 3] : RICH[(i + k) % 10], w: .5, noh: 1, g: .2 }; p.quad([X - .2, Y - .3, Z + .04], [X + .2, Y - .3, Z + .04], [X + .2, Y, Z], [X - .2, Y, Z], { ...o, two: 1 }); const v = [[X - .2, Y - .3], [X, Y - .56], [X + .2, Y - .3]].map(([u, h]) => p.v(u, h, Z + .04, 0, .3, 1, u, h, o)); p.tri(v[0], v[1], v[2], o); } }
       else { p.wire([a, y, z], [b, y2, z2], .3, .012, 0x3a2418, 12); for (const q of [.2, .35, .5, .65, .8]) { const m = Math.round(q * 20), X = lerp(a, b, q), Y = lerp(y, y2, q) - .3 * 4 * q * (1 - q) - 1.15, Z = lerp(z, z2, q); lantern(this, p, X, Y, Z, m % 2 ? .95 : 1.25, [0xff5a3a, 0xffc040, 0x2ac8b0, 0xff70a8, 0x5a8cff][(k + m) % 5], q === .5); } }
     }
