@@ -10,7 +10,7 @@ const WHITE = [0xf8f2e6, 0xf4ecdc, 0xece0c8, 0xf6eee0], CAPS = ['cap', 'cap', 'p
 const mid = (z = ROAD.z) => STREETS.main.mid(z), T3 = (a, x, z) => Math.hypot(a.x - x, a.z - z);
 
 // one scene. t: seconds since it began. people are walked, never moved
-class Scene {
+export class Scene {
   constructor(S, name) { this.S = S; this.name = name; this.a = []; this.t = 0; this.i = 0; this.wait = 0; this.key = 'stage' + name; }
   add(k, x, z, yaw = 0, o = {}) { const a = look(k, this.S.r); Object.assign(a, { x, z, y: 0, yaw, walk: 0, ph: this.S.r() * 6, busy: true }, o); this.a.push(a); this.S.L.list.push(a); return a; }
   solid(a) { if (!a.st) { a.st = 1; this.S.L.solid.push(a); } } loose(a) { if (a.st) { a.st = 0; const S = this.S.L.solid, i = S.indexOf(a); if (i >= 0) S.splice(i, 1); } }
