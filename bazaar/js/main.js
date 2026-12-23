@@ -28,7 +28,7 @@ async function boot(saved) {
   const s = fresh(), old = TEST ? saved && saved.s : await recall(saved && saved.s); if (old) Object.assign(s, old); if (!(s.hour >= 6.8 && s.hour < DUSK - .02)) s.hour = 6.8;
   const save = now => { if (locked || !up) return; trade.pack(); s.px = P.x; s.pz = P.z; s.pw = P.yaw; if (!TEST) keep(s, now); }; let up = false, saveT = 0;
   const P = { isPlayer: true, rig: 'man', x: 0, y: 0, z: 0, yaw: PI, ph: 0, walk: 0, talk: 0, pose: 0, scale: 1.36, head: 1.02, grey: 0, front: 1, c: [0xf6ecd6, 0xfaf5ea, 0x86242c, 0xe2b692, 0xf2e2c4], mask: mask('hair', 'coat', 'dhoti', 'tache', 'shawl', 'rich') }; life.list.push(P); P.z = -4; P.x = cx(P.z);
-  const porters = [], trail = []; const wantPorters = () => [1, 1, 2, 3, 3][s.stage]; const addPorter = () => { const a = look(['hamal', { basket: 1, tache: 1 }], rng(70 + porters.length)); a.mask -= mask('bundle'); a.pose = 1; a.x = P.x; a.z = P.z + 1.4 + porters.length * 1.1; a.y = 0; a.walk = 0; a.scale = 1.14; porters.push(a); life.list.push(a); };
+  const porters = [], trail = []; const wantPorters = () => [1, 1, 2, 3, 3][s.stage]; const addPorter = () => { const a = look(['hamal', { basket: 1, tache: 1 }], rng(70 + porters.length)); a.mask -= mask('bundle'); a.pose = 1; a.x = P.x; a.z = P.z + 1.4 + porters.length * 1.1; a.y = 0; a.yaw = PI; a.walk = 0; a.scale = 1.14; porters.push(a); life.list.push(a); };
   const headTop = i => { const a = porters[Math.min(porters.length - 1, Math.floor(i / 4))]; return [a.x, 1.93 * a.scale + Math.floor((i % 4) / 2) * .2, a.z]; };
   const sig = new Signatures(w, fx, life);
   { // nobody walks through his own counter, or up the side of the derasar's steps
