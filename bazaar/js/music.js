@@ -79,6 +79,24 @@ export const RAGAS = {
     A: ["m - D\" N S' - - x | N - S' R' S' - n - | S' G' m' G' R' - S' - | n - D P m - D N", "S' - - R' S'~n - D P | m - P D m - G - | S - G m P - D\" n | D - P m G m P\" m"],
     ti: "D n D P D m G", jh: ["G G m G P m G m D D P D n D P m", "S' S' R' S' G' R' S' n D P D n D P m G"] },
 };
+// the theater street: a stage harmonium, and a tune that everybody has heard through a wall
+Object.assign(RAGAS, {
+  kafi: { bpm: [120, 140], jb: 158, u: .36, up: 'S R g m P n', dn: 'n D P m g R S', two: 'harmonium', lively: 1, op: "/:3 g m P n D~P:4 m P~m~g:4 R~S:3 x",
+    al: ["/:2 g m P:3 D n~D~P:5 x m P~m~g:5 R~S:5 x x:2", "S' n~D~P:4 m P~m~g:5 x R g m~g~R:4 S:5 x x:2"], fl: ["m P n:3 D~P:4 m P~g:4 R~S:5", "S':3 n D~n~D:4 P m~P~m:4 g R~S:5"],
+    jo: ["S x R x g x m x P x D P m g R x", "P x D x n D P D m x g x R x S x"],
+    S: "P - - x m P D P | g - R\" g m - P - | g - R x S - n,\" S | R - g m P D m\" g", M: "P - m P g R - x | S - n,\" S R - g - | m - P D n - D\" P | g - R g m P g\" m",
+    A: ["m - P\" n S' - - x | n - S' R' g' - R' S' | n S' R' S' n - D P | m - P D n - D n", "S' - - n D n~D - P | m - P D m~P - g R | S - R g R - S\" R | g - m P D P g\" m"],
+    ti: "n D P m g m P", jh: ["P P m P D D P m g g R g m P m g", "S' S' n S' R' R' S' n D n D P m P g m"] },
+  // the lane with the well: five notes, and a good deal of air between them
+  durga: { bpm: [108, 126], jb: 150, u: .38, up: 'S R m P D', dn: 'D P m R S', two: 'santoor', lively: 1, op: "/:3 m P D S'~D:4 P D~P~m:4 R~S:4 x",
+    al: ["/:2 R m P:3 D~P~m:6 x R m R~S:6 x x:2", "S R m~P~m:5 P:2 x D S'~D~P:5 m~R~S:6 x x:2"], fl: ["R m P:3 D~P:5 m P~m~R:5 S:6", "S':3 D S'~D~P:6 m P~m:4 R~S:6"],
+    jo: ["S x R x m x P x D x P m P m R x", "D x P x m P D P m x R x S x D, S"],
+    S: "m - - x R m P m | D - P\" D S'~D - P - | m - R x S - D,\" S | R - m P D P m\" P", M: "m - R m R S - x | D, - S\" R S - D, - | S - R m R - S\" R | m - P D m P D\" P",
+    A: ["m - P\" D S' - - x | D - S' R' S' - - - | D S' R' m' R' - S' - | D - P m P - D S'", "R' - - S' D S'~D - P | m - P D m~P - m R | S - R m R - S\" R | m - P D S' D P\" D"],
+    ti: "S' D P D P R m", jh: ["m m R m P P m P D D P D P m R P", "S' S' D S' R' R' S' D S' D P D P m P D"] },
+});
+// each street has its own band; when there is nothing of its own for the hour, it plays what the others play
+export const PLACES = { second: { morning: ['kafi', 'khamaj'], noon: ['kafi'], night: ['yaman', 'puriya'], rain: ['kafi', 'desh'] }, third: { morning: ['durga', 'ahir'], noon: ['durga'], night: ['bageshri'], rain: ['durga'] } };
 export const SLOTS = { morning: ['deshkar', 'khamaj'], noon: ['sarang'], after: ['khamaj', 'desh'], dusk: ['yaman', 'puriya'], night: ['bageshri', 'darbari'], rain: ['desh'] };
 const DAY = [[0, 'night'], [4.5, 'morning'], [11.3, 'noon'], [14.3, 'after'], [17.2, 'dusk'], [20.5, 'night']];
 
@@ -214,13 +232,13 @@ export class Music {
     if (!R.long && n % 2 === 0) F.push(gat(R.A[0], .3, { two: T }), gat(R.A[1], .4, { two: T, fill: 1 }), { k: 'round', what: 'toda', bpm: lerp(b0, b1, .5) }, gat(R.M, .6), { k: 'round', what: 'tihai', bpm: b1 }); else F.push(...(R.long && !n ? [] : [gat(R.M, .12)]), { k: 'round', what: 'toda', bpm: lerp(b0, b1, .3) }, gat(R.A[0], .45, { two: T }), gat(R.A[1], .55, { two: T, fill: 1 }), ...(R.long ? [] : [gat(R.S, .75)]), { k: 'round', what: 'tihai', bpm: b1 });
     F.push({ k: 'round', what: 'jhala', l: R.jh[0], bpm: R.jb }, { k: 'round', what: 'jhala', l: R.jh[1], bpm: R.jb * 1.03 }, { k: 'round', what: 'jhala', l: R.jh[0], bpm: R.jb * 1.06, fill: 1 }, { k: 'rest', len: 7 }); return F;
   }
-  enter(slot) { const n = this.vis[slot] = (this.vis[slot] ?? -1) + 1, L = SLOTS[slot]; this.slot = slot; this.key = L[n % L.length]; this.R = RAGAS[this.key]; this.tune(this.R); this.n = Math.floor(n / L.length); this.F = this.program(this.R, this.n, 0); this.i = 0; this.again = 0; this.tal = false; this.lb = this.R.bpm[1]; }
+  enter(slot) { const n = this.vis[slot] = (this.vis[slot] ?? -1) + 1, [sl, pl] = slot.split('@'), L = (PLACES[pl] || {})[sl] || SLOTS[sl]; this.slot = slot; this.key = L[n % L.length]; this.R = RAGAS[this.key]; this.tune(this.R); this.n = Math.floor(n / L.length); this.F = this.program(this.R, this.n, 0); this.i = 0; this.again = 0; this.tal = false; this.lb = this.R.bpm[1]; }
   compose(t0) {
     if (this.slot !== this.want) { const near = this.F.length - this.i; if (this.tal && !this.shut && near > 0 && near < 5 && this.F[this.i].what !== 'gat') this.shut = 1; else if (this.tal && !this.shut) { this.shut = 1; this.F = [{ k: 'round', what: 'close', bpm: Math.min(this.lb, this.R.bpm[1] * 1.1) }, { k: 'rest', len: 5.5 }]; this.i = 0; } else if (!this.tal) { this.shut = 0; this.enter(this.want); } }
     if (this.i >= this.F.length) { this.F = this.program(this.R, this.n, ++this.again); this.i = 0; } const s = this.F[this.i++]; if (s.bpm) this.lb = s.bpm; if (this.segs) this.segs.push([t0, this.key, s.k, s.what || '', Math.round(s.bpm || 0)]); return this[s.k](t0, s);
   }
-  tick(now, hour, rain, level = 1) {
-    let w = 'night'; const h = hour + .3; for (const [a, k] of DAY) if (h >= a) w = k; if (rain > .5) w = 'rain'; this.want = w; if (!this.slot) { this.enter(w); this.nT = now + .9; this.tT = now + .1; } if (this.nT < now - 2) { this.nT = now + 1; this.tT = now + .1; this.q = []; this.str = null; }
+  tick(now, hour, rain, level = 1, place = '') {
+    let w = 'night'; const h = hour + .3; for (const [a, k] of DAY) if (h >= a) w = k; if (rain > .5) w = 'rain'; if ((PLACES[place] || {})[w]) w += '@' + place; this.want = w; if (!this.slot) { this.enter(w); this.nT = now + .9; this.tT = now + .1; } if (this.nT < now - 2) { this.nT = now + 1; this.tT = now + .1; this.q = []; this.str = null; }
     if (this.job && this.job.next().done) this.job = null; while (this.tT < now + .5) { const t = this.tT, i = this.tanI++ % 4, s = [this.R.fifth || -5, -12, -12, -24][i]; this.play(this.k.tan[s], t, 1 + (r() - .5) * .0009, [.30, .26, .25, .36][i], this.tp[i]); this.note(t, 'tanpura', s); this.tT += [1.05, .86, .90, 1.75][i]; }
     while (this.nT < now + .6) this.nT = this.compose(this.nT); if (this.dirty) { this.q.sort((a, b) => a.t - b.t); this.dirty = false; }
     while (this.q.length && this.q[0].t < now + .28) { this.q.shift().f(); if (this.dirty) { this.q.sort((a, b) => a.t - b.t); this.dirty = false; } } this.lead.gain.setTargetAtTime(level, now, .4); this.drum.gain.setTargetAtTime(.4 + .6 * level, now, .4);
