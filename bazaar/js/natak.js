@@ -1,5 +1,6 @@
 // (a first sketch: plain houses on their plots)
-import { rails, posts } from './street.js';
+import { road, DIRT } from './natak-road.js';
+import { ride } from './natak-ride.js';
 import { ROAD } from './util.js';
 const SHOPS = [
   { id: 'edward', side: 1, w: 7.4, a: 'Edward Picture Palace', c: 'THE LIVING PICTURES', wall: 0xe8b060, up: 1, roof: 'F', bal: 'A', gap: 0, wares() { }, emblem() { }, back: 'planks' },
@@ -17,4 +18,4 @@ const SHOPS = [
   { id: 'teeth', side: 1, w: 7.4, a: 'Dr. Chen', c: 'TEETH', wall: 0x3f8074, up: 1, roof: 'H', bal: 'A', gap: 0, wares() { }, emblem() { }, back: 'planks' },
   { id: 'peep', side: -1, w: 7.4, a: 'Bioscope', c: '', wall: 0xd98a6c, up: 2, roof: 'Z', bal: 'B', gap: 3, wares() { }, emblem() { }, back: 'planks' },
 ];
-export default { id: 'second', shops: SHOPS, box: [-196, -10, -4, -194], *build(k) { rails(k, ROAD.x0, -31); posts(k, [-12, -34, -56, -78, -100, -122, -144, -164, -176]); yield; } };
+export default { id: 'second', shops: SHOPS, box: [-196, -10, -4, -194], ground: { dirt: DIRT }, *build(k) { yield* road(k); }, life(ctx) { return ride(ctx); } };

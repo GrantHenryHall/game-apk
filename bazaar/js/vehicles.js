@@ -28,7 +28,7 @@ export const victoria = (P, C) => new Vehicle(P, C, p => { const b = { c: 0x1432
 // Benches from side to side, a well in the middle to stand in, a running board the length of it, and the same at both ends,
 // so that it never has to turn round. Facing +z. The floor is at TRAM.floor, the running boards at TRAM.board.
 export const TRAM = { L: 10.4, half: 5.2, w: 1.06, step: 1.34, floor: .68, board: .36, bay: 1.52, bench: [2.02, 2.86, 3.7], seat: [-.66, 0, .66], post: [1.6, 2.44, 3.28, 4.12], wire: 5.5 };
-const LIVERY = [{ a: 0x9a1c1c, b: 0xfdf0cc, t: 0xd8a03a }, { a: 0x6a3018, b: 0xfdf0cc, t: 0xe0b050 }];
+const LIVERY = [{ a: 0x9a1c1c, b: 0xf2deae, t: 0xd8a03a }, { a: 0x6a3018, b: 0xf2deae, t: 0xe0b050 }];
 function carBody(p, Q) {
   const T = TRAM, A = { c: Q.a, g: .62 }, B = { c: Q.b, g: .5 }, gd = { l: 'brass', g: .93 }, dk = { c: 0x2c2426, g: .35 }, tk = { l: 'planks', c: 0xe2a468, g: .3 }, sl = { l: 'planks', c: 0xc88e58 }, F = T.floor, r = rng(12 + (Q.a & 7));
   // underneath: truck, springs, axle boxes, the tray that is meant to catch whoever falls
@@ -57,7 +57,7 @@ function carBody(p, Q) {
     p.lathe(.34, F, z + s * .34, [[.17, 0], [.15, .1], [.15, .96], [.18, 1.0], [.18, 1.06]], { c: 0x1f4a40, g: .6 }, 12); p.lathe(.34, F + 1.06, z + s * .34, [[.17, 0], [.15, .05], [.03, .07], [.03, .14]], gd, 12); p.rod([.34, F + 1.17, z + s * .34], [.6, F + 1.19, z + s * .22], .022, gd, 5); p.ball(.62, F + 1.2, z + s * .21, .045, { l: 'planks', c: 0x3a2018, g: .5 });
     p.rod([-.4, F, z + s * .38], [-.4, F + 1.05, z + s * .38], .028, gd, 6); { const c = [-.4, F + 1.07, z + s * .38]; let q; for (let i = 0; i <= 12; i++) { const a = i / 12 * TAU, v = [c[0] + Math.cos(a) * .2, c[1], c[2] + Math.sin(a) * .2]; if (q) p.rod(q, v, .02, gd, 4); q = v; } for (let i = 0; i < 3; i++) p.rod(c, [c[0] + Math.cos(i * 2.1) * .2, c[1], c[2] + Math.sin(i * 2.1) * .2], .014, gd, 3); }
     // a small hood over the driver, and the box that says where to
-    { const N = 8; let q; for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, y = Y + .2 + .32 * (1 - t * t), v = [p.v(t * 1.12, y, s * 4.5, t * .5, 1, 0, i * .3, 0, B), p.v(t * 1.0, y - .1, s * 5.3, t * .5, 1, s * .3, i * .3, .8, B)]; if (q) s > 0 ? p.face(q[1], v[1], v[0], q[0], B) : p.face(q[0], v[0], v[1], q[1], B); q = v; } }
+    { const N = 8, H = { c: Q.a, g: .22 }; let q; for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, y = Y + .2 + .32 * (1 - t * t), v = [p.v(t * 1.12, y, s * 4.5, t * .5, 1, 0, i * .3, 0, H), p.v(t * 1.0, y - .1, s * 5.3, t * .5, 1, s * .3, i * .3, .8, H)]; if (q) s > 0 ? p.face(q[1], v[1], v[0], q[0], H) : p.face(q[0], v[0], v[1], q[1], H); q = v; } }
     for (const x of [-1, 1]) p.rod([x * .98, F + 1, z + s * .3], [x * .98, Y + .14, z + s * .62], .028, gd, 5); p.box(0, Y + .5, s * 4.95, 1.3, .3, .16, A); p.box(0, Y + .545, s * 5.035, 1.16, .2, .012, { c: 0xfff4d4, e: .3 }); p.box(0, Y + .8, s * 4.95, 1.38, .04, .22, gd);
     // a bell on a bracket, and a globe within
     p.lathe(-.75, Y + .02, s * 4.6, [[.11, 0], [.1, .05], [.05, .11], [.015, .14]], gd, 9); p.rod([0, Y + .44, s * 2.4], [0, Y + .12, s * 2.4], .014, gd, 4); p.lathe(0, Y - .1, s * 2.4, [[.05, 0], [.11, .08], [.1, .18], [.04, .22]], { c: 0xfff0cc, e: .7, g: .7 }, 9); }
