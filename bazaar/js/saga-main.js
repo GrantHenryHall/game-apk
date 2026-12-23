@@ -251,7 +251,7 @@ Hm. I will tell you something, and I will not tell you what I think of it. There
 >What sort of man?
 An old one. White hair. He talks a good deal, he talked to me about ropes, about whether I like onions. There are people who throw everything into the water, to see how deep it is. And each time he is only just in time to miss the tide.
 >Did he say his name?
-He said that it did not signify. I told him, uncle, I go up on the new moon, and I come back again, and I will be lying here on the fourteenth night from this. If you are on the rock I will take you off it. If you are not on it I will know that you are late.
+He said that it did not signify. I told him, uncle, I go up on the new moon, and I come back again, and I will be lying here on the twelfth night from this. If you are on the rock I will take you off it. If you are not on it I will know that you are late.
 >What did he say to that?
 It was strange. He laughed. He said, then you do not remember me at all. And I was looking at his feet, because there was something about the shoes, and the boy called out that the anchor was dragging.
 

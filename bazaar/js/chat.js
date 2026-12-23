@@ -23,17 +23,20 @@ export class Chat {
       if (!this.arc.ok(n.c)) continue; const L = breathe(this.arc.text(n.t)); c.parts = L.map((t, k) => ({ s: n.s, t, q: n.q && k === L.length - 1 ? n.q : '' })); this.keep(c); return c.parts.shift();
     }
   }
-  speaker(c, s) { if (s === 'me') return this.P; if (!s) return c.a; const a = this.arc.actor(s); return a && !a.hidden && Math.hypot(a.x - c.a.x, a.z - c.a.z) < 9 ? a : c.a; }
+  speaker(c, s) { if (s === 'me') return this.P; if (!s) return c.a; const a = this.arc.actor(s); return a && !a.hidden && Math.hypot(a.x - c.a.x, a.z - c.a.z) < 9 ? a : this.arc.enter(s, c.a, this.P) || c.a; }
+  // who is going to speak next, without yet letting them
+  ahead(c) { let i = c.i, j = c.j; for (let k = 0; k < 40; k++) { let n; if (c.b) { const B = c.v.l[i][c.b]; if (++j < B.length) n = B[j]; else return null; } else { if (++i >= c.v.l.length) return null; n = c.v.l[i]; } if (this.arc.ok(n.c)) return n; } return null; }
   quiet() { for (const k of ['chat0', 'chat1', 'chat2']) this.T.hush(k); if (this.on) this.on.say = 0; this.on = null; this.P.say = 0; }
   drop() { const c = this.cur; if (c) { c.a.say = 0; if (c.pose !== undefined) c.a.pose = c.pose; this.quiet(); } this.cur = null; }
   update(dt, still, blocked) { // blocked: a bargain is being struck, or somebody else has the floor
     this.now += dt; this.gap -= dt; const P = this.P, c = this.cur, s = this.s; if (!s.talk || s.tv !== 3) { if (s.tv !== 2) { const o = s.talk || {}; for (const k in o) o[k] = Math.min(1, o[k]); s.talk = o; } s.told = {}; s.tv = 3; } s.told = s.told || {};
+    for (const id in this.arc.here) { const h = this.arc.here[id]; if (h.a && h.a.to) this.arc.come(h.a, dt); }
     if ((this.wt = (this.wt || 0) - dt) < 0) { this.wt = .5; this.arc.walk(P); }
     if (c) {
       const d = Math.hypot(c.a.x - P.x, c.a.z - P.z); if (d > 9.5 || c.a.hidden || (c.a.guest && !this.L.list.includes(c.a))) { this.rest[c.id] = this.now + 6; this.gap = 1.6; this.drop(); return false; }
       if (blocked) { if (this.said) { if (c.last) c.parts.unshift(c.last); c.last = null; c.w = null; this.quiet(); this.said = false; } this.t = .5; return true; }
       // the day goes more slowly while somebody is telling you something
-      if (this.said && s.hour > 6.85 && s.hour < 16) s.hour -= dt * (s.hour < 11.5 ? 4.7 / 230 : 4.7 / 170) * .6;
+      if (this.said && s.hour > 6.85 && s.hour < 16) s.hour -= dt * (s.hour < 11.5 ? 4.7 / 300 : 4.7 / 225) * .6;
       { const f = this.on === P || !this.on ? c.a : this.on, o = this.on === P || this.on === c.a || !this.on ? P : c.a; if (f !== P) { const y = Math.atan2(o.x - f.x, o.z - f.z), h = f.home === undefined ? f.yaw : f.home, lim = f.rig === 'sit' ? .7 : 1.5; let df = (y - h) % (Math.PI * 2); if (df > Math.PI) df -= Math.PI * 2; if (df < -Math.PI) df += Math.PI * 2; f.yaw = dampAngle(f.yaw, h + clamp(df, -lim, lim), 4, dt); } }
       if (c.w) return this.await(c, dt);
       this.t -= dt; if (this.on && this.on !== P) { const on = this.t > .5; this.on.say = on ? 1 : 0; this.on.talk = on ? 1 : (this.on.talk || 0) * .9; } c.a.talk = this.on === c.a ? c.a.talk : (c.a.talk || 0) * .92;
@@ -41,6 +44,7 @@ export class Chat {
         if (c.last && c.last.q && !c.w) { c.w = { t: 0, go: 0 }; return true; }
         // a question is only put to somebody who has stopped to hear it
         const n = c.parts[0]; if (n && n.q && P.walk > .4 && (c.held = (c.held || 0) + dt) < 3.5) return true; c.held = 0;
+        const f = c.parts[0] || this.ahead(c); if (f && f.s && f.s !== 'me') { const a = this.speaker(c, f.s); if (a.to && a.to.x !== undefined && Math.hypot(a.to.x - a.x, a.to.z - a.z) > 4.5 && (c.wait = (c.wait || 0) + dt) < 6) return true; } c.wait = 0;
         const b = this.step(c); if (!b) { this.finish(c); return false; }
         this.tell(c, b);
       } return true;

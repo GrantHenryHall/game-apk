@@ -10,8 +10,9 @@ export const WHERE = [
   { id: 'shinde', day: 3, to: 6, at: ['khadi', 'silk'], dx: 2.6, dz: 3.1 }, { id: 'shinde', day: 9, at: ['khadi', 'silk'], dx: 2.6, dz: 3.1 },
   { id: 'baban', day: 2, to: 4, at: ['drums', 'music'], dx: 1.9, dz: 2.3 }, { id: 'baban', day: 6, to: 8, at: 'hakim', dx: 1.5, dz: 2.2 }, { id: 'baban', day: 9, at: ['drums', 'music'], dx: 1.9, dz: 2.3 },
   { id: 'kamala', day: 5, at: ['hoarding', 'dye'], dx: 1.9, dz: 2.6 }, { id: 'gauri', day: 8, at: ['quilts', 'books'], dx: 1.7, dz: 2.3 }, { id: 'savita', day: 6, to: 13, at: ['letters', 'bangle'], dx: 1.7, dz: 2.3 }, { id: 'savita', day: 16, at: ['letters', 'bangle'], dx: 1.7, dz: 2.3 },
+  { id: 'ship', day: 20, to: 23 },
   { id: 'khadi', day: 5, to: 8 }, { id: 'peep', day: 11 }, { id: 'tower', day: 7, to: 7 }, { id: 'tower', day: 15, at: ['peep', 'tower'], dx: 1.2, dz: 2.0 },
-  { id: 'vithal', day: 14, to: 14, at: 'dock', dx: .55, dz: 3.0 }, { id: 'vithal', day: 15, not: ['met'], at: 'you', dx: 2.8, dz: 2.6 }, { id: 'vithal', day: 15, to: 16, at: 'you', dx: 2.8, dz: 2.6 }, { id: 'vithal', day: 17, at: ['natak', 'you'], dx: 2.6, dz: 2.5 },
+  { id: 'vithal', day: 14, to: 14, at: 'dock', dx: .55, dz: 3.0 }, { id: 'vithal', day: 15, not: ['met'], at: 'you', dx: 2.8, dz: 2.6 }, { id: 'vithal', day: 15, to: 16, not: ['signed'], at: 'shroff', dx: 1.9, dz: 2.3 }, { id: 'vithal', day: 15, to: 16, at: 'you', dx: 2.8, dz: 2.6 }, { id: 'vithal', day: 23, to: 23, at: 'shroff', dx: 2.9, dz: 2.9 }, { id: 'vithal', day: 17, at: ['natak', 'you'], dx: 2.6, dz: 2.5 },
   { id: 'you', day: 14, to: 14, at: 'dock', dx: -.75, dz: 1.9, yaw: .5 },
   { id: 'old', day: 8, to: 8, at: ['well', 'grain'], dx: 2.0, dz: 2.6 }, { id: 'old', day: 11, to: 11, at: ['peep', 'soda'], dx: -2.0, dz: 2.6 }, { id: 'old', day: 20, at: 'soda', dx: -1.8, dz: 2.5 },
 ];
@@ -65,10 +66,14 @@ export const NEWS = [
   { day: 15, to: 16, l: ['So that was him. I had thought that he would be taller.', 'Fifteen years, and he asks the shoemaker if it is ready.', 'It is all in the Lamp this morning. There is a queue for the paper.', 'I read it twice, and then I went and looked at the hospital.'] },
   { day: 15, to: 18, after: ['sign.yes'], l: ['The Shah boy signed. Like his father.', 'For the same man! At the same desk!', 'Well, somebody has to be like that. I am glad that it is not me.'] },
   { day: 15, to: 18, after: ['sign.no'], l: ['The Shah boy would not sign. Quite right. I would not have.', 'The old clerk did it. His hand was shaking, and then it was not.'] },
+  { day: 17, to: 19, after: ['sign.late'], l: ['It was the old clerk who signed. He went over there by himself, before breakfast.', 'He never told the Shah boy that they had been asking for him.'] },
   { day: 15, to: 18, after: ['sign.quiet'], l: ['It was the widow who signed. She walked over there with her thimble still on.', 'The Shah boy never said a word. I watched his face.'] },
   { day: 17, to: 22, place: 'second', l: ['Pictures at three, and the lotus at seven. I have got to eat my dinner in the street.', 'They have a new man in the prompter\'s box. He audits it.', 'Look at that wall! They are all different. I had an uncle with a nose like that.', 'He walks past the wire every evening, that one with the shoes. He says good evening to it.'] },
   { day: 17, to: 24, place: 'third', l: ['Jamna and the locksmith were sitting on one step. There was a foot between them, but it was one step.', 'Ladkaka has said no to somebody! He had to lie down.', 'The money came. It is from him. She read it out, and nobody threw anything.'] },
-  { day: 19, l: ['It is the first of the month tomorrow. Everybody is looking at the Victoria.', 'He was late with it. By one day. Hirachand sat there with the door open.', 'Pym has gone for a sail. Pym!'] },
+  { day: 17, to: 23, l: ['Pym has gone for a sail. Pym!', 'They do not sing on the coal barge any more. They ask to see the plates.', 'There are two hands on the clock now. I look at the one that suits me.', 'Dinshaw was seen holding a goatskin. By the end.', 'The bank has a frog. It has an account, my nephew says.'] },
+  { day: 23, to: 23, l: ['It is the last of the month. Everybody is looking at the Victoria.'] },
+  { day: 24, to: 26, l: ['He was late with it. By one night. Hirachand sat there with the door open.', 'He was not late. He was on the wrong step.'] },
+  { day: 27, l: ['Do you remember when nobody on this street knew anybody on the next?', 'He sits on that sack in the window, that Vithal, and he tells the scales about goats.', 'The chalk is back in the school. All forty sticks, in a box, with a bow.', 'They have had a letter from Poona. It was read out at the well.'] },
 ];
 // ---- on the black page between one day and the next
 export const DAWNS2 = [
