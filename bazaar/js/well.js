@@ -6,6 +6,7 @@ import { K } from './shops.js';
 import { house, plots, tiled, TILE, UPV, S3, mid, WASH, PAINT, RAGS, CLAY, matka, pot, tulsi, wood, col, strut, frieze, washing, flags, heads, door, board, charpai } from './well-kit.js';
 import { road, gate, near } from './well-road.js';
 import { SHOP } from './well-shops.js';
+import { square, light, SPOTS, W as WELL, TREE } from './well-square.js';
 import { shade, coco, banana, supari, limb, pad } from './trees.js';
 import { toran, lantern } from './raj.js';
 
@@ -31,6 +32,7 @@ const PLAN = [
   { side: -1, z0: -112.8, w: 8.0, half: 12.4, fl: 'V', roofk: 'S', wash: W.haldi, paint: P.blue, paint2: P.green, south: 1, otla: 'swing', saw: 0 },
   { side: -1, w: 8.2, half: 12.4, fl: 'WG', roofk: 'T', wash: W.chalk, paint: P.sea, paint2: P.blue, saw: 0 },
   { side: -1, w: 7.8, half: 11.6, id: 'sweets', saw: 0 },
+  { side: -1, w: 7.4, half: 12.4, fl: 'G', roofk: 'S', wash: W.sea, paint: P.green, paint2: P.blue, saw: 0, vine: 'leaf' },
   { side: -1, z0: -145.4, w: 7.2, id: 'gems', south: 1 },
   { side: -1, w: 7.0, fl: 'VW', roofk: 'T', wash: W.moss, paint: P.blue, paint2: P.sea, vine: 'leaf', gap: 2.6 },
   { side: -1, w: 6.8, fl: 'G', roofk: 'S', wash: W.sky, paint: P.green, paint2: P.ink, south: 1 },
@@ -42,18 +44,21 @@ const PLAN = [
   { side: 1, w: 7.6, id: 'inlay', south: 1 },
   { side: 1, w: 7.2, fl: 'BW', roofk: 'S', wash: W.neel, paint: P.leaf, paint2: P.green, otla: 'swing' },
   { side: 1, w: 6.6, fl: 'G', roofk: 'T', wash: W.haldi, paint: P.sea, paint2: P.blue, vine: 'bougain' },
+  // these two are not houses
+  { side: -1, z0: -120, w: 11, half: 3.1, id: 'well' }, { side: 1, z0: -110.4, w: 9, half: 6, id: 'tower' },
 ];
 const PLOTS = plots(PLAN);
 // a shop is a house with its front wall taken out. the street lays it, this builds it
-const SHOPS = PLOTS.filter(s => s.id).map(s => { const o = Object.assign(s, { open: 1, a: '', emblem: null, wares() { } }, SHOP[s.id], { gap: 0 }); if (!o.build) o.build = (k, p, q) => { q.px = q.x; q.rr = o.rr; house(k, q); if (q.a) k.board(q, k.pen(q.z, q.x)); if (q.after) q.after(k, p, q); }; return o; });
+const SHOPS = PLOTS.filter(s => s.id).map(s => { const o = Object.assign(s, { open: 1, a: '', emblem: null, wares() { } }, SHOP[s.id] || SPOTS[s.id], { gap: 0 }); if (!o.build) o.build = (k, p, q) => { q.px = q.x; q.rr = o.rr; house(k, q); if (q.a) k.board(q, k.pen(q.z, q.x)); if (q.after) q.after(k, p, q); }; return o; });
 
 // ---- the ground: flags worn round, sunk in the same dust as everywhere, with a course of brick along each side and moss where the sun does not come
-const DIRT = /* glsl */`{ float on=1.-smoothstep(3.7,4.6,abs(q.y-(${ROAD.z})));
-  vec2 c=vec2(0.,q.y*1.72+n2*.30+.35*sin(u*1.3)+.2*sin(q.y*2.1)); float row=floor(c.y), k=fract(sin(row*91.7)*437.5); c.x=u*mix(1.15,1.9,k)+k*7.+(n3-.5)*.34; vec2 id=vec2(floor(c.x),row), f=fract(c); float h=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5), e=min(min(f.x,1.-f.x)*.8,min(f.y,1.-f.y)*.6)+(n3-.5)*.07, side=1.-smoothstep(2.12,2.36,au+(n2-.5)*.2);
+const DIRT = /* glsl */`{ if(q.x>${WELL.x0}&&q.x<${WELL.x1}&&q.y<${WELL.z0}&&q.y>${WELL.z1}) discard; float on=1.-smoothstep(3.7,4.6,abs(q.y-(${ROAD.z})));
+  vec2 c=vec2(0.,q.y*1.72+n2*.30+.35*sin(u*1.3)+.2*sin(q.y*2.1)); float sq=smoothstep(-144.6,-143.4,q.y)*(1.-smoothstep(-113.4,-112.2,q.y))*(1.-smoothstep(4.2,4.6,u))*smoothstep(-11.4,-10.6,u); float row=floor(c.y), k=fract(sin(row*91.7)*437.5); c.x=u*mix(1.15,1.9,k)+k*7.+(n3-.5)*.34; vec2 id=vec2(floor(c.x),row), f=fract(c); float h=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5), e=min(min(f.x,1.-f.x)*.8,min(f.y,1.-f.y)*.6)+(n3-.5)*.07, side=max(sq,1.-smoothstep(2.12,2.36,au+(n2-.5)*.2));
   vec3 st=mix(vec3(.196,.190,.190),vec3(.300,.280,.250),h*h+n*.2)*(.78+n3*.44); st=mix(st,vec3(.150,.186,.124),smoothstep(.46,.74,n2*.6+n*.5+(h-.5)*.3)*.6);
   float sunk=smoothstep(.50,.70,n*.74+n3*.30+h*.12-.03); float flag=smoothstep(.015,.075,e)*side*(1.-sunk*.9)*(1.-on); alb=mix(alb,st,flag*.92); alb=mix(alb,vec3(.120,.112,.074),(1.-smoothstep(.0,.045,e))*.55*(1.-on)*(1.-sunk*.8)*side);
-  float bb=smoothstep(2.34,2.40,au)*(1.-smoothstep(2.76,2.82,au)); vec2 b=vec2(q.y*4.1,(au-2.37)*4.6); b.x+=.5*mod(floor(b.y),2.); vec2 g=fract(b); float bh=fract(sin(dot(floor(b),vec2(41.3,17.7)))*9137.3), be=smoothstep(.04,.16,min(min(g.x,1.-g.x),min(g.y,1.-g.y))); alb=mix(alb,mix(vec3(.236,.118,.084),vec3(.330,.184,.126),bh)*(.8+n3*.4),bb*be*(1.-on)*(1.-smoothstep(.52,.68,n2))*.86);
-  float moss=smoothstep(2.6,3.9,au+(n2-.5)*1.6)*smoothstep(.40,.62,n)*(1.-on); alb=mix(alb,vec3(.168,.204,.110)*(.8+n3*.5),moss*.55);
+  vec2 wd=max(vec2(${WELL.x0}-q.x,${WELL.z1}-q.y),vec2(q.x-(${WELL.x1}),q.y-(${WELL.z0}))); float rd2=max(wd.x,wd.y), rt=length(q-vec2(${TREE.x},${TREE.z})), rb=max(smoothstep(.50,.56,rd2)*(1.-smoothstep(.98,1.04,rd2)),smoothstep(2.44,2.5,rt)*(1.-smoothstep(2.95,3.0,rt)));
+  float bb=max(smoothstep(2.34,2.40,au)*(1.-smoothstep(2.76,2.82,au))*(1.-sq),rb); vec2 b=rb>.01?(rt<3.2?vec2(atan(q.y-(${TREE.z}),q.x-(${TREE.x}))*11.,(rt-2.46)*4.):(wd.x>wd.y?vec2(q.y*4.1,rd2*4.4):vec2(q.x*4.1,rd2*4.4))):vec2(q.y*4.1,(au-2.37)*4.6); b.x+=.5*mod(floor(b.y),2.); vec2 g=fract(b); float bh=fract(sin(dot(floor(b),vec2(41.3,17.7)))*9137.3), be=smoothstep(.04,.16,min(min(g.x,1.-g.x),min(g.y,1.-g.y))); alb=mix(alb,mix(vec3(.236,.118,.084),vec3(.330,.184,.126),bh)*(.8+n3*.4),bb*be*(1.-on)*(1.-smoothstep(.52,.68,n2))*.86);
+  float moss=(1.-sq*.55)*smoothstep(2.6,3.9,au+(n2-.5)*1.6)*smoothstep(.40,.62,n)*(1.-on); alb=mix(alb,vec3(.168,.204,.110)*(.8+n3*.5),moss*.55);
   float tr=smoothstep(29.,33.,q.x)*on, rl=abs(abs(q.y-(${ROAD.z}))-1.5), sb=1.-smoothstep(1.02,1.12,rl+(n2-.5)*.2); vec2 a=vec2(q.x*3.4,q.y*5.2); a.x+=.5*mod(floor(a.y),2.); vec2 w=fract(a); float ah=fract(sin(dot(floor(a),vec2(27.1,61.7)))*5137.3), ae=smoothstep(.05,.2,min(min(w.x,1.-w.x),min(w.y,1.-w.y))); alb=mix(alb,mix(vec3(.130,.128,.134),vec3(.232,.220,.206),ah)*mix(.55,1.,ae)*(.8+n3*.4),sb*tr*(1.-smoothstep(.50,.72,n2*.7+n*.35))*.85); }`;
 
 // ---- what stands between the houses, and over the lane -----------------------------------------------------------------------
@@ -114,5 +119,5 @@ function* behind(k) {
 }
 export default {
   id: 'third', shops: SHOPS, box: [4, 92, -2, -232], ground: { dirt: DIRT, half: 9 },
-  *build(k) { yield* road(k); gate(k, -95.6); yield; for (const s of PLOTS) if (!s.id) { house(k, s); yield; } yield* between(k); yield* behind(k); },
+  *build(k) { light(k); yield* road(k); gate(k, -95.6); yield; for (const s of PLOTS) if (!s.id) { house(k, s); yield; } yield* square(k); yield* between(k); yield* behind(k); },
 };
