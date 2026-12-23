@@ -1,10 +1,10 @@
 // Things on the three streets that one can take part in, with nothing but walking. Nobody explains them. Each is a small world of its
 // own that sleeps while you are far away; this is what wakes them, and what they share.
 import { rng, clamp } from './util.js';
-import { Pigeons } from './wonder-pigeons.js';
+import { Swing } from './wonder-swing.js'; import { Pigeons } from './wonder-pigeons.js';
 
 export class Wonders {
-  constructor(ctx) { Object.assign(this, ctx); this.r = rng(1926); this.gap = 0; this.all = [new Pigeons(this)]; this.body = null;
+  constructor(ctx) { Object.assign(this, ctx); this.r = rng(1926); this.gap = 0; this.all = [new Pigeons(this), new Swing(this)]; this.body = null;
     const fx = this.fx, scarf = fx.moveScarf; fx.moveScarf = (p, dt, t) => { const b = this.body; scarf.call(fx, b ? { ...b, scale: ((b.y || 0) + .69 * b.scale) / 1.42 } : p, dt, t); }; } // when somebody else is drawn in his place, his shawl goes with that one
   // nobody else has the floor
   get free() { return !(this.chat && this.chat.cur) && !(this.trade && this.trade.haggling) && !this.talk.busy(1); }
