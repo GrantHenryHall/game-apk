@@ -1,0 +1,2 @@
+// The twelve trades of Well Street: what is in the open front of each, and the thing on its roof that says what it is.
+export const SHOP = { locks: { a: 'Aligarh Locks' }, quilts: { a: 'Rukmini Quilts' }, inlay: { a: 'Surti Boxes' }, gems: { a: 'Panna Mistry', c: 'EMERALDS' }, stars: { a: 'Joshi', c: 'ASTROLOGER' }, letters: { a: 'Letters Written' }, school: { a: "Girls' School" }, things: { a: 'Abdeali', c: 'OLD THINGS' }, clay: { a: 'Soma', c: 'CLAY HORSES' }, sweets: { a: 'Motichur House' }, midwife: { a: 'Moti-ma', c: 'MIDWIFE' }, khadi: { a: 'Swadeshi Cloth' } };
