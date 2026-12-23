@@ -1,6 +1,6 @@
 // Buying, selling, and being wrong. Nothing is written on the screen: there are people, and what they say. The price is the first thing out of their mouths.
 // One ring is one bargain: one thing, one price, and always the same time to think it over.
-import { rng, clamp, lerp, smooth, damp, dampAngle, cx } from './util.js';
+import { rng, clamp, lerp, smooth, damp, dampAngle, cx, slope, WALK } from './util.js';
 import { PITCH, BROKE, FULL, BUYERS, OFFER, THOUGHT, CHAI, TOUT, NAMES, PARROT, FATE, rs, MORE, NEXT, CALLBACK, FIRM, MUNIM } from './stories.js'; 
 import { SETDOWN, CUSTOMER, THANKS, PARTING, SOLD } from './talks.js'; import { now } from './palette.js'; import { look } from './life.js'; import { gait } from './people.js';
 
@@ -33,10 +33,14 @@ export class Trade {
   // ---- places where standing still means something
   build() {
     const w = this.w, Z = this.Z = [], at = (id, x, z) => w.loc(w.shops[id], x, z);
-    for (const id in SELL) { const p = at(id, 0, 2.45); Z.push({ k: 'buy', g: SELL[id], id, x: p.x, z: p.z, R: 1.6, who: this.L.keepers[id] }); }
-    for (const b in BUYERS) { const B = BUYERS[b], a = this.L.buyers[b], p = at(B.at, B.keeper ? 0 : B.x, B.keeper ? 2.5 : 3.05); Z.push({ k: 'sell', b, wants: B.wants, x: p.x, z: p.z, R: 1.6, who: a }); }
-    const q = (k, id, x = 0, z = 2.5, o = {}) => { const p = at(id, x, z); Z.push({ k, id, x: p.x, z: p.z, R: 1.3, who: this.L.keepers[id], calm: 1, ...o }); };
-    q('chai', 'chai'); q('parrot', 'parrot'); q('photo', 'photo', 0, 2.6); q('record', 'gramo', 1.3); q('kite', 'kites'); q('petals', 'flower', -1.9); q('scent', 'attar', 1.9, 2.4, { R: .1 }); q('tout', 'broker', 0, 2.5, { R: 1.8 }); q('grain', 'grain', 0, 2.5); q('home', 'you', -.2, 2.7, { R: 1.55, calm: 0 }); q('shut', 'you', 2.9, 2.7, { R: 1.05 }); Z.push({ k: 'cat', calm: 1, R: 1.15, who: this.L.cat }); this.home = Z.find(z => z.k === 'home'); for (const z of Z) { z.sold = z.got = z.hn = 0; z.hag = 1; }
+    for (const id in SELL) { const p = at(id, 0, 2.45); Z.push({ k: 'buy', g: SELL[id], id, x: p.x, z: p.z, R: 1.2, who: this.L.keepers[id] }); }
+    for (const b in BUYERS) { const B = BUYERS[b], a = this.L.buyers[b], p = at(B.at, B.keeper ? 0 : B.x, B.keeper ? 2.5 : 3.05); Z.push({ k: 'sell', b, wants: B.wants, x: p.x, z: p.z, R: 1.2, who: a }); }
+    const q = (k, id, x = 0, z = 2.5, o = {}) => { const p = at(id, x, z); Z.push({ k, id, x: p.x, z: p.z, R: 1.1, who: this.L.keepers[id], calm: 1, ...o }); };
+    q('chai', 'chai'); q('parrot', 'parrot'); q('photo', 'photo', 0, 2.6); q('record', 'gramo', 1.3); q('kite', 'kites'); q('petals', 'flower', -1.9); q('scent', 'attar', 1.9, 2.4, { R: .1 }); q('tout', 'broker', 0, 2.5, { R: 1.8 }); q('grain', 'grain', 0, 2.5); q('home', 'you', -.2, 2.7, { R: 1.25, calm: 0 }); q('shut', 'you', 2.9, 2.7, { R: .8 }); Z.push({ k: 'cat', calm: 1, R: 1.15, who: this.L.cat }); for (const z of Z) if (!z.calm || z.k === 'home') this.clear(z); this.home = Z.find(z => z.k === 'home'); for (const z of Z) { z.sold = z.got = z.hn = 0; z.hag = 1; }
+  }
+  // a ring only ever lies where a person can really stand
+  clear(z) {
+    if (z.x === undefined) return; for (let n = 0; n < 12; n++) { for (const [x, y, r] of this.w.obst) { const dx = z.x - x, dz = z.z - y, d = Math.hypot(dx, dz), R = r + .42; if (d < R && d > 1e-4) { z.x = x + dx / d * R; z.z = y + dz / d * R; } } const c = cx(z.z), l = WALK * Math.hypot(1, slope(z.z)) - .05; z.x = clamp(z.x, c - l, c + l); }
   }
   open(z) { // is there anything to be done here just now?
     const u = this.used; switch (z.k) { case 'buy': case 'sell': case 'home': return true; case 'chai': return (u.chai || 0) < 2; case 'parrot': return !u.parrot; case 'photo': return (u.photo || 0) < 3; case 'record': case 'kite': case 'petals': case 'grain': return !((u[z.k] || 0) > this.t); case 'cat': return this.L.cat.follow <= 0; case 'shut': return this.hour > 7.6; default: return false; }
@@ -58,10 +62,10 @@ export class Trade {
     const s = this.s, P = this.P, full = s.load.length + this.out >= this.cap(), t = this.t, C = now.lamp > .5 ? CHALK : INK;
     for (const z of this.Z) {
       if (Math.abs(z.z - P.z) > 60 || z === this.zone || !z.who || (z.who.hidden && z.k !== 'home')) continue; const a = z.who;
-      if (z.k === 'buy') { if (!full && s.purse >= this.asked(z)) { this.fx.mark(z.x, z.z, 1.45, C.sell, 0); this.fx.good(z.g, z.x, 1.1 + Math.sin(t * 1.5 + z.z) * .08, z.z, t * .7, 1.8); } }
-      else if (z.k === 'sell') { const y = (a.y || 0) + (a.rig === 'sit' ? 2.0 : 2.85) * (a.scale || 1) + Math.sin(t * 1.5 + z.z) * .07; if (this.best(z)) this.fx.mark(z.x, z.z, 1.45, C.buy, 1); z.wants.forEach((g, i) => { const have = s.load.some(q => q.g === g); this.fx.good(g, a.x + (i - (z.wants.length - 1) / 2) * .8, y + (have ? .1 : 0), a.z, t * (have ? 1.1 : .5) + i, have ? 1.8 : 1.15); }); }
-      else if (z.k === 'shut') { if (this.open(z) && Math.abs(z.z - P.z) < 14) this.fx.mark(z.x, z.z, .95, C.calm, 0); }
-      else if (z.k === 'home' && (s.load.length || s.shelf.length || s.till)) this.fx.mark(z.x, z.z, 1.4, C.home, 0);
+      if (z.k === 'buy') { if (!full && s.purse >= this.asked(z)) { this.fx.mark(z.x, z.z, .78, C.sell, 0); this.fx.good(z.g, z.x, 1.1 + Math.sin(t * 1.5 + z.z) * .08, z.z, t * .7, 1.8); } }
+      else if (z.k === 'sell') { const y = (a.y || 0) + (a.rig === 'sit' ? 2.0 : 2.85) * (a.scale || 1) + Math.sin(t * 1.5 + z.z) * .07; if (this.best(z)) this.fx.mark(z.x, z.z, .78, C.buy, 1); z.wants.forEach((g, i) => { const have = s.load.some(q => q.g === g); this.fx.good(g, a.x + (i - (z.wants.length - 1) / 2) * .8, y + (have ? .1 : 0), a.z, t * (have ? 1.1 : .5) + i, have ? 1.8 : 1.15); }); }
+      else if (z.k === 'shut') { if (this.open(z) && Math.abs(z.z - P.z) < 14) this.fx.mark(z.x, z.z, .55, C.calm, 0); }
+      else if (z.k === 'home' && (s.load.length || s.shelf.length || s.till)) this.fx.mark(z.x, z.z, .82, C.home, 0);
     }
   }
   // the price, called out as you come up to them, before you have even stopped. quiet: they have just said it, and only need to remember what it was
@@ -78,7 +82,7 @@ export class Trade {
     this.t += dt; this.hour = hour; const c = this.L.cat; for (const z of this.Z) if (z.k === 'cat') { z.x = c.x; z.z = c.z; }
     let q = null, bd = 9; if (!busy) for (const z of this.Z) { const d = Math.hypot(P.x - z.x, P.z - z.z); if (d < z.R * (z === this.zone ? 1.18 : 1) && d / z.R < bd && !(z.who && z.who.hidden && z.k !== 'home')) { bd = d / z.R; q = z; } }
     if (q !== this.zone) { this.leave(); this.zone = q; this.dwell = 0; this.p = 0; this.pk = 0; this.n = 0; this.pitched = false; this.sum = 0; this.cost = 0; this.hold = 0; this.phase = 'offer'; this.item = null; this.hs = ''; if (q && q.k === 'home') this.arrive(q); if (q && (q.k === 'buy' || q.k === 'sell' || (q.k === 'shut' && this.open(q)))) this.pitch(q, this.pre === q && this.T.has('trade')); }
-    if (!busy) { let n = null, nd = 9; if (!q) for (const z of this.Z) if ((z.k === 'buy' || z.k === 'sell' || (z.k === 'shut' && this.open(z))) && z.who && !z.who.hidden) { const d = Math.hypot(P.x - z.x, P.z - z.z) - z.R; if (d < (z === this.pre ? 2.4 : z.k === 'shut' ? .7 : 1.5) && d < nd) { nd = d; n = z; } } if (q) this.pre = q; else if (n !== this.pre) { this.pre = n; if (n && !this.T.has('call')) { this.item = null; this.pitch(n); } } }
+    if (!busy) { let n = null, nd = 9; if (!q) for (const z of this.Z) if ((z.k === 'buy' || z.k === 'sell' || (z.k === 'shut' && this.open(z))) && z.who && !z.who.hidden) { const d = Math.hypot(P.x - z.x, P.z - z.z) - z.R; if (d < (z === this.pre ? 2.8 : z.k === 'shut' ? .9 : 1.9) && d < nd) { nd = d; n = z; } } if (q) this.pre = q; else if (n !== this.pre) { this.pre = n; if (n && !this.T.has('call')) { this.item = null; this.pitch(n); } } }
     this.pk = Math.max(this.p, this.pk - dt * .3);
     if (!busy) { this.counter(dt, P); this.marks(); }
     const still = P.walk < .22; this.flash = Math.max(0, (this.flash || 0) - dt * 1.5); let show = 0; if (q) { this.dwell = still ? this.dwell + dt : Math.max(0, this.dwell - dt * 3); if (still || this.dwell > .1 || q.k === 'home') show = this.act(q, dt, P, still); if (q.who && q.who.home !== undefined && this.dwell > .2) q.who.say = this.T.has('trade') ? 1 : 0; }
