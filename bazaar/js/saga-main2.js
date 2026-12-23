@@ -69,14 +69,16 @@ To get it out?
 >I do not know yet. I thought that I would see, when I got as far as the door.
 Your father used to say that. It was the only thing he ever left to the last moment. Take the umbrella! And if you are going to do something noble, do it with the receipt book in your pocket.
 
-# you.7 | day 12 | not met | sets told, sank.clerk | call Sit down. I have shut the shop.
+# you.7 | day 12 | not met | sets told, sank.clerk, thebox | call Sit down. I have shut the shop.
 >It is ten in the morning.
 I have shut it. I have written, back presently. I have always wanted to write that. Sit there, please, on that side, where the customers sit.
 >You have got your other coat on.
 I could not find anything to put on for it. So I took this one, it has been to a wedding, and to your father's, and to my own girl's. It knows how to behave. You are not to say anything until I have got to the end. You are very good at that. I am going to depend on it.
-You have been going about for ten days asking people what they saw. They all come to me afterward, you know. The rope man came. Pym was here, he had nothing to say, he stood there and he bought a pencil. Chunilal came in to ask me the price of cotton. Every one of them has told you that he sank her. How many is it now?
->{Sank}.
-{Sank}. Well, put them all back in the drawer. It was me.
+You have been going about, and people have been telling you what they saw. They all come to me afterward, you know. The rope man came. Pym was here, he had nothing to say, he stood there and he bought a pencil. Chunilal came in to ask me the price of cotton.
+[sank2] Every one of them has told you that he sank her. How many is it now?
+[sank2] >{Sank}.
+[sank2] {Sank}. Well, put them all back in the drawer. It was me.
+[!sank2] There are a dozen people in this city who believe that they sank her. They have come in here and told me so, one after another, across this table. And I said, there, there, and I wrapped up a weight for them. Well, put them all back in the drawer. It was me.
 >Kaka.
 You promised. It was a Thursday. The sixteenth of March. Your father had it ready, three hundred and forty rupees, in an envelope, the long sort, and he had written the direction on it himself. He gave it to me across this table at twenty minutes past three. He said, the marine office, Kaka, upstairs at Pym's. They shut at five. It is for the company. I put it here, inside. I thought, twenty past three, I have got time to walk.
 I had a daughter. You remember her.
@@ -100,7 +102,8 @@ I meant to. He read the wire, he was standing there. He put it down, and he went
 I thought that he had not! That is what I thought, for about a week. I thought, it is dark in there, he was upset. Then Vithal went. And your father had put his name to that paper, and I was entering it up, eleven thousand, and he came by behind my chair. He used to read over my shoulder. He put his hand down here, on the back of my neck. He had never done such a thing. He said, you have got a very steady hand, Kaka. And he went up to bed.
 >So he knew.
 I do not know! I have had it here for fifteen years. Did he know? I would look at him. I would be passing him the salt. We sat up together over the accounts the whole of one night, the year that I lost her, he would not go home, and it was there with us at the table, and I thought, say it, one of you. He said, shall we take October again? And there were the mangoes. Every May. I put them on the plate. I ate four of them, and I hoped that they would choke me. He sent them to your father, that poor man, for something that I did. And your father has been dead three years, and I went on writing, received with thanks, in his hand. I can do his hand. I wrote three of them. This spring I could not do another, my fingers would not make the M. I sent it in my own. I wrote, he is dead. And there were not any mangoes, and so I have killed that one too.
->Kaka. Give me the box.
+[thebox] >Kaka. Give me the box.
+[!thebox] >Kaka. That parcel on the counter came this morning, from Abdeali, on Well Street. There are eleven rupees to pay on it. My father sold it to him. It is my mother's box.
 [box.yes] >It is open. I have had it open since the festival. There is a drawer in the bottom of it, and there is something in the drawer that I ought to have shown you three days ago. I did not know how to.
 [!box.yes] It is only a box. He said that it had been stolen.
 [!box.yes] >He pressed it here, I think. He used to have his thumb on it, when I was small, and I thought that he was thinking. There.
@@ -306,7 +309,7 @@ We were ten feet apart. He had gone round to the side step, he thought that the 
 A hundred and eighty-four. It is in annas. It has taken the boy until now, and he is still at it. I have had to put down here, received on the first. I pointed it out to him. He said to me, but I was early! And do you know, I have been turning it over all morning, I believe that he was.
 
 @broker
-# broker.2 | day 9 | sets slowbank | call Come here. Closer. Do not run when I tell you this.
+# broker.2 | day 9 | to 9 | sets slowbank | call Come here. Closer. Do not run when I tell you this.
 You are somebody who can hold his face still. Hold it. The bank is slow.
 >Who told you that?
 I had it from the horse's mouth! From the manager himself. I was in there, sheltering. I said, just in passing, you are slow. He says, yes, rather. He says, between ourselves, he hopes that it will be permanent!
@@ -330,7 +333,7 @@ Is he speaking to me?
 >He is speaking to me.
 It is nothing. It is a rumor, they come and go, it will rain tomorrow and they will all stay at home. What have I done? Tell me what I have done. It was only a clock.
 
-# broker.3 | day 11 | after slowbank | sets spoke | call Shah. Shah! You will never guess who has spoken.
+# broker.3 | day 11 | sets spoke | call Shah. Shah! You will never guess who has spoken.
 He spoke! He spoke to me! After eleven years!
 >What did he say?
 You tell him. Go on. Say it again, the way that you said it.
@@ -372,7 +375,8 @@ In English. It was a cable. Oh. Oh, I see. Oh, my God.
 The boy said, a big man in a red coat. He had bowed. He told the boy that he was much obliged. I have got that written down, I made a note. Much obliged. Fifteen years, Mr. Shah, I have thought about those people sitting round a table and reading it. I used to imagine what each of them had said.
 >I do not think that they ever read it.
 No. No, I do see that. You know, it is really much worse. And I am so very. Would you mind opening the window? I should like to take this upstairs, to somebody. There must be somebody whom one takes it to.
->There is a man across the road with a newspaper. He has type that has been standing since nineteen eleven.
+[press.1] >There is a man across the road with a newspaper. He has type that has been standing since nineteen eleven.
+[!press.1] >There is a man across the road who has a newspaper.
 Has he? How extraordinary. I walk past him every day. I always say that it looks like rain.
 
 # ship.3 | day 15 | to 19 | sets pym.sails | call Mr. Shah! Look at my feet!
@@ -415,8 +419,8 @@ One by one. The port went, and the banks. The marine office, that was on a Monda
 In the spring. In nineteen ten. No, it was eleven, because my second boy was teething. Why?
 >I only wondered.
 You are not a person who only wonders. You are holding on to your own sleeve. What have I said?
->Somebody told me about a man who came to a door a little before five, and it was shut.
-Whose door?
+>There was an errand to that office, in that same spring. Nobody will tell me what became of it.
+Whose errand?
 >I do not know the whole of it yet. When I know it I will tell you, if you want me to.
 I will tell you what I do, young man, when I have got a watch on the bench, and I open it up, and I see something in there that I do not like the look of. I put the lid on again. I go for a walk. Yes. Yes, you had better tell me.
 
@@ -457,7 +461,7 @@ I am paid by the line.
 I have cut the string. Look. It took me a good while, the knot had rusted.
 >It is backward.
 All of it is, before it is printed. Give me your finger. S, I, T. There she is. And here is the hole, do you see it, and I have cut that down now so that it will hold eleven words from Aden. Pym came in here. I have been saying good morning to that man for twenty-three years, I thought that he was made of blotting paper. He put it down on my stone, and he said, I believe that you have a space.
->He told me that there might be a judge.
+>There may be a judge who will want it.
 There may. There may be one for me, too. The lawyers have got a word for it, when you write about a dead man with a hospital. There is no law against it. It is the living that you have to look out for, there is a trust, there are nine trustees. They have got my note at the bank.
 >Then will you print it?
 You know, when I was twenty-six, I would have printed it that night. I had the headline in capitals. The owner of the paper came down to me in his dressing gown, and he asked me one question. He said, are you quite sure? And I was not, not quite. I was sure like this. I was sure up to here. And he patted me on the arm and went back up to bed, and I tied it up with string. I bought the paper from him in the end. I thought, if ever it should come up again, there will be nobody in a dressing gown.
@@ -479,7 +483,7 @@ So I broke up my reply. I put the letters back in the case, all of them, and do 
 It is a different cow! I looked round for something, and there it was, thank God, standing in the road.
 
 @photo
-# photo.1 | day 5 | to 9 | after sitara | sets plate | call Come in from the dust. I have something in the bath.
+# photo.1 | day 5 | to 9 | after sitara | sets plate | call Come in, quickly. I have something in the bath.
 Shut that. Now stand still until you can see. That red thing is a lamp, and that is me. I have got something coming up. It is a very old plate, it was underneath a whole wedding.
 >What is it of?
 The quay. I used to go down with the big camera when a ship was going out, people will buy anything on the last morning. I have an exact note. Seventeenth of March, five and twenty to six, poor light, eleven persons and luggage. They stood for me there by the rail. I told them, do not move, it is a full second. Actors! You have never seen such stillness. They held it like a chord. Look there. He is coming.
@@ -578,7 +582,7 @@ That's all. It would be about four minutes. I would give you a glass of water. I
 # bank.3 | day 11 | to 16 | sets bank.stood | call Mr. Shah. We're open. Isn't it ridiculous?
 We are open. Do come and look at it, it is just like a bank.
 >There is no one here.
-No. There was a boy, he wanted a stamp. They all came back at four o'clock yesterday, and paid it in again. I have never had such a day in my life. They were so polite about it, they said, I find that I shall not be needing this after all. I had Mrs. Desai's before it had got dry.
+No. There was a boy, he wanted a stamp. They all came back at four o'clock, that same day, and paid it in again. I have never had such a day in my life. They were so polite about it, they said, I find that I shall not be needing this after all. I had Mrs. Desai's before it had got dry.
 [bank.yes] I must thank you. I have been practicing it, and I know that you'd hate it. When you had come up to the window, and I'd said my piece about the rain, do you know what you said to me? You said, take your time. And I heard it go back down that line behind you. Take your time. He told them to take their time. Somebody at the back sat down on his umbrella.
 [bank.no] I saw you, you know. You were across the road, under the awning, for an hour, with that envelope inside your coat. You looked quite wretched. And then I had a look at half past three, and the clerk had got an entry down. Four thousand, one hundred and twelve, and six annas. You came in at the side, and you never told me.
 [!bank.yes & !bank.no] I hear that you were on my stairs the whole time. The porter told me. You had stood there in the dry until two o'clock, and then you had walked down through the hall, right through the middle of them all, and wished everybody good day, and gone home. He says that it had a remarkable effect. Nobody could make out what you had come for.
@@ -597,7 +601,9 @@ And at the bottom?
 >There is a cross in pencil. And then it is signed.
 It is quite a good signature, isn't it? I practiced that D for a whole summer. I remember it. It was in with some coal. It was Tuesday, I was late, there was a man coming with a triangular one from the Cape.
 >You did not read it.
-I did not read it. You told me. You stood there the other morning, and you said to me, you could read the paper through, and then decide. I dined out on that. I said, such a funny solemn fellow. Who is it? They told me that somebody was hurt.
+I did not read it.
+[ground] You told me. You stood there the other morning, and you said to me, you could read the paper through, and then decide. I dined out on that. I said, such a funny solemn fellow.
+Who is it? They told me that somebody was hurt.
 >Fourteen people. Most of it was heads. There is a boy who plays the drum, his name is Baban. He is nineteen. It is his right hand.
 What does he need for it?
 >For what?
@@ -609,7 +615,7 @@ I sat down. I sat next to him for ten minutes. I asked him if it was painful. He
 >You could go back and tell him.
 I am going to, I am going to. I only want to find out first what is in that pile. I've got as far as page nine. I have cut two annas from the wage, it appears. I am reducing the water. I had no idea that I was so energetic.
 
-# dinshaw.3 | day 12 | sets dinshaw.knows | call Shah. Do not go. Come and look at him with me.
+# dinshaw.3 | day 12 | to 15 | sets dinshaw.knows | call Shah. Do not go. Come and look at him with me.
 Come here. That one, over the fireplace. What would you say about him?
 >That is Sir Hormusji.
 That's my father. It is a very good likeness. He was always about that height from the floor. What do you notice?
@@ -653,7 +659,7 @@ So. I looked back, when we were out by the light. It was coming day. Your father
 No. It was a bowl. It had a chip in it, on this side.
 Well, he has not got long to wait now, your friend with the onions. I sail on the evening tide. The wind is good. If he is late this time I will go up that hill, and fetch him down by his ear.
 
-# suleiman.3 | day 14 | after bowl | sets suleiman.home | call Softly. I have something for you in the boat that talks.
+# suleiman.3 | day 14 | to 14 | sets suleiman.home | call Softly. I have something for you in the boat that talks.
 Softly. He is asking the anchor how old it is. He has not stopped since the lighthouse.
 >He came, then.
 He was on the rock when I got there. He had been there for a night and a day, he had wrapped his mangoes in his coat. He says to me, you are late! I! I have been sailing that coast for forty years. He was so happy to have said it, he said it three times.
@@ -710,7 +716,7 @@ So I have been thinking what to do, Mr. Shah. And I believe that I am going to b
 
 @umbrella
 # umbrella.1 | day 11 | to 13 | sets umbrellas.back | call Look at this! They have all come back!
-Fifty-three! I lent them fifty-three, yesterday, and look, I have got sixty.
+Fifty-three! I lent them fifty-three, in that rain, and look, I have got sixty.
 >You lent them out?
 What else could I do? They were standing in it like cattle. They had come to take their money out of the bank, you cannot sell an umbrella to a man in that condition, he would feel that you were a jackal. I went along the line. I said, take it, bring it back. My wife said that I had finally gone. And this morning I open the door, and there they are, on the step, all of them in a heap, like bats. I have counted them twice. There are seven which are not mine.
 >They have brought you extra ones.
@@ -719,7 +725,7 @@ There is one here that I sold in nineteen fourteen. I know the handle. It was a 
 I said, madam, it is what an umbrella does. It pushes up, and you pull down. She looked at me as if I had said something. I only meant that it was how you hold it! What is the matter with her? Who has she got at home?
 
 @silk
-# silk.1 | day 16 | sets silk.green | call Shah. You have walked past twice. It is in the second drawer.
+# silk.1 | day 16 | to 21 | sets silk.green | call Shah. You have walked past twice. It is in the second drawer.
 You walked past. You looked at your own feet, and then you came back and you looked at the awning. I have got it here. It has been in the second drawer since Tuesday.
 >What has?
 The green. She was in here, she had it in her hand. She said, how much? I told her. She said, thank you, that is fourteen exercise books and a map. She put it down as though it were asleep. And when she had gone I put it to one side, I thought, he will be along.
@@ -729,8 +735,9 @@ No.
 Something small, that weighs nothing, which they will find at the bottom of the trunk after three weeks. My brother went to Paris with a trunk like a house. My mother put in a spoon. He wrote us four pages about that spoon. He has never written one line about the silk.
 >She would work out what it had cost.
 Then do not give her silk. Give her something that you cannot put a price to, and she will be up all night with it. What have you got that is no use to anybody?
->I have an anna and a half in change that somebody left on my scale. I have a list of words.
-What sort of words?
->I do not think that I can tell you. There is one that means umbrella, and it is not a word.
+[mother.list] >I have an anna and a half in change that somebody left on my scale. I have a list of words.
+[mother.list] What sort of words?
+[mother.list] >I do not think that I can tell you. There is one that means umbrella, and it is not a word.
+[!mother.list] >I have half a rupee of hers. I was out by that much in December, and I have never given it back.
 Shah. That is the first thing you have ever said in here that I could not have finished for you. Go home. I will put this away again. I will put it in the third drawer, there is no hurry with the third drawer.
 `);

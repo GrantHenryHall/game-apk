@@ -31,7 +31,7 @@ You said that it was not you.
 >It is outside my door. I have been standing in it. I have had the use of it.
 Well. That is two sticks. I shall have to write you a receipt, and now I have only got the one pencil, and it is no, thank you, I have it. What an extraordinary thing to want to be honest about.
 
-# leela.2 | day 2 | not leela.taught | sets leela.taught | call You have come to pay for more chalk.
+# leela.2 | day 2 | to 5 | not leela.taught | sets leela.taught | call You have come to pay for more chalk.
 Stay by the door, please. If a man comes in they all sit up straight, and then they cannot add. What do you want?
 >I was going by.
 Nobody goes by here. It is the end of the street. There are the pigeons, and there is us.

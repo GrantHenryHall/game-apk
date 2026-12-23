@@ -2,7 +2,7 @@
 import { read } from './saga-read.js';
 export const MAIN = read(`
 @you
-# you.1 | day 1 | sets mangoes | call You are up. Good. Come here a moment.
+# you.1 | day 1 | to 11 | sets mangoes | call You are up. Good. Come here a moment.
 I have put the plate out.
 >What plate?
 The plate. The white one, with the chip. It has been out since Tuesday, and I am beginning to look foolish.
@@ -52,7 +52,7 @@ What about him?
 >Where did he live?
 He had a room over the sweet shop. He said that it saved him lighting a fire. I have the wages to do. Go on, go. Be late for something, it will not kill you. I have watched it not kill a man for years.
 
-# you.3 | day 4 | after villain | not told | sets you.cross | call Shut the drawer, and come here.
+# you.3 | day 4 | to 11 | after villain | not told | sets you.cross | call Shut the drawer, and come here.
 You have been talking to somebody. You put your hat stand in the wrong corner this morning.
 >I do not own a hat.
 Then you see how bad it is. Who was it?
@@ -76,7 +76,7 @@ There is a page for March. I have ruled it off. Go out into the street, please, 
 Then I shall have to go and find one.
 
 @chai
-# chai.1 | day 1 | after mangoes | sets chopdo | call Your clerk has been past four times.
+# chai.1 | day 1 | to 8 | after mangoes | sets chopdo | call Your clerk has been past four times.
 Your clerk has been down to look at the harbor. Four times since yesterday! I said, are you expecting a ship? He said, a fruit.
 >The mangoes are late.
 Vithaldas! Is it that time already? You know, he still owes me for a tea. No. I tell a lie. He owes me for half a tea, there were two of them, and neither one was drunk.
@@ -100,7 +100,7 @@ Does it?
 I would rather not. How is it that you never told me that you were listening? Fifteen years. You were a child, you were in Ahmedabad. One thinks of a story as being about people who have gone.
 
 @shoes
-# shoes.1 | day 2 | after mangoes | sets shoe | call Shah. Do you know anybody with one foot?
+# shoes.1 | day 2 | to 14 | after mangoes | sets shoe | call Shah. Do you know anybody with one foot?
 I will show you something, if you do not laugh. My wife laughs. There.
 >It is a shoe.
 It is a left shoe. Look at the welt. That is my father's stitch, I had only just been given it, I was so proud I put in ten where you want seven. It has been ready since the twenty-second of March, in nineteen eleven. I give it a polish at the new year.
@@ -120,7 +120,7 @@ I have been over it and over it. I have even thought, perhaps he only had one fo
 I would tell him that it was ready at nine. I would tell him, sir, I was not late.
 
 @shroff
-# shroff.1 | day 3 | after mangoes | sets signing | call Shah of Ahmedabad. You have a question. Come in with it.
+# shroff.1 | day 3 | to 14 | after mangoes | sets signing | call Shah of Ahmedabad. You have a question. Come in with it.
 Shut the door. No, leave it. If it is shut they will think that you are borrowing.
 >I want to ask you about a signature.
 Whose?
@@ -151,7 +151,7 @@ You have got his way of sitting there. Well. When a ship goes down there is some
 Now I am sixty-six, and it is raining, and I do not know. Nine percent, I charged him. I could have done it at six.
 
 @broker
-# broker.1 | day 4 | after mangoes | sets sitara, sank.broker | call You. Shah. Come and stand here a minute.
+# broker.1 | day 4 | to 10 | after mangoes | sets sitara, sank.broker | call You. Shah. Come and stand here a minute.
 You want to know about cotton. It is down a quarter, and it will go up. There. What are you waiting for?
 >I want to know about a ship. The Sitara.
 There is no ship in cotton. There are forty. Tell Maganlal that the young man has said the name of a ship.
@@ -180,7 +180,7 @@ What did he say?
 Give me that newspaper. I do not know what has got into my eyes, it is this printing, they use a very cheap ink.
 
 @rope
-# rope.1 | day 4 | after sitara | sets plates, sank.rope | call Walk over here on your quiet feet. I want a word.
+# rope.1 | day 4 | to 12 | after sitara | sets plates, sank.rope | call Walk over here on your quiet feet. I want a word.
 You have been asking the brokers about the Sitara. It has come down the street already, it was here before you were.
 >They said that somebody had been to look at her.
 I was thirty-four, I had a ticket as bosun, and nobody hiring. And here is this pretty little ship, bound for Rangoon with a theater in her. Do you know what a sailor will do for a berth with a theater? They would sing. I went aboard on the Wednesday to sign.
@@ -199,7 +199,7 @@ Hold that end. Pull. That is a bowline, that will never slip, you could hang a b
 Oh yes. I have thought about them. I expect that they sleep very well.
 
 @ship
-# ship.1 | day 4 | after sitara | sets berths | call Mr. Shah. I say. Have you a moment?
+# ship.1 | day 4 | to 9 | after sitara | sets berths | call Mr. Shah. I say. Have you a moment?
 You have come about a passage. No? No, I see. One gets to know the walk. It is a passage, or it is a parcel, or it is the other thing.
 >Do you keep the old lists? Of who sailed.
 We keep everything, I am afraid. It is a disease of the firm. What year did you want?
@@ -222,7 +222,7 @@ I stand on the quay, and I look very hard.
 About whom? Oh. No, no. I do not recall that there was anything in particular. Would you like to have some of these labels? They are rather jolly. That one is for Aden.
 
 @dinshaw
-# dinshaw.1 | day 2 | sets ground | call Shah, my dear fellow. Rescue me.
+# dinshaw.1 | day 2 | to 5 | sets ground | call Shah, my dear fellow. Rescue me.
 Stand there, would you, a little to the left. If it looks as though we are talking business my cousin will not come over.
 >We could talk business.
 Heaven forbid. I have done some. I have been signing things since ten o'clock. Do you know how they do it? They put a little cross in pencil, there, and there, and there, so that one need not read it. It is most considerate. My father read everything. It used to make people quite ill.
@@ -240,7 +240,7 @@ To the end of the month. Or it is the beginning. It was on the second page, ther
 Say something about jute.
 
 @suleiman
-# suleiman.1 | day 2 | after mangoes | sets passenger | call You, on the land. Ask me your question.
+# suleiman.1 | day 2 | to 8 | after mangoes | sets passenger | call You, on the land. Ask me your question.
 You have come down here with a question, and you have not decided whether it belongs to you. I have seen men stand so with other people's parcels.
 >Do you put in at Ratnagiri?
 When there is wind. I am from there three days. They have a fort, and a lighthouse, and a king who is not theirs.
@@ -251,12 +251,12 @@ Hm. I will tell you something, and I will not tell you what I think of it. There
 >What sort of man?
 An old one. White hair. He talks a good deal, he talked to me about ropes, about whether I like onions. There are people who throw everything into the water, to see how deep it is. And each time he is only just in time to miss the tide.
 >Did he say his name?
-He said that it did not signify. I told him, uncle, I go up on the new moon, and I come back again, and I will be lying here on the twelfth night from this. If you are on the rock I will take you off it. If you are not on it I will know that you are late.
+He said that it did not signify. I told him, uncle, I go up on the new moon, and I come back again, and I will be lying here on the night of the twenty-second. If you are on the rock I will take you off it. If you are not on it I will know that you are late.
 >What did he say to that?
 It was strange. He laughed. He said, then you do not remember me at all. And I was looking at his feet, because there was something about the shoes, and the boy called out that the anchor was dragging.
 
 @bank
-# bank.1 | day 3 | sets slowclock | call Mr. Shah! Do come in out of that.
+# bank.1 | day 3 | to 3 | sets slowclock | call Mr. Shah! Do come in out of that.
 You are soaked. Stand on the marble, it has had worse. We had a frog.
 >I am waiting for it to slacken.
 Then you may as well look at my crime. Up there. You will see that the clock says twenty minutes past. What do you make it?
