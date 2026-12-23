@@ -41,13 +41,6 @@ export const ARCS = [
     { at: 'books', h: [6.5, 11], who: ['captain', 'books'], say: [[0, 'Quetta. By Thursday\'s train.'], [1, 'We have forty verses left.'], [0, 'I could write to you.'], [1, 'You know I cannot see a letter, Captain.'], [0, 'Then somebody will have to read it aloud. I shall mind my grammar.']] },
     { at: 'books', h: [8, 14], who: ['gramo', 'books'], visit: 0, say: [[0, 'It says, there is cloud here tonight, over the pass.'], [1, 'Go on.'], [0, 'It says, the grammar is correct, I have checked it. Then his name.'], [1, 'Again. Slower.']] },
   ] },
-  { id: 'bench', start: 1, beats: [
-    { at: 'broker', h: [7, 11], who: ['chhotu', 'broker', 'broker2'], say: [[1, 'Boy. Tell Maganlal his elbow is on my half of the bench.'], [0, 'He is just there, sethji.'], [1, 'Tell him.'], [2, 'Tell Chunilal my father bought this bench. Both halves.']] },
-    { at: 'broker', h: [7, 12], who: ['chhotu', 'broker', 'broker2'], say: [[2, 'Boy. Ask him what Liverpool closed at.'], [0, 'He can hear you, sethji.'], [2, 'He has been able to hear me since 1911. Ask him.'], [1, 'Tell him it is on the board. Behind his head.']] },
-    { at: 'broker', h: [7, 12], who: ['chhotu', 'broker'], say: [[0, 'What happened, in 1911?'], [1, 'A ship. The Sitara. He told me, insure her. I said the sea is like glass.'], [0, 'And it was not?'], [1, 'It was like glass. They found one hatch cover.'], [0, 'So he was right.'], [1, 'He never said so. Not once. That is what I cannot forgive.']] },
-    { at: 'broker', h: [7, 12], who: ['chhotu', 'broker', 'broker2'], say: [[2, 'Boy. Tell him I cannot read the wire any longer.'], [1, 'Since when?'], [2, 'Tell him, since the winter.'], [1, 'Tell him to move closer. I am going to read it aloud in any case.']] },
-    { at: 'broker', h: [7, 12], who: ['chhotu', 'broker', 'broker2'], say: [[0, 'I am leaving, sethji. Somebody has paid for my school. Five years.'], [1, 'Somebody with money to lose.'], [2, 'Two of them. I have seen his receipt.'], [1, 'You cannot see a receipt.'], [2, 'The boy read it to me.'], [0, 'You are talking to each other.'], [1, 'Well. Who is going to carry the messages now?']] },
-  ] },
   { id: 'seven minutes', start: 2, beats: [
     { at: 'clock', h: [9, 14], who: ['bank', 'clock'], visit: 0, say: [[0, 'Yusufbhai, the tower clock is seven minutes slow.'], [1, 'Yes.'], [0, 'The bank opens by it.'], [1, 'Since 1904. Has anyone complained?'], [0, 'I am complaining.'], [1, 'Then you are the first.']] },
     { at: 'clock', h: [8, 14], who: ['flower', 'clock'], visit: 0, say: [[0, 'They say you climb up and wind it yourself.'], [1, 'Thursdays. A hundred and eleven steps.'], [0, 'And while you are up there, you could put it right.'], [1, 'I could. It would take one finger.']] },
