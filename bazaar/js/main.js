@@ -77,7 +77,7 @@ async function boot(saved) {
   // it is always morning here: the working day runs its hours, and the sun only climbs from seven to ten
   const sunAt = h => lerp(6.95, 9.9, clamp((h - 6.8) / (DUSK - 6.8)));
   let t = 0, last = performance.now(), still = 0, push = 0, intro = saved && saved.s ? 1 : 0, fl = 0, stepT = 0, slow = 0, tick = 0, camX = cx(P.z), camZ = P.z, sepia = 0, frameNo = 0; const f3 = new THREE.Vector3(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster();
-  const rate = h => h < 11.5 ? 4.7 / 230 : 4.7 / 170;
+  const rate = h => h < 11.5 ? 4.7 / 300 : 4.7 / 225;
   let nonC = null;
   function sim(dt) {
     t += dt; U.uTime.value = t; if (begun || TEST) intro = Math.min(1, intro + dt / 3.4); if (!locked && (begun || TEST)) { s.hour += dt * rate(s.hour); if (s.hour > DUSK) endDay(); }
