@@ -94,8 +94,8 @@ export class World {
     if (r.chance(.65)) { const x = r.pick([-1, 1]) * (W / 2 - .5); p.lathe(x, 0, 1.85, [[.16, 0, .6], [.24, .28], [.27, .34], [.2, .33, .5]], { l: 'stone', c: 0xc86a3c }, 9); p.bush(x, .55, 1.85, .38, { l: r.chance(.4) ? 'bougain' : 'leaf' }, 9, r); }
   }
   counter(p, W) { // where Shah & Co. sets out what it has: sixteen places, two rows of eight. upright, not leaning
-    p.push().lean(-LEAN); const x0 = -2.62, x1 = 3.42, w = x1 - x0, x = (x0 + x1) / 2; p.box(x, 0, 1.6, w, .84, .54, { l: 'panel', c: 0xb8885c, g: .25, s: 1.1 }); p.box(x, .84, 1.6, w + .1, .08, .66, { l: 'planks', c: 0xd89a60, g: .35 }); p.rod([x0 - .05, .86, 1.94], [x1 + .05, .86, 1.94], .03, { l: 'brass', g: .9, noh: 1 }, 5); for (const k of [x0, x, x1]) p.box(k, 0, 1.62, .14, .86, .6, { l: 'planks', c: 0x7a4426, g: .3, noh: 1 }); p.box(-3.4, 0, 1.68, 1.1, .22, .42, { l: 'stone', c: 0xf6e8d0 }); p.pop();
-    this.stand = Array.from({ length: 16 }, (_, i) => ({ x: -2.28 + (i % 8) * .77, y: .92, z: i < 8 ? 1.75 : 1.45 }));
+    p.push().lean(-LEAN); const x0 = -2.62, x1 = 3.42, w = x1 - x0, x = (x0 + x1) / 2; p.box(x, 0, 1.6, w, .84, .54, { l: 'panel', c: 0x8a5232, g: .25, s: 1.1 }); p.box(x, .84, 1.6, w + .1, .08, .66, { l: 'planks', c: 0xd89a60, g: .35 }); p.box(x, .915, 1.6, w - .12, .012, .56, { l: 'weave', c: 0xf6e6c4, noh: 1 }); p.quad([x0 + .06, .62, 1.945], [x1 - .06, .62, 1.945], [x1 - .06, .925, 1.935], [x0 + .06, .925, 1.935], { l: 'scallop', c: 0xc8342c, cut: 1, two: 1, noh: 1 }, [0, .82, 5, 0]); p.rod([x0 - .05, .86, 1.94], [x1 + .05, .86, 1.94], .03, { l: 'brass', g: .9, noh: 1 }, 5); for (const k of [x0, x, x1]) p.box(k, 0, 1.62, .14, .86, .6, { l: 'planks', c: 0x7a4426, g: .3, noh: 1 }); p.box(-3.4, 0, 1.68, 1.1, .22, .42, { l: 'stone', c: 0xf6e8d0 }); p.pop();
+    this.stand = Array.from({ length: 16 }, (_, i) => ({ x: -2.28 + (i % 8) * .77, y: .93, z: i < 8 ? 1.75 : 1.45 }));
   }
   board(s, p) {
     const o = { L: s.i, g: .1, noh: 1, e: .3 }, h = 1.24, w = 2.72, at = this.loc(s, s.side < 0 ? s.w / 2 - .45 : -s.w / 2 + .45, -1.0); // the near (south) edge
