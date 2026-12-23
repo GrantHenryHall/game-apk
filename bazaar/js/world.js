@@ -10,6 +10,7 @@ import { U, signMaterial, worldMaterial, groundMaterial } from './shaders.js';
 import { facade } from './carving.js';
 import { derasar } from './derasar.js';
 import { STYLE } from './style.js';
+import { buildLane } from './lane.js';
 import { dress, roofline } from './emblems.js';
 import { GLAZE, DOMES, LAND, RAJWARES, rooftop, bankTop, endwall, gateways, skyline, quay, backRoof, lamppost, chhatri, dome, finial, crest, toran, lantern, flag, trunk, mast } from './raj.js';
 
@@ -55,6 +56,7 @@ export class World {
   finish(b, k, parent = this.group) {
     const lamp = this.bake(b), g = b.geometry(lamp), m = new THREE.Mesh(g, this.mats[k]); m.matrixAutoUpdate = false; m.userData.depth = this.mats[k + 'd']; m.userData.main = this.mats[k]; g.boundingSphere.radius += .5; parent.add(m); this.casters.push(m); return m;
   }
+  buildLane() { return this.lane || buildLane(this); } // where the tram goes. nothing of it exists until somebody rides there
   // ---- one house ---------------------------------------------------------------------------------
   house(s) {
     const p = this.pen(s.z), r = s.r, W = s.w, D = s.D, H1 = 3.3, H2 = 2.95, you = s.id === 'you'; p.move(s.x, 0, s.z).ry(s.yaw).lean(LEAN);
