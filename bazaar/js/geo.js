@@ -50,8 +50,9 @@ export class Pen {
     b.flags[i] = o.noh || o.cut || o.w ? 1 : 0;
     return i;
   }
-  tri(a, b, c, o) { (o.cut ? this.t : this.o).idx.push(a, b, c); }
-  face(a, b, c, d, o) { (o.cut ? this.t : this.o).idx.push(a, b, c, a, c, d); }
+  mirror() { this.flip = !this.flip; return this.mul([-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); } // turn left into right, and keep the faces facing out
+  tri(a, b, c, o) { const I = (o.cut ? this.t : this.o).idx; this.flip ? I.push(a, c, b) : I.push(a, b, c); }
+  face(a, b, c, d, o) { const I = (o.cut ? this.t : this.o).idx; this.flip ? I.push(a, c, b, a, d, c) : I.push(a, b, c, a, c, d); }
   // flat quad, corners counter-clockwise seen from the front. uv in 0..1 unless o.s / auto
   quad(p0, p1, p2, p3, o = {}, uv) {
     const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];

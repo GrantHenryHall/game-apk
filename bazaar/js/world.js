@@ -8,6 +8,9 @@ import { Buf, Pen } from './geo.js';
 import { SHOPS, WARES, K, RICH, Y0 } from './shops.js';
 import { U, signMaterial, worldMaterial, groundMaterial } from './shaders.js';
 import { facade } from './carving.js';
+import { derasar } from './derasar.js';
+import { STYLE } from './style.js';
+import { dress, roofline } from './emblems.js';
 import { GLAZE, DOMES, LAND, RAJWARES, rooftop, bankTop, endwall, gateways, skyline, quay, backRoof, lamppost, chhatri, dome, finial, crest, toran, lantern, flag, trunk, mast } from './raj.js';
 
 const CH = 14, NCH = Math.ceil((LEN + 60) / CH), Z1 = 40;
@@ -28,8 +31,8 @@ export class World {
     const z0 = { '-1': -7, '1': -7 }; let crossed = { '-1': false, '1': false };
     this.alleys = [];
     SHOPS.forEach((s, i) => {
-      const k = String(s.side); let z = z0[k];
-      if (!crossed[k] && z - s.w < CROSS[0] - .6) { z = CROSS[1] - .6; crossed[k] = true; }
+      Object.assign(s, STYLE[s.id]); const k = String(s.side); let z = z0[k];
+      if (!crossed[k] && z - s.w < CROSS[0] - .6) { z = CROSS[1] - .6; crossed[k] = true; } if (s.before) { this.derasarAt = [z, s.before, s.side]; z -= s.before; } // the derasar stands next door to Shah & Co.
       const zc = z - s.w / 2, side = s.side, r = rng(100 + i * 7), th = Math.atan(slope(zc)) , saw = .10 + r() * .08;
       s.i = i; s.r = r; s.zc = zc; const m = slope(zc), n = Math.hypot(1, m);
       const ox = cx(zc) + side * (HALF * n + .05), a = Math.atan(m); // street heading
@@ -42,7 +45,7 @@ export class World {
   *build() {
     for (const s of SHOPS) { this.house(s); if (s.i % 6 === 5) yield .1 + .4 * s.i / 38; }
     this.alleys.forEach((a, i) => this.alley(a, i)); yield .55;
-    this.behind(); skyline(this); this.furniture(); quay(this); gateways(this); stalls(this); this.crossing(); this.harbour(); this.gate(); this.overhead(); yield .65;
+    derasar(this); this.behind(); skyline(this); this.furniture(); quay(this); gateways(this); stalls(this); this.crossing(); this.harbour(); this.gate(); this.overhead(); yield .65;
     this.ground(); yield .7;
     this.raster(); yield .78;
     let i = 0; for (const c of this.chunks) { for (const k of ['o', 't']) if (c[k].n) this.finish(c[k], k); if (++i % 3 === 0) yield .78 + .16 * i / NCH; }
@@ -55,11 +58,11 @@ export class World {
   // ---- one house ---------------------------------------------------------------------------------
   house(s) {
     const p = this.pen(s.z), r = s.r, W = s.w, D = s.D, H1 = 3.3, H2 = 2.95, you = s.id === 'you'; p.move(s.x, 0, s.z).ry(s.yaw).lean(LEAN);
-    const wall = s.id === 'bank' ? { l: 'basalt', c: 0xffffff, s: .3, sub: 1.1 } : { l: 'patina', c: s.wall, sub: 1.1 }, trim = { l: 'plaster', c: s.trim, s: .5 }, wood = { l: 'carved', c: mixHex(s.trim, 0xc88a58, .55) }, teak = { l: 'planks', c: 0xb07448 };
+    const wall = { l: s.skin || 'patina', c: s.wall, sub: 1.1 }, trim = { l: 'plaster', c: s.trim, s: .5 }, wood = { l: 'carved', c: mixHex(s.trim, 0xc88a58, .55) }, teak = { l: 'planks', c: 0xb07448 };
     // plinth
     p.quad([-W / 2 + .03, 0, 1.51], [W / 2 - .03, 0, 1.51], [W / 2 - .03, Y0, 1.51], [-W / 2 + .03, Y0, 1.51], { l: 'plinth', c: 0xfff4e4, noh: 1 }, [0, 1, Math.round(W / .9), 0]);
     p.box(0, 0, -.25, W - .06, Y0, 3.5, { l: 'stone', c: mixHex(0xf4e4c8, s.wall, .18), sub: .9, top: r.chance(.4) ? { l: 'terrace', c: r.pick([0xe8a878, 0xe8c494, 0xd89a78]), sub: .7 } : { l: 'planks', c: r.pick([0xc08450, 0xb87848, 0xcc9460]), sub: .7 } });
-    p.box(r.f(-.8, .8), 0, 1.72, 1.7, .22, .42, { l: 'stone', c: 0xf6e8d0 });
+    if (!you) p.box(r.f(-.8, .8), 0, 1.72, 1.7, .22, .42, { l: 'stone', c: mixHex(0xf6e8d0, s.wall, .25) }); else this.counter(p, W);
     // interior
     const back = { ship: 'shelfbook', tea: 'shelfjar', chai: 'shelfjar', brass: 'shelfbrass', saris: 'shelfcloth', gramo: 'shelfbook', attar: 'shelfbottle', you: 'planks', umbrella: 'shelfcloth', photo: 'photos', sandal: 'carved', kites: 'bandhani', carpet: 'rug', parrot: 'ajrakh', bangle: 'shelfbottle', music: 'carved', toys: 'shelfjar', grain: 'gunny', dye: 'shelfcloth', rope: 'planks', cotton: 'gunny', basket: 'basket', spice: 'shelfjar', shroff: 'shelfbook', books: 'shelfbook', clock: 'shelfclock', broker: 'shelfbook', press: 'posters', bank: 'planks', silk: 'shelfcloth', pearl: 'carved', tailor: 'shelfcloth', flower: 'bandhani', hakim: 'shelfjar', pots: 'planks', lamps: 'shelfbrass', shoes: 'shelfcloth', soda: 'shelfbottle' }[s.id];
     p.quad([-W / 2, Y0, -1.5], [W / 2, Y0, -1.5], [W / 2, H1, -1.5], [-W / 2, H1, -1.5], { l: back, s: .42, sh: .62, e: .32, noh: 1, sub: 1.5 });
@@ -72,23 +75,27 @@ export class World {
     p.quad([-W / 2, H1, 0], [W / 2, H1, 0], [W / 2, top, 0], [-W / 2, top, 0], wall);
     p.quad([W / 2, 0, .1], [W / 2, 0, -D], [W / 2, top, -D], [W / 2, top, .1], { ...wall, c: mixHex(s.wall, 0xe8d8c0, .25) }); p.quad([-W / 2, 0, -D], [-W / 2, 0, .1], [-W / 2, top, .1], [-W / 2, top, -D], { ...wall, c: mixHex(s.wall, 0xe8d8c0, .25) });
     p.quad([W / 2, 0, -D], [-W / 2, 0, -D], [-W / 2, top, -D], [W / 2, top, -D], { l: 'plaster', c: 0xd8c4a4, sub: 2.4 });
-    facade(this, p, s); if (s.first !== undefined) endwall(p, s, s.first);
+    if (s.split) p.quad([0, H1, .015], [W / 2, H1, .015], [W / 2, top, .015], [0, top, .015], { ...wall, c: s.split }); facade(this, p, s); if (s.first !== undefined) endwall(p, s, s.first);
     p.box(0, top - .22, .1, W + .1, .1, .42, { ...trim, noh: 1 }); p.box(0, top - .12, .16, W + .16, .14, .56, { ...trim, noh: 1 });
-    p.quad([-W / 2, top - .6, .12], [W / 2, top - .6, .12], [W / 2, top - .2, .12], [-W / 2, top - .2, .12], { l: 'glaze', g: .35, noh: 1 }, [0, .02, Math.round(W / .8), .98]);
-    this.roof(p, s, top);
+    p.quad([-W / 2, top - .6, .12], [W / 2, top - .6, .12], [W / 2, top - .2, .12], [-W / 2, top - .2, .12], { l: s.i % 3 ? 'frieze' : 'glaze', c: s.i % 3 ? s.paint || 0xffffff : 0xffffff, g: .35, noh: 1 }, s.i % 3 ? [0, .98, Math.round(W / .84), .02] : [0, .02, Math.round(W / .8), .98]);
+    this.roof(p, s, top); if (!you) dress(this, p, s, top);
     // awning
     if (s.id !== 'bank' && !you && r.chance(.0)) {
       const c = r.pick([0xe07a10, 0xc81e2c, 0x0f8a7c, 0x2850b0, 0xd8307a, 0xe8a010, 0x2a8a48]), a = W / 2 - .5, d = r.f(.45, .7), st = r.chance(.72) ? 'stripe' : 'weave';
       p.cloth([-a, H1 - .5, .28], [a, H1 - .5, .28], [a + .1, H1 - 1.0, .3 + d], [-a - .1, H1 - 1.0, .3 + d].map(v => v), { l: st, c, w: .12, g: .22, s: .62, two: 1 }, .07, 8, 3);
       const v = [[-a - .1, H1 - 1.28, .33 + d], [a + .1, H1 - 1.28, .33 + d], [a + .1, H1 - .98, .3 + d], [-a - .1, H1 - .98, .3 + d]]; p.quad(...v, { l: 'scallop', c: st === 'stripe' ? c : mixHex(c, 0xffffff, .2), cut: 1, two: 1, w: .16, noh: 1 }, [0, .82, W / 1.7, 0]);
       for (const x of [-a, a]) p.rod([x, H1 - .98, .3 + d], [x, H1 - .6, .2], .015, { c: 0x3a2418, noh: 1 }, 4);
-    } else if (!you && s.id !== 'bank') p.string([-W / 2 + .3, H1 - .45, .34], [0, H1 - .45, .36], .16, { l: 'marigold', w: .2 }, 10, .07).string([0, H1 - .45, .36], [W / 2 - .3, H1 - .45, .34], .16, { l: 'marigold', w: .2 }, 10, .07);
+    } else if (s.string) p.string([-W / 2 + .3, H1 - .45, .34], [0, H1 - .45, .36], .16, { l: 'marigold', w: .2 }, 10, .07).string([0, H1 - .45, .36], [W / 2 - .3, H1 - .45, .34], .16, { l: 'marigold', w: .2 }, 10, .07);
     // hanging board, turned to face whoever is walking up the street
     this.board(s, p);
     // shop lamp
     this.lantern(p, r.f(-.6, .6), 2.35, .5, .9, s);
     // small things at the foot of the wall
     if (r.chance(.65)) { const x = r.pick([-1, 1]) * (W / 2 - .5); p.lathe(x, 0, 1.85, [[.16, 0, .6], [.24, .28], [.27, .34], [.2, .33, .5]], { l: 'stone', c: 0xc86a3c }, 9); p.bush(x, .55, 1.85, .38, { l: r.chance(.4) ? 'bougain' : 'leaf' }, 9, r); }
+  }
+  counter(p, W) { // where Shah & Co. sets out what it has: sixteen places, two rows of eight. upright, not leaning
+    p.push().lean(-LEAN); const x0 = -2.62, x1 = 3.42, w = x1 - x0, x = (x0 + x1) / 2; p.box(x, 0, 1.6, w, .84, .54, { l: 'panel', c: 0x8a5232, g: .25, s: 1.1 }); p.box(x, .84, 1.6, w + .1, .08, .66, { l: 'planks', c: 0xd89a60, g: .35 }); p.box(x, .915, 1.6, w - .12, .012, .56, { l: 'weave', c: 0xf6e6c4, noh: 1 }); p.quad([x0 + .06, .62, 1.945], [x1 - .06, .62, 1.945], [x1 - .06, .925, 1.935], [x0 + .06, .925, 1.935], { l: 'scallop', c: 0xc8342c, cut: 1, two: 1, noh: 1 }, [0, .82, 5, 0]); p.rod([x0 - .05, .86, 1.94], [x1 + .05, .86, 1.94], .03, { l: 'brass', g: .9, noh: 1 }, 5); for (const k of [x0, x, x1]) p.box(k, 0, 1.62, .14, .86, .6, { l: 'planks', c: 0x7a4426, g: .3, noh: 1 }); p.box(-3.4, 0, 1.68, 1.1, .22, .42, { l: 'stone', c: 0xf6e8d0 }); p.pop();
+    this.stand = Array.from({ length: 16 }, (_, i) => ({ x: -2.28 + (i % 8) * .77, y: .93, z: i < 8 ? 1.75 : 1.45 }));
   }
   board(s, p) {
     const o = { L: s.i, g: .1, noh: 1, e: .3 }, h = 1.24, w = 2.72, at = this.loc(s, s.side < 0 ? s.w / 2 - .45 : -s.w / 2 + .45, -1.0); // the near (south) edge
@@ -147,8 +154,9 @@ export class World {
   perch(p, x, y, z) { const w = p.world(x, y, z); return { x: w[0], y: w[1], z: w[2] }; }
   roof(p, s, y) {
     const W = s.w, D = s.D, r = s.r, tr = { l: 'plaster', c: s.trim, noh: 1 };
+    const own = roofline(this, p, s, y); if (own) { if (own === 'terrace') rooftop(this, p, s, y); this.perches.push(this.perch(p, r.f(-1, 1), y + 2.2, -D * .45)); return; }
     if (s.roof === 'T') {
-      const e = .75, h = r.f(1.5, 2.0), m = -D * .42, col = 0xb8583c; const o = { l: 'scales', c: col, s: .7, sub: 1.3, g: .28, noh: 1 };
+      const e = .75, h = r.f(1.5, 2.0), m = -D * .42, col = s.roofc || 0xb8583c; const o = { l: 'scales', c: col, s: .7, sub: 1.3, g: .28, noh: 1 };
       p.quad([-W / 2 - .2, y - .1, e], [W / 2 + .2, y - .1, e], [W / 2 + .2, y + h, m], [-W / 2 - .2, y + h, m], o); p.quad([W / 2 + .2, y - .1, -D - .5], [-W / 2 - .2, y - .1, -D - .5], [-W / 2 - .2, y + h, m], [W / 2 + .2, y + h, m], o); p.quad([W / 2 + .2, y - .14, e], [-W / 2 - .2, y - .14, e], [-W / 2 - .2, y + .1, .1], [W / 2 + .2, y + .1, .1], { l: 'planks', c: 0x7a4a2c, noh: 1, sh: .6 });
       for (const k of [-1, 1]) { const x = k * W / 2, o2 = { l: 'plaster', c: mixHex(s.wall, 0xe8d8c0, .2) }; const a = p.v(x, y - .1, .1, k, 0, 0, 0, 0, o2), b = p.v(x, y - .1, -D, k, 0, 0, 2, 0, o2), c = p.v(x, y + h - .1, m, k, 0, 0, 1, .7, o2); k > 0 ? p.tri(a, b, c, o2) : p.tri(b, a, c, o2); }
       p.push().move(-W / 2 - .2, y + h, m).rz(-PI / 2); p.lathe(0, 0, 0, [[.13, 0], [.13, W + .4]], { l: 'tiles', c: 0xffd8c0, noh: 1 }, 6); p.pop();
@@ -184,7 +192,7 @@ export class World {
     this.perches.push(this.perch(p, r.f(-2, 2), y + .8, .05));
   }
   alley(a, i) {
-    alleyTree(this, a, i, d => cx(a.z) + a.side * (HALF + d));
+    if (!(a.side === this.derasarAt[2] && Math.abs(a.z - this.derasarAt[0]) < 3)) alleyTree(this, a, i, d => cx(a.z) + a.side * (HALF + d)); // nothing grows in front of the spire
     const r = rng(900 + i), m = slope(a.z), x = cx(a.z) + a.side * (HALF + .2), p = this.pen(a.z); p.move(x, 0, a.z).ry((a.side < 0 ? PI / 2 : -PI / 2) + Math.atan(m)); const w = a.w + .5;
     p.box(0, 0, -7.4, w, 6.2, .4, { l: 'plaster', c: r.pick([0xe08a5a, 0x4fa89c, 0xe8c070]), sub: 1.2 }); p.quad([-.55, 0, -7.15], [.55, 0, -7.15], [.55, 2.2, -7.15], [-.55, 2.2, -7.15], { l: 'door', fit: 1, c: 0x2a6a80, e: .1 }); this.arch(p, 0, 2.2, -7.15, .55, { l: 'fanlight', e: .9, g: .5 }); this.lantern(p, 0, 2.6, -5.4, 1);
     for (let k = 0; k < 6; k++) p.box(-w / 2 + .6, 0, -6.6 + k * .32, .9, 1.4 - k * .24, .32, { l: 'stone', c: 0xf0dcb8 });
@@ -210,8 +218,8 @@ export class World {
   furniture() {
     const r = rng(77);
     // gas lamps, alternating
-    let i = 0; for (let z = -4; z > -LEN + 4; z -= 11.3, i++) { if (z < CROSS[0] + 1 && z > CROSS[1] - 1) z = CROSS[1] - 1.4; const side = i % 2 ? 1 : -1, x = cx(z) + side * (WALK + .05) * Math.hypot(1, slope(z)), p = this.pen(z); p.move(x, 0, z);
-      lamppost(p, i); this.lamps.push([x, 3.2, z, 1.25, 1.5]); this.glows.push([x, 3.35, z, 1.35]); this.obst.push([x, z, .3]); (this.posts = this.posts || []).push({ x, z, side }); }
+    let i = 0; for (let z = -4; z > -LEN + 4; z -= 11.3, i++) { if (z < CROSS[0] + 1 && z > CROSS[1] - 1) z = CROSS[1] - 1.4; const side = i % 2 ? 1 : -1, zz = side === this.derasar.side && Math.abs(z - this.derasar.z) < 3.7 ? this.derasar.z + 3.95 : z, x = cx(zz) + side * (WALK + .05) * Math.hypot(1, slope(zz)), p = this.pen(zz); p.move(x, 0, zz);
+      lamppost(p, i); this.lamps.push([x, 3.2, zz, 1.25, 1.5]); this.glows.push([x, 3.35, zz, 1.35]); this.obst.push([x, zz, .3]); (this.posts = this.posts || []).push({ x, z: zz, side }); }
     const handcart = (z, off, yaw, fill) => { const x = cx(z) + off, p = this.pen(z); p.move(x, 0, z).ry(yaw); p.box(0, .62, 0, 1.7, .1, 1.0, { l: 'planks', c: 0x2f8f9c }); for (const [X, Z, w, d] of [[0, .5, 1.75, .05], [0, -.5, 1.75, .05], [-.86, 0, .05, 1], [.86, 0, .05, 1]]) p.box(X, .68, Z, w, .16, d, { l: 'planks', c: 0xf0b030 }); for (const Z of [-.56, .56]) { p.push().move(0, .42, Z).rx(PI / 2); p.lathe(0, -.03, 0, [[.36, 0], [.42, .01], [.42, .05], [.36, .06]], { l: 'planks', c: 0xb03a2c }, 14); for (let k = 0; k < 8; k++) p.rod([0, 0, 0], [Math.cos(k / 8 * TAU) * .38, 0, Math.sin(k / 8 * TAU) * .38], .018, { c: 0xf0b030 }, 3); p.pop(); } p.rod([-.85, .66, .35], [-1.6, .8, .35], .03, { c: 0x8a5a38 }); p.rod([-.85, .66, -.35], [-1.6, .8, -.35], .03, { c: 0x8a5a38 }); fill(p); this.obst.push([x, z, .95]); };
     const fr = (c, n, b, g) => p => { K.pile(p, -.42, .72, 0, .42, b, c, n, r, g); K.pile(p, .42, .72, 0, .42, b, mixHex(c, 0xffd040, .5), n, r, g); };
     handcart(-26, 2.0, 1.4, fr(0xff9a1c, 44, .085, .4)); handcart(-52, -2.05, 1.75, p => { for (let k = 0; k < 9; k++) p.ball(-.6 + (k % 5) * .3, .85 + (k > 4 ? .22 : 0), k > 4 ? 0 : (k % 2) * .4 - .2, .19, { c: k === 3 ? 0xe8302c : 0x2f7a34, g: .5 }, .17, .24, 9); }); handcart(-112, 2.05, 1.5, fr(0xe8f070, 40, .08, .4)); handcart(-140, -2.0, 1.6, p => { for (let k = 0; k < 6; k++) { K.basket(p, -.55 + (k % 3) * .55, (k > 2 ? .22 : -.22), .22, .14, .7); K.pile(p, -.55 + (k % 3) * .55, .8, (k > 2 ? .22 : -.22), .2, .05, [0xffa010, 0xe81f4a, 0xffffff, 0xff6ab0, 0xffd21e, 0xc05ae0][k], 22, r, .1); } }); handcart(-155, 1.95, 1.3, fr(0xf0402c, 44, .08, .6));
@@ -295,9 +303,9 @@ export class World {
     this.finishGround(); const s = this.shops.you, W = s.w, r = rng(2024), H1 = 3.3; this.stage = [];
     const mk = fn => { const b = { o: new Buf(), t: new Buf() }, p = new Pen(b.o, b.t), L0 = this.lamps.length, G0 = this.glows.length; p.move(s.x, 0, s.z).ry(s.yaw).lean(LEAN); fn(p); const g = new THREE.Group(); for (const k of ['o', 't']) if (b[k].n) this.finish(b[k], k, g); this.group.add(g); this.stage.push({ g, glows: this.glows.slice(G0) }); };
     mk(p => { p.box(.2, Y0, 1.0, 1.7, .05, 1, { l: 'gunny', c: 0xf0dcb0 }); p.box(1.6, Y0, .9, .45, .3, .32, { c: 0x4a6a5c, g: .6 }); K.table(p, -.9, 1.1, .6, .24, .36); p.box(-.9, Y0 + .25, 1.1, .42, .03, .28, { l: 'ledger', fit: 1 }); K.crate(p, 2.7, .6, .6, .45, .5); K.crate(p, -2.9, .5, .7, .5, .5); });
-    mk(p => { K.mat(p, .5, .75, 2.6, 1.15); for (let i = 0; i < 7; i++) p.box(-2.2 + (i % 2) * .05, Y0 + i * .085, .5, .42, .08, .3, { c: i % 2 ? 0xb8241c : 0x8c1a16, g: .25 }); const a = W / 2 - .5; p.cloth([-a, H1 - .5, .28], [a, H1 - .5, .28], [a + .1, H1 - 1, 1.2], [-a - .1, H1 - 1, 1.2], { l: 'stripe', c: 0xf08a10, w: .12, g: .25, s: .62, two: 1 }, .07, 8, 3); p.quad([-a - .1, H1 - 1.28, 1.23], [a + .1, H1 - 1.28, 1.23], [a + .1, H1 - .98, 1.2], [-a - .1, H1 - .98, 1.2], { l: 'scallop', c: 0xf08a10, cut: 1, two: 1, w: .16 }, [0, .82, W / 1.7, 0]); K.vase(p, 2.4, 1.2, 1.3, { l: 'brass', g: .93 }); p.quad([-.65, .025, 3.05], [.65, .025, 3.05], [.65, .025, 1.75], [-.65, .025, 1.75], { l: 'rangoli', cut: 1, fit: 1 }); });
+    mk(p => { K.mat(p, .5, .75, 2.6, 1.15); for (let i = 0; i < 7; i++) p.box(-2.2 + (i % 2) * .05, Y0 + i * .085, .5, .42, .08, .3, { c: i % 2 ? 0xb8241c : 0x8c1a16, g: .25 }); const a = W / 2 - .5; p.cloth([-a, H1 - .5, .28], [a, H1 - .5, .28], [a + .1, H1 - 1, 1.2], [-a - .1, H1 - 1, 1.2], { l: 'stripe', c: 0xf08a10, w: .12, g: .25, s: .62, two: 1 }, .07, 8, 3); p.quad([-a - .1, H1 - 1.28, 1.23], [a + .1, H1 - 1.28, 1.23], [a + .1, H1 - .98, 1.2], [-a - .1, H1 - .98, 1.2], { l: 'scallop', c: 0xf08a10, cut: 1, two: 1, w: .16 }, [0, .82, W / 1.7, 0]); K.vase(p, 2.4, 1.2, 1.3, { l: 'brass', g: .93 }); p.quad([-.65, .025, 3.3], [.65, .025, 3.3], [.65, .025, 2.0], [-.65, .025, 2.0], { l: 'rangoli', cut: 1, fit: 1 }); });
     mk(p => { const y = H1 + .28, d = .95, w = W - .3, c = 0x1b8f86; p.quad([-W / 2, H1 + .02, .03], [W / 2, H1 + .02, .03], [W / 2, s.top - .3, .03], [-W / 2, s.top - .3, .03], { l: 'plaster', c, sub: 1.2 }); const q = { ...s, trim: 0xfff0cc, sh: 0xc8342c, r }; for (const x of [-2.4, 0, 2.4]) this.opening(p, q, x, y + .08, .95, 1.75, .06, x === 0); p.box(0, y - .1, d / 2, w, .12, d, { l: 'planks', c: 0xc07a48, skip: '' }); this.rail(p, 0, y + .02, 0, w - .04, d - .04, 'jali', { c: 0xffe4b0 }); for (let i = 0; i <= 4; i++) p.lathe(-w / 2 + .06 + i * (w - .12) / 4, y + .02, d - .06, [[.07, 0], [.05, .12], [.06, .9], [.04, 1], [.05, 1.9], [.1, 2.1], [.1, 2.3]], { l: 'planks', c: 0xe0a060, g: .4 }, 8); for (let i = 0; i < 26; i++) p.bush(-w / 2 + .4 + r() * 2, y + .9 - r() * r() * 1.8, d + .02, .36, { l: 'bougain', w: .4 }, 2, r); for (const x of [-3.4, 3.4]) { p.box(x, Y0, .3, .5, 2.4, .5, { l: 'carved', c: 0xffd0a0 }); } });
-    mk(p => { const y = s.top + 1.2; for (const x of [-2.6, 2.6]) { p.box(x, s.top - .2, -.9, 1.9, 1.5, 1.9, { l: 'plaster', c: 0xfff0cc, sub: 1 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; p.lathe(x + Math.cos(a) * .75, y, -.9 + Math.sin(a) * .75, [[.09, 0], [.06, .1], [.06, 1.1], [.12, 1.3]], { l: 'plaster', c: 0xfff0cc }, 6); } p.lathe(x, y + 1.3, -.9, [[.9, 0], [1.15, .06], [.85, .16]], { l: 'plaster', c: 0xfff0cc }, 14); p.lathe(x, y + 1.44, -.9, [[.8, 0], [.94, .22], [.85, .5], [.55, .8], [.2, 1], [.05, 1.1]], { l: 'brass', g: .93 }, 16); p.lathe(x, y + 2.5, -.9, [[.05, 0], [.1, .08], [.03, .16], [.01, .5]], { l: 'brass', g: .95 }, 8); } for (let i = 0; i < 9; i++) this.lantern(p, -W / 2 + .6 + i * (W - 1.2) / 8, 1.95 + (i % 2) * .15, 1.35, .75); p.quad([-1.1, .03, 3.2], [1.1, .03, 3.2], [1.1, Y0 + .03, 1.5], [-1.1, Y0 + .03, 1.5], { l: 'rug', c: 0xc81a30, fit: 1 }); });
+    mk(p => { const y = s.top + 1.2; for (const x of [-2.6, 2.6]) { p.box(x, s.top - .2, -.9, 1.9, 1.5, 1.9, { l: 'plaster', c: 0xfff0cc, sub: 1 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; p.lathe(x + Math.cos(a) * .75, y, -.9 + Math.sin(a) * .75, [[.09, 0], [.06, .1], [.06, 1.1], [.12, 1.3]], { l: 'plaster', c: 0xfff0cc }, 6); } p.lathe(x, y + 1.3, -.9, [[.9, 0], [1.15, .06], [.85, .16]], { l: 'plaster', c: 0xfff0cc }, 14); p.lathe(x, y + 1.44, -.9, [[.8, 0], [.94, .22], [.85, .5], [.55, .8], [.2, 1], [.05, 1.1]], { l: 'brass', g: .93 }, 16); p.lathe(x, y + 2.5, -.9, [[.05, 0], [.1, .08], [.03, .16], [.01, .5]], { l: 'brass', g: .95 }, 8); } for (let i = 0; i < 9; i++) this.lantern(p, -W / 2 + .6 + i * (W - 1.2) / 8, 1.95 + (i % 2) * .15, 1.35, .75); p.quad([-1.1, .03, 3.5], [1.1, .03, 3.5], [1.1, .03, 2.0], [-1.1, .03, 2.0], { l: 'rug', c: 0xc81a30, fit: 1 }); });
     mk(p => { for (let i = 0; i < 22; i++) { const x = -W / 2 + .3 + i * (W - .6) / 21; p.string([x, H1 - .3, .42], [x + .02, H1 - .3 - .5 - .5 * Math.abs(Math.cos(i * .3)), .45], 0, { l: 'marigold', w: .4 }, 4, .075); } for (const x of [-3.6, -1.2, 1.2, 3.6]) { p.rod([x, s.top + .3, .4], [x, s.top + 3.4, .7], .03, { l: 'brass', g: .9 }); p.cloth([x, s.top + 3.3, .7], [x + 1, s.top + 3.1, .7], [x + .9, s.top + 2.5, .7], [x, s.top + 2.3, .7], { l: 'paisley', c: 0xd81a40, w: 1, two: 1 }, 0, 5, 3); } p.string([-W / 2, 4.3, 1.1], [W / 2, 4.3, 1.1], .3, { l: 'marigold', w: .2 }, 18, .1); });
     this.setStage(0);
   }

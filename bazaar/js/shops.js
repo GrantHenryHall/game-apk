@@ -15,8 +15,7 @@ export const SHOPS = [
   { id: 'brass', side: -1, w: 7.6, a: 'Kansara Bros.', b: 'કંસારા', c: 'BRASS & BELL METAL', p: P.maroon, wall: 0xdca03c, trim: 0xf6e0b0, sh: 0x7a2c22, up: 2, roof: 'H', bal: 'B', rail: 'baluster' },
   { id: 'saris', side: -1, w: 8.0, a: 'Bhagwandas', b: 'ભગવાનદાસ', c: 'SARIS & SHAWLS', p: P.pink, wall: 0xd98a6c, trim: 0xf6e4c0, sh: 0x9c2f3c, up: 2, roof: 'H', bal: 'A', rail: 'jali', gap: 3.8 },
   { id: 'gramo', side: -1, w: 7.2, a: 'Talking Machines', c: 'FARHAD & SON', p: P.black, f: D, wall: 0xb4553a, trim: 0xf2d8a8, sh: 0x24504c, up: 1, roof: 'F', bal: 'C', rail: 'iron', gap: 3.4 },
-  { id: 'attar', side: -1, w: 7.4, a: 'Ittar Khana', b: 'इत्र ख़ाना', c: 'OF KANNAUJ', p: P.violet, f: Y, wall: 0xecd2a0, trim: 0x9c4a2c, sh: 0x1c6058, up: 2, roof: 'H', bal: 'B', rail: 'jali' },
-  { id: 'you', side: -1, w: 8.2, a: 'Shah & Co.', b: 'શાહ', c: '(CO. TO FOLLOW)', p: P.ivory, wall: 0xcdb48c, trim: 0xe6d3a8, sh: 0x6a4a34, up: 1, roof: 'T', bal: '', rail: '', gap: 3.8 },
+  { id: 'you', before: 7.45, side: -1, w: 8.2, a: 'Shah & Co.', b: 'શાહ', c: '(CO. TO FOLLOW)', p: P.ivory, wall: 0xcdb48c, trim: 0xe6d3a8, sh: 0x6a4a34, up: 1, roof: 'T', bal: '', rail: '', gap: 3.8 },
   { id: 'umbrella', side: -1, w: 7.2, a: 'Ebrahim & Sons', c: 'UMBRELLAS, ANY WEATHER', p: P.sky, wall: 0x6c8cb0, trim: 0xf2dcb0, sh: 0x8c3a28, up: 1, roof: 'B', bal: 'A', rail: 'iron' },
   // ---- west, above the tram
   { id: 'photo', side: -1, w: 7.4, a: 'Sorabji', c: 'PHOTOGRAPHIC STUDIO', p: P.maroon, f: D, wall: 0xefdfbc, trim: 0xb0563a, sh: 0x2a5e58, up: 2, roof: 'H', bal: 'C', rail: 'iron', gap: 3.4 },
@@ -29,6 +28,7 @@ export const SHOPS = [
   { id: 'toys', side: -1, w: 6.8, a: 'Rangeela Toys', b: 'રંગીલા રમકડાં', p: P.yel, f: M, wall: 0xead09c, trim: 0xb4553a, sh: 0x2f6a50, up: 1, roof: 'F', bal: 'A', rail: 'iron', gap: 3.4 },
   { id: 'grain', side: -1, w: 7.2, a: 'Dana Bhandar', b: 'દાણા ભંડાર', c: 'GRAIN & SEED', p: P.cream, wall: 0xc87838, trim: 0xf4dcac, sh: 0x2c5648, up: 2, roof: 'F', bal: 'B', rail: 'baluster' },
   { id: 'dye', side: -1, w: 7.2, a: 'Rangrez', b: 'रंगरेज़', c: 'DYERS OF CLOTH', p: P.blue, f: Y, wall: 0xe8dcc0, trim: 0x31508c, sh: 0x2c4480, up: 1, roof: 'F', bal: 'A', rail: 'iron' },
+  { id: 'attar', side: -1, w: 7.4, a: 'Ittar Khana', b: 'इत्र ख़ाना', c: 'OF KANNAUJ', p: P.violet, f: Y, wall: 0xecd2a0, trim: 0x9c4a2c, sh: 0x1c6058, up: 2, roof: 'H', bal: 'B', rail: 'jali' },
   // ---- east, below the tram
   { id: 'rope', side: 1, w: 7.6, a: 'Abdul Rehman', c: 'ROPE, SAIL & LAMP', p: P.teal, wall: 0x86a0ac, trim: 0xecd8ac, sh: 0x98402a, up: 1, roof: 'F', bal: 'C', rail: 'iron', gap: 3.4 },
   { id: 'cotton', side: 1, w: 8.4, a: 'Khimji Cotton', b: 'ખીમજી', c: 'BROACH & SURAT', p: P.red, wall: 0xf2deb0, trim: 0xb4603c, sh: 0x2a6456, up: 2, roof: 'B', bal: 'A', rail: 'baluster', gap: 3.8 },

@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { rng, TAU, PI, css, mixHex, clamp } from './util.js';
 import { carve, CUTS } from './carving.js';
 import { rajLayers, RAJCUTS } from './rajpaint.js';
+import { signLayers, SIGNCUTS } from './signpaint.js';
 
 const S = 256;
 const names = [];
@@ -223,6 +224,7 @@ def('ringbark', (c, r) => { fill(c, 0xb09c82); for (let j = 0; j < 14; j++) { co
 def('fan', (c, r) => { c.clearRect(0, 0, S, S); const X = 128, Y = 226, n = 38; for (let i = 0; i < n; i++) { const a = -PI / 2 + (i / (n - 1) - .5) * PI * 1.36, L = (r.f(.86, 1) * 112) * (1 + .75 * Math.pow(Math.max(0, Math.cos(a + PI / 2)), 1.5)) , w = .036, m = L * .74; c.fillStyle = css(mixHex(r.pick([0x7a8a42, 0x8c9a4c, 0x68783a]), i % 2 ? 0x1c2814 : 0xf0e8a8, i % 2 ? .38 : .16)); c.beginPath(); c.moveTo(X, Y); c.lineTo(X + Math.cos(a - w) * m, Y + Math.sin(a - w) * m); c.lineTo(X + Math.cos(a) * L, Y + Math.sin(a) * L); c.lineTo(X + Math.cos(a + w) * m, Y + Math.sin(a + w) * m); c.fill(); } });
 def('thread', (c, r) => { c.clearRect(0, 0, S, S); for (let i = 0; i < 34; i++) { const y = 128 + (r() + r() - 1) * 122, col = r.pick([0xc02818, 0xd83c1c, 0xa81c18, 0xe08a20, 0xc02818]); c.strokeStyle = css(mixHex(col, 0x3a0a08, r() * .4)); c.lineWidth = r.f(3, 7); c.beginPath(); for (let k = 0; k <= 8; k++) c.lineTo(k * 32, y + Math.sin(k / 8 * TAU + i) * 5); c.stroke(); } });
 carve(def, { fill, rect, circ, ell, lg, weather, alphaMask });
+signLayers(def, { fill, rect, circ, ell, lg, weather, alphaMask });
 
 // ---- the sign-painter ----------------------------------------------------------------------------
 export function buildTextureArray(signs, maxAniso) {
@@ -244,7 +246,7 @@ export function buildTextureArray(signs, maxAniso) {
 }
 // push colour into fully transparent texels of cutout layers so mips don't go black at the edges
 function bleed(data) {
-  for (const n of ['scallop', 'jali', 'iron', 'baluster', 'leaf', 'bougain', 'palm', 'marigold', 'grass', 'rangoli', 'petals', 'leaflitter', 'mango', 'banyan', 'gulmohar', 'banana', 'fern', 'roots', 'fan', 'thread', ...CUTS, ...RAJCUTS]) {
+  for (const n of ['scallop', 'jali', 'iron', 'baluster', 'leaf', 'bougain', 'palm', 'marigold', 'grass', 'rangoli', 'petals', 'leaflitter', 'mango', 'banyan', 'gulmohar', 'banana', 'fern', 'roots', 'fan', 'thread', ...CUTS, ...RAJCUTS, ...SIGNCUTS]) {
     const o = L[n] * S * S * 4; let R = 0, G = 0, B = 0, k = 0;
     for (let i = 0; i < S * S; i++) if (data[o + i * 4 + 3] > 200) { R += data[o + i * 4]; G += data[o + i * 4 + 1]; B += data[o + i * 4 + 2]; k++; }
     R /= k; G /= k; B /= k; for (let i = 0; i < S * S; i++) if (data[o + i * 4 + 3] < 8) { data[o + i * 4] = R; data[o + i * 4 + 1] = G; data[o + i * 4 + 2] = B; }
