@@ -1,9 +1,9 @@
 // The long story: what day of it this is, what has happened, who has told you what, and who has walked over to which street today.
 // It never waits for you, and it never asks you to do anything. What you hear only changes its color.
 import * as U from './util.js'; import { CAST2 } from './cast.js';
-import { MAIN } from './saga-main.js'; import { MAIN2 } from './saga-main2.js'; import { SECOND } from './saga-second.js'; import { SECOND2 } from './saga-second2.js'; import { THIRD } from './saga-third.js'; import { LEELA } from './saga-leela.js'; import { GUESTS } from './saga-guests.js';
+import { MAIN } from './saga-main.js'; import { MAIN2 } from './saga-main2.js'; import { SECOND } from './saga-second.js'; import { SECOND2 } from './saga-second2.js'; import { THIRD } from './saga-third.js'; import { THIRD2 } from './saga-third2.js'; import { LEELA } from './saga-leela.js'; import { LEELA2 } from './saga-leela2.js'; import { GUESTS } from './saga-guests.js'; import { GUESTS2 } from './saga-guests2.js';
 import { WHERE, SCENES, NEWS, DAWNS2, HAIL, RESUME, IDLE } from './saga-days.js';
-export const SAGA = [...MAIN, ...MAIN2, ...SECOND, ...SECOND2, ...THIRD, ...LEELA, ...GUESTS]; export { IDLE, RESUME };
+export const SAGA = [...MAIN, ...MAIN2, ...SECOND, ...SECOND2, ...THIRD, ...THIRD2, ...LEELA, ...LEELA2, ...GUESTS, ...GUESTS2]; export { IDLE, RESUME };
 const BY = {}; for (const v of SAGA) (BY[v.who] = BY[v.who] || []).push(v); export { BY };
 const N = 'nobody one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split(' ');
 export class Arc {
@@ -28,7 +28,7 @@ export class Arc {
   hail(v) { const L = HAIL[v.who]; return v.call || (L ? L[(this.day() + v.id.length) % L.length] : 'Shahbhai.'); }
   // ---- who is where today
   shop(id) { const w = this.w; if (!w) return null; if (w.shops[id]) return w.shops[id]; const S = w.streets || {}; for (const k in S) if (S[k] && S[k].shops && S[k].shops[id] && S[k].ready !== false) return S[k].shops[id]; return null; }
-  where(id) { for (const e of WHERE) { if (e.id !== id) continue; const d = this.day(); if (d < e.day || (e.to && d > e.to) || !this.ok(e.after) || (e.not && e.not.some(f => this.has(f)))) continue; if (!e.at) return e; for (const at of [].concat(e.at)) if (at === 'dock' || !this.w || this.shop(at)) return { ...e, at }; } return null; }
+  where(id) { for (const e of WHERE) { if (e.id !== id) continue; const d = this.day(); if (d < e.day || (e.to && d > e.to) || (e.off && e.off.includes(d % 7)) || !this.ok(e.after) || (e.not && e.not.some(f => this.has(f)))) continue; if (!e.at) return e; for (const at of [].concat(e.at)) if (at === 'dock' || !this.w || this.shop(at)) return { ...e, at }; } return null; }
   spot(e) { const mid = z => U.STREETS && U.STREETS.main ? U.STREETS.main.mid(z) : U.cx(z); if (e.at === 'dock') return { x: mid(e.dz) + e.dx, z: e.dz, yaw: e.yaw === undefined ? Math.PI : e.yaw }; const s = this.shop(e.at); if (!s) return null; const p = this.w.loc(s, e.dx === undefined ? 1.35 : e.dx, e.dz === undefined ? 2.25 : e.dz); return { x: p.x, z: p.z, yaw: s.yaw + (e.turn || 0) }; }
   // people cross the city while you are looking somewhere else
   walk(P) {
