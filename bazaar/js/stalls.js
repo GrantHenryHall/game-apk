@@ -215,7 +215,7 @@ const AT = [
   [-84.4, -1, 3.35, 'flower'], [-110.6, -1, 3.3, 'chaat'], [-127.3, 1, 3.3, 'bangles'], [-127.6, -1, 3.3, 'birds'], [-138.6, -1, 3.45, 'carpet'], [-144.8, 1, 3.3, 'spice'], [-155.3, 1, 3.7, 'cloth'], [-156.1, -1, 3.5, 'music'], [-172.2, 1, 3.3, 'sherbet'], [-173.7, -1, 3.3, 'jalebi'], [-189.1, 1, 3.3, 'fruit'],
 ];
 // and the mats between shops
-const ON = [[-15.25, -1, 'color'], [-44.15, -1, 'barber'], [-56.0, 1, 'letters'], [-75.0, -1, 'stars'], [-101.7, -1, 'greens'], [-109.5, 1, 'letters'], [-119.3, -1, 'toys'], [-136.2, 1, 'lamps'], [-147.6, -1, 'greens'], [-163.7, 1, 'barber'], [-165.1, -1, 'color'], [-180.8, 1, 'cobbler'], [-182.6, -1, 'stars'], [-37.0, 1, 'toys']];
+const ON = [[-15.25, -1, 'color'], [-44.15, -1, 'barber'], [-56.0, 1, 'letters'], [-189.9, -1, 'stars'], [-101.7, -1, 'greens'], [-109.5, 1, 'letters'], [-119.3, -1, 'toys'], [-136.2, 1, 'lamps'], [-147.6, -1, 'greens'], [-163.7, 1, 'barber'], [-165.1, -1, 'color'], [-180.8, 1, 'cobbler'], [-182.6, -1, 'stars'], [-37.0, 1, 'toys']];
 
 export function stalls(w) {
   w.folk = []; w.fairFx = []; let n = 0;
