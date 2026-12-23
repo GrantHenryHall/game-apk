@@ -37,7 +37,7 @@ export class Pigeons {
       else { const g = seats >= 0 && this.b.find(b => b.st === 'down' || b.st === 'ground'); if (g && g.st === 'ground') { g.st = 'down'; g.seat = seats; if (seats === 1) { this.arm = 1; if (!P.pose) P.pose = 2; } } }
     }
     if (this.arm && this.still <= 0) { this.arm = 0; if (P.pose === 2) P.pose = 0; }
-    if (this.word && (this.word[0] -= dt) < 0) { const [, L, j] = this.word; if (W.speak(W.L.keepers.tower, L[this.n[j] % L.length])) { this.n[j]++; this.word = null; } else if (this.word[0] < -14) this.word = null; }
+    if (this.word && (this.word[0] -= dt) < 0) { const [, L, j] = this.word; if (W.speak(W.L.keepers.tower, L[this.n[j] % L.length])) { this.n[j]++; this.word = null; } else if (this.word[0] < -25) this.word = null; }
     for (const b of this.b) {
       if (b.st === 'home') { b.walk = 0; b.w -= dt; if (b.w < 0) { b.w = r.f(1.5, 6); b.gy = r() * TAU; if (r() < .12) this.coo(b); } if (b.gy !== undefined) b.yaw = dampAngle(b.yaw, b.gy, 5, dt); }
       else if (b.st === 'down') { const q = b.seat >= 0 ? this.seat(b.seat) : [b.gx, 0, b.gz], far = Math.hypot(q[0] - b.x, q[2] - b.z); if (this.fly(b, q[0], q[1] + clamp((far - .5) * .55, 0, 2.6), q[2], 4.6, dt)) { b.st = b.seat >= 0 ? 'on' : 'ground'; b.w = r.f(.6, 2); } }

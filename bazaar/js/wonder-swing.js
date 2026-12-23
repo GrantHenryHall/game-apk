@@ -6,7 +6,7 @@ const L = 2.5, TOP = 3.05, SEAT = TOP - L; // the length of the chains, the heig
 const OLD = ['Higher. I am not looking.', 'It used to creak in another key.', 'Everybody in this lane has been quiet on that seat, one time or another.', 'My husband made up his mind on it. It took him four monsoons.'];
 export class Swing {
   constructor(W) { this.W = W; this.a = .10; this.v = 0; this.on = false; this.off = 9; this.r = rng(77); this.nw = 0; }
-  place() { const k = this.W.w.streets.third; if (!k || !k.ready) return null; this.k = k; return this.G || (this.G = k.swing || { x: STREETS.third.mid(-136.6) - 4.4, z: -136.6 }); }
+  place() { const k = this.W.w.streets.third; if (!k || !k.ready) return null; this.k = k; return this.G || (this.G = k.swing ? { x: k.swing.x + .85, z: k.swing.z + .7 } : { x: STREETS.third.mid(-136.6) - 4.4, z: -136.6 }); }
   build() {
     const w = this.W.w, wood = { l: 'planks', c: 0x9a5c34, g: .35 }, carve = { l: 'carved', c: 0xc87c48, s: 1.4 }, gd = { l: 'brass', g: .93 };
     this.f = new Vehicle(w.group, w.casters, p => {
