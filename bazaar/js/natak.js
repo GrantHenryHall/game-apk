@@ -47,10 +47,10 @@ function strings(k) {
 function wire(k) {
   const t = k.tower; if (!t) return; const z = -150, x = mid(z) + 4.9, p = k.pen(z, x), y = t.y + .3; p.lathe(x, 0, z, [[.16, 0], [.1, y]], { l: 'planks', c: 0xc08450 }, 8); p.box(x, y - .4, z, 1.1, .1, 1.1, { l: 'planks', c: 0xb07040 }); for (let i = 1; i < 26; i++) p.rod([x - .24, i * .42, z + .12], [x + .24, i * .42, z + .12], .022, { c: 0xd8b070, noh: 1 }, 3); const P = Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [x + (t.x - x) * u, y - .5 * 4 * u * (1 - u), z + (t.z + 1.4 - z) * u]; }); tube(p, P, .03, { c: 0xf0e4c8, noh: 1 }, 4); k.rope = { a: P[0], b: P[12], sag: .5 }; k.obst.push([x, z, .3]);
 }
-const GROUND = DIRT + /* glsl */`{ float st=(1.-smoothstep(5.2,6.6,abs(u)))*smoothstep(4.0,5.2,abs(q.y-(${ROAD.z}))); alb=mix(alb,alb*vec3(1.10,.94,.80)+vec3(.016,.004,.0),st*.8);
+const GROUND = DIRT + /* glsl */`{ float st=(1.-smoothstep(5.2,6.6,abs(u)))*smoothstep(4.0,5.2,abs(q.y-(${ROAD.z}))); alb=mix(alb,alb*vec3(1.04,.80,.62),st*(.62+.38*smoothstep(1.2,3.6,abs(u)+(n2-.5)*1.4)));
   float ring=length((q-vec2(${TENT.x.toFixed(1)},${TENT.z.toFixed(1)}))); alb=mix(alb,vec3(.46,.30,.17)*(.85+n3*.3),(1.-smoothstep(12.,17.,ring))*.55);
   float aud=smoothstep(-177.,-175.5,q.x)*(1.-smoothstep(-158.,-156.5,q.x))*smoothstep(-21.,-19.5,q.y)*(1.-smoothstep(-9.5,-8.,q.y)); vec2 mt=vec2(q.x*.42,q.y*.62); vec2 mf=fract(mt); float mh=fract(sin(dot(floor(mt),vec2(12.98,78.2)))*43758.5), me=smoothstep(.05,.09,min(min(mf.x,1.-mf.x),min(mf.y,1.-mf.y))); vec3 mc=mix(vec3(.50,.36,.18),mh>.6?vec3(.46,.12,.08):vec3(.14,.32,.31),step(.35,mh)*.75)*(.9+.2*step(.5,fract(q.x*3.))); alb=mix(alb,mc,aud*me*.7*(1.-smoothstep(.6,.75,n)));
-  vec2 pc=q*4.6; vec2 pi=floor(pc); float ph=fract(sin(dot(pi,vec2(41.3,17.7)))*9137.3); vec2 pf=fract(pc)-.5; float bit=step(.93,ph)*(1.-smoothstep(.16,.22,max(abs(pf.x+pf.y*.5),abs(pf.y)))); float hh=fract(ph*97.); vec3 cc=hh<.33?vec3(.62,.10,.05):hh<.66?vec3(.08,.38,.36):vec3(.78,.52,.10); alb=mix(alb,cc,bit*st*.75); }`;
+  vec2 pc=q*4.6; vec2 pi=floor(pc); float ph=fract(sin(dot(pi,vec2(41.3,17.7)))*9137.3); vec2 pf=fract(pc)-.5; float bit=step(.90,ph)*(1.-smoothstep(.20,.27,max(abs(pf.x+pf.y*.5),abs(pf.y)))); float hh=fract(ph*97.); vec3 cc=hh<.33?vec3(.62,.10,.05):hh<.66?vec3(.08,.38,.36):vec3(.78,.52,.10); alb=mix(alb,cc,bit*st*.85); }`;
 // ---- whoever has a bare wall to the south has let it: a face three metres high, and bills up to where a boy can reach
 function* walls(k) {
   const r = rng(888); let n = 0; for (const [i, s] of PLAN.entries()) {
