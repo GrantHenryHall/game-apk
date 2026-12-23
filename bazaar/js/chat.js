@@ -1,13 +1,14 @@
 // Standing beside someone who has a good deal to say. They begin as you come near; if you stop, they go on.
 // Where each of them had got to is remembered, from one day to the next.
-import { TALKS, AGAIN, CALLED } from './talks.js';
+import { TALKS, AGAIN } from './talks.js'; import { LONG } from './long.js';
+const ALL = {}; for (const id in TALKS) ALL[id] = LONG[id] ? [TALKS[id][0], LONG[id], ...TALKS[id].slice(1)] : TALKS[id]; // a few words first, then the long one
 import { rng } from './util.js';
 // long thoughts are said a breath at a time
 const breathe = t => { const S = t.match(/[^.?!]+[.?!]+\s*/g) || [t], out = []; let b = ''; for (const s of S) { if (b && (b + s).length > 96) { out.push(b.trim()); b = ''; } b += s; } if (b.trim()) out.push(b.trim()); return out; };
 export class Chat {
   constructor(o) { Object.assign(this, o); this.r = rng(Date.now() & 0xffff); this.cur = null; this.t = 0; this.gap = 2; this.rest = {}; this.li = 0; this.n = 0; }
   who() { const L = this.L, A = []; for (const id in TALKS) { const a = L.buyers[id] || L.keepers[id]; if (a && !a.hidden && !a.busy) A.push([id, a]); } return A; }
-  lines(id) { const T = TALKS[id], c = T[((this.s.talk || {})[id] || 0) % T.length], out = []; for (const l of c) { const me = l[0] === '>'; for (const b of breathe(me ? l.slice(1) : l)) out.push([me ? 1 : 0, b]); } return out; }
+  lines(id) { const T = ALL[id], c = T[((this.s.talk || {})[id] || 0) % T.length], out = []; for (const l of c) { const me = l[0] === '>'; for (const b of breathe(me ? l.slice(1) : l)) out.push([me ? 1 : 0, b]); } return out; }
   drop() { const c = this.cur; if (c) { c.a.say = 0; this.T.hush('chat0'); this.T.hush('chat1'); this.P.say = 0; } this.cur = null; }
   update(dt, still, blocked) { // blocked: a bargain is being struck, or somebody else has the floor
     this.now = (this.now || 0) + dt; this.gap -= dt; const P = this.P, c = this.cur, s = this.s; s.talk = s.talk || {}; s.told = s.told || {};
@@ -16,8 +17,8 @@ export class Chat {
       if (blocked) { if (c.i >= 0 && this.said) { this.T.hush('chat0'); this.T.hush('chat1'); this.said = false; c.a.say = 0; } this.t = .5; return true; }
       this.t -= dt; const L = c.L[c.i]; if (L) { const on = this.t > .5; c.a.say = !L[0] && on ? 1 : 0; c.a.talk = c.a.say ? 1 : (c.a.talk || 0) * .9; }
       if (this.t <= 0) {
-        if (++c.i >= c.L.length) { s.talk[c.id] = (s.talk[c.id] || 0) + 1; delete s.told[c.id]; c.a.say = 0; this.rest[c.id] = this.now + 7; this.gap = 3.2; this.cur = null; this.n++; this.done && this.done(); return false; }
-        const [me, t] = c.L[c.i]; this.said = true; this.T.say('chat' + me, me ? P : c.a, t, { prio: 2, tint: me ? 2 : 0, name: !me && c.n !== 1 ? CALLED[c.id] : '' }); if (!me) c.n = 1; this.t = this.T.time(t) + (me ? .1 : .3);
+        if (++c.i >= c.L.length) { s.talk[c.id] = (s.talk[c.id] || 0) + 1; delete s.told[c.id]; c.a.say = 0; this.rest[c.id] = this.now + 2.4; this.gap = 2; this.cur = null; this.n++; this.done && this.done(); return false; }
+        const [me, t] = c.L[c.i]; this.said = true; this.T.say('chat' + me, me ? P : c.a, t, { prio: 2, tint: me ? 2 : 0 }); this.t = this.T.time(t) + (me ? .1 : .3);
       } return true;
     }
     if (blocked || this.gap > 0 || this.T.busy(2)) return false; const R = still ? 6.4 : 5.4; let q = null, bd = R; for (const [id, a] of this.who()) { if ((this.rest[id] || 0) > this.now) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; q = [id, a]; } } if (!q || (!still && this.walkGap > this.now)) return false;

@@ -28,7 +28,7 @@ export class Sound {
     if (!this.on || this.c.state !== 'running') return; const c = this.c, now = c.currentTime, set = (n, v) => n.a.gain.setTargetAtTime(v, now, .6), day = !s.night, W = s.sky || {}, bz = s.dens * (1 - s.rain * .5) * (W.name === 'fog' ? .5 : W.name === 'heat' ? .7 : 1);
     this.crowd.forEach((b, i) => { const w = .55 + .45 * Math.sin(now * (.7 + i * .43) + i * 2) * Math.sin(now * (1.9 + i * .7)); b.a.gain.setTargetAtTime(bz * [.085, .06, .022][i] * (.5 + w * .7), now, .12); b.b.frequency.setTargetAtTime([340, 620, 1150][i] * (1 + .14 * Math.sin(now * (2.3 + i))), now, .1); }); const sea = clamp(1 - -s.z / 34); set(this.sea, sea * (.12 + .06 * Math.sin(now * .7))); set(this.rainB, s.rain * .05); set(this.rainL, s.rain * .10); { const w = W.dust ? .17 : W.gust ? .13 : W.bolt ? .10 : W.heat ? .004 : .012; this.wind.a.gain.setTargetAtTime(w * (.62 + .38 * Math.sin(now * .43) * Math.sin(now * 1.13 + 1)) , now, .5); this.wind.b.frequency.setTargetAtTime(W.dust ? 420 + 190 * Math.sin(now * .61) : 260 + (W.gust ? 160 : 60) * Math.sin(now * .5), now, .6); }
     this.band.tick(now, s.night ? 21 : s.hour, s.rain, (s.listening ? .62 : 1) * (W.bolt ? .8 : 1));
-    if (!day && r() < s.dt * 2.2) { const t = now + r() * .2, f = r.f(4100, 4700); for (let i = 0; i < 3; i++) this.tone(t + i * .045, f, .035, .006, 'sine', this.master); } if (day && s.rain < .3 && !W.dust && !W.heat && r() < s.dt * (s.hour < 8 ? .5 : .12)) { const t = now, f = r.f(1700, 2900), g = .012; for (let i = 0; i < r.i(2, 5); i++) this.tone(t + i * .11, f * r.f(.9, 1.2), .09, g, 'sine', this.fx, .01, f * r.f(.8, 1.4), .4); }
+    if (day && s.rain < .3 && !W.dust && !W.heat && r() < s.dt * (s.hour < 8 ? .5 : .12)) { const t = now, f = r.f(1700, 2900), g = .012; for (let i = 0; i < r.i(2, 5); i++) this.tone(t + i * .11, f * r.f(.9, 1.2), .09, g, 'sine', this.fx, .01, f * r.f(.8, 1.4), .4); }
   }
   // ---- one-shot sounds; x,z relative to the listener
   at(name, dx = 0, dz = 0) {
@@ -39,7 +39,7 @@ export class Sound {
       case 'coin': bell(r.f(2300, 3100), .28, .045); break; case 'coins': for (let i = 0; i < 6; i++) bell(r.f(2000, 3300), .3, .035, t + i * .06 + r() * .02); break;
       case 'buy': this.tone(t, 190, .16, .16, 'sine', out, .003, 90); this.hiss(t, .12, 700, .8, .10, 'bandpass', out); break;
       case 'chime': { const sc = [0, 4, 7, 12, 16]; sc.forEach((n, i) => { this.play(this.san, t + i * .07, Math.pow(2, n / 12) , .10, out); }); break; } case 'low': [0, -2, -5].forEach((n, i) => this.play(this.sit, t + i * .17, Math.pow(2, n / 12), .12, out)); break;
-      case 'tick': this.play(this.san, t, Math.pow(2, (this.k = ((this.k || 0) + 1) % 5) * 2.4 / 12), .03, out); break;
+      case 'tick': break;
       case 'tram': for (let i = 0; i < 2; i++) bell(910, .7, .11, t + i * .2); break; case 'cartbell': for (let i = 0; i < 4; i++) bell(r.f(1250, 1450), .3, .035, t + i * .16 + r() * .05); break; case 'gharry': bell(640, .8, .10); bell(645, .8, .06, t + .28); break;
       case 'wings': for (let i = 0; i < 16; i++) this.hiss(t + i * .05 + r() * .03, .06, r.f(700, 1500), 1.2, .13 * (1 - i / 18), 'bandpass', out); break;
       case 'chai': { const b = this.hiss(t, 1.1, 900, 3, .10, 'bandpass', out); b.frequency.linearRampToValueAtTime(2300, t + 1); bell(3100, .25, .03, t + 1.1); break; } case 'shutter': this.hiss(t, .9, 5200, .5, .16, 'highpass', out); this.hiss(t, .05, 1800, 1, .3, 'bandpass', out); break;

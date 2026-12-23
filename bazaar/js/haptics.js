@@ -1,16 +1,10 @@
-// The street, felt in the hand. Android browsers do it properly. An iPhone does not let a page do it at all, so there the speaker gives a low knock instead.
-const N = typeof navigator !== 'undefined' ? navigator : {}, can = !!N.vibrate, ios = !can && /iPhone|iPad|iPod/.test(N.userAgent || ''); let until = 0, rank = 0, lab = null; export const H = { on: true, log: null };
-export const felt = can ? '. Vibration is on' : ios ? '. iPhones do not let a web page vibrate' : '. This browser cannot vibrate';
-// milliseconds. Under about 20 most phone motors never get moving, so almost nothing here is shorter than that.
-const K = { step: [0, 30], tick: [1, 22], coin: [2, [32, 50, 28]], coins: [3, [34, 45, 34, 45, 34, 45, 34, 45, 60]], buy: [3, [50, 60, 85]], haggle: [3, [35, 60, 35, 60, 70]], chime: [2, [30, 60, 34, 60, 50]], low: [2, [100, 70, 70]], wings: [2, [36, 26, 34, 26, 32, 28, 30, 30, 26, 36, 22]], parakeets: [2, [24, 40, 24, 60, 24, 40, 24]], tram: [3, [70, 60, 70, 50, 110]], cartbell: [1, [24, 60, 24]], gharry: [1, [26, 80, 26]], trumpet: [3, [140, 50, 240]], foot: [1, 55], moo: [1, 80], clock: [3, [140, 300, 110]], shutter: [2, [28, 80, 55]], hammer: [1, [26, 200, 26, 200, 26]], thunder: [3, [180, 40, 260, 60, 120, 60, 80]], boom: [1, [60, 70, 40]], grow: [3, [30, 70, 40, 70, 55, 70, 90, 60, 160]], chai: [1, 40], whoosh: [1, 70] };
-function tap() { try { if (!lab) { lab = document.createElement('label'); lab.style.display = 'none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); lab.append(i); document.body.append(lab); } lab.click(); } catch (e) { } }
-// a knock too low to be called a sound: with the phone in the hand, you feel it in the glass
-export const thud = { c: null }; function knock(p, g) { const c = thud.c; if (!c || c.state !== 'running') return; let t = c.currentTime + .004; p.forEach((v, i) => { if (i % 2 === 0 && v > 26) { const o = c.createOscillator(), a = c.createGain(), d = Math.min(.16, .03 + v / 1000); o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(82, t + d); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g * Math.min(1, v / 90), t + .004); a.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(a).connect(c.destination); o.start(t); o.stop(t + d + .02); } t += v / 1000; }); }
-let allowed = null; function go(p, r) { if (!H.on) return; const t = Date.now(); if (t < until && r < rank) return; const L = typeof p === 'number' ? [p] : p, len = L.reduce((a, b) => a + b, 0); until = t + len; rank = r; H.log && H.log.push(p); if (can) try { allowed = N.vibrate(p); } catch (e) { allowed = false; } if (!can || allowed === false) { if (ios) tap(); if (r > 0) knock(L, r > 1 ? .5 : .3); } }
-export function buzz(name, near = 1) { const k = K[name]; if (!k || near < .25) return; go(near > .6 || typeof k[1] !== 'number' ? k[1] : Math.max(20, k[1] * near | 0), k[0]); }
-// someone is talking: one touch for each word as it appears, the first a little firmer
-export function buzzWords(n, gap, delay = 0) { const p = []; for (let i = 0; i < Math.min(n, 24); i++) p.push(i ? 28 : 44, Math.max(24, Math.round(gap - 28))); p.pop(); if (delay > 0) setTimeout(() => go(p, 2), delay); else go(p, 2); }
-// a bargain closing: the ring fills, and it presses harder as it goes
-export function buzzRing(p) { go(Math.round(24 + 46 * p), 2); }
-// the first lift of a finger: three knocks. Returns what to say to somebody who felt nothing.
-let met = false; export function hello() { if (met) return ''; met = true; go([90, 90, 90, 90, 170], 9); return can && allowed ? 'That was three knocks in the hand. If you felt nothing, take the phone off silent, or open this page in Chrome.' : ios ? 'An iPhone does not let a web page vibrate. Listen for the low knocks instead.' : can ? 'This app does not let the page vibrate. Open the same link in Chrome, and it will.' : 'This browser cannot vibrate. Chrome on an Android phone can.'; }
+// The street, felt in the hand, and only just. A footfall you might have imagined; a touch when somebody turns to you; a little more when a bargain closes.
+// A phone has one strength and only length to vary it by, so these are very short, and never close together.
+const N = typeof navigator !== 'undefined' ? navigator : {}, can = !!N.vibrate; let last = 0, foot = 0; export const H = { on: true, log: null };
+// [how long it must have been quiet first, milliseconds]
+const K = { step: [0, 4], word: [2500, 7], coin: [300, 9], coins: [300, [9, 70, 9]], buy: [300, 12], haggle: [600, 10], chime: [900, 7], low: [600, 14], wings: [4000, [5, 50, 5]], parakeets: [6000, 5], tram: [5000, 12], trumpet: [5000, 16], moo: [6000, 9], clock: [3000, 12], shutter: [600, 8], grow: [600, [8, 90, 12]], chai: [900, 7], whoosh: [2500, 7], thunder: [2500, [16, 70, 10]], boom: [3500, 6] };
+export function buzz(name, near = 1) {
+  const k = K[name]; if (!k || !H.on || near < .5) return; const t = Date.now(); if (name === 'step') { if (++foot % 2 || t - last < 500) return; } else { if (t - last < k[0]) return; last = t; }
+  H.log && H.log.push([name, k[1]]); if (can) try { N.vibrate(k[1]); } catch (e) { }
+}
+export function hello() { }

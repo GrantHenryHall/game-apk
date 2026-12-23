@@ -19,13 +19,6 @@ canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
 .say{position:absolute;left:0;top:0;margin:0;max-width:min(58%,232px);width:max-content;font:500 13.5px/1.24 Alegreya,Georgia,serif;letter-spacing:.008em;text-align:center;text-wrap:balance;will-change:transform,opacity;opacity:0;
  text-shadow:0 0 1.5px #1c0d06,0 0 2px #1c0d06,0 0 3px #1c0d06,0 1px 4px rgba(28,13,6,.95),0 0 8px rgba(28,13,6,.85),0 0 15px rgba(28,13,6,.7),0 0 26px rgba(28,13,6,.45)}
 .say span{display:inline-block;animation:w .38s cubic-bezier(.2,.6,.3,1) both}
-.tag{position:absolute;left:0;top:0;opacity:0;display:flex;flex-direction:column;align-items:center;max-width:210px;width:max-content;text-align:center;font:500 13px/1.15 Alegreya,Georgia,serif;color:#fff8ea;will-change:transform,opacity;text-shadow:0 0 1.5px #1c0d06,0 0 2px #1c0d06,0 0 3px #1c0d06,0 1px 4px rgba(28,13,6,.95),0 0 9px rgba(28,13,6,.8),0 0 18px rgba(28,13,6,.5)}
-.tag b{font-weight:700;color:#ffcf8a}.tag i{font-style:normal;font-size:.92em;opacity:.92}.tag i:empty,.tag b:empty{display:none}
-.tag.buy b{color:#b4d6ff}.tag.due b{color:#ffb0b0}.tag.home b{color:#b8ecc4}.tag.calm b{color:#ffe9c8}.tag.calm{font-size:12px}
-.tag.big{font-size:15.5px;gap:1px;max-width:260px}.tag.big span{font-size:1.55em;font-weight:700;line-height:1.08;text-wrap:balance}
-#hint{position:absolute;left:10%;right:10%;bottom:calc(9% + env(safe-area-inset-bottom));margin:0;text-align:center;text-wrap:balance;font:500 15px/1.35 Alegreya,Georgia,serif;color:#fff6e2;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 0 3px #1a0e08,0 1px 8px #1a0e08,0 0 18px #1a0e08}
-#hint.in{opacity:1}
-.say b{display:block;font-size:.86em;font-weight:700;color:#ffd9a0;letter-spacing:.01em}
 .mind{font-style:italic;color:#fff!important}
 @keyframes w{from{opacity:0;transform:translateY(.32em)}to{opacity:1;transform:none}}
 #night{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em;padding:12%;padding-bottom:16%}
@@ -35,7 +28,6 @@ canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
 #title.gone{opacity:0}
 h1{margin:0 0 .35em;font:400 clamp(38px,11.4vmin,62px)/.98 "Rozha One",Georgia,serif;text-wrap:balance;text-shadow:0 2px 0 #7a1420,0 3px 14px rgba(20,8,4,.75),0 0 40px rgba(20,8,4,.5)}
 #title p{margin:0 0 1.2em;text-wrap:balance;font:500 16px/1.35 Alegreya,Georgia,serif;text-shadow:0 0 3px #1a0e08,0 1px 8px #1a0e08}
-#title #range{font-size:12.5px;opacity:.8;margin:-.6em 0 1.1em}
 #hdr{position:absolute;inset:0;dynamic-range-limit:no-limit}
 #track{width:150px;height:3px;background:rgba(255,246,226,.25);overflow:hidden;transition:opacity .8s}
 #bar{height:100%;background:#ffc84a;transform:scaleX(0);transform-origin:0 50%}
@@ -46,7 +38,7 @@ h1{margin:0 0 .35em;font:400 clamp(38px,11.4vmin,62px)/.98 "Rozha One",Georgia,s
 </head>
 <body>
 <div id="stage"><canvas id="c" aria-label="A long merchant street in Bombay, seen from above"></canvas><div id="words" aria-live="polite"></div><div id="night" aria-live="polite"></div>
-<div id="title"><h1>The street of whispered prices</h1><p id="note">Touch, and walk. Pinch to look closer. Stand still beside someone, and listen. Tap twice for the whole screen.</p><p id="range"></p><div id="track"><div id="bar"></div></div></div></div>
+<div id="title"><h1>The street of whispered prices</h1><p id="note">Touch, and walk.</p><div id="track"><div id="bar"></div></div></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

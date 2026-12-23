@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { rng, clamp, damp, dampAngle, TAU } from './util.js';
 import { ARCS, HINTS, PAIRS, PASSING, VOICES, ABOUT_YOU, THOUGHT, CAST, BUYERS } from './stories.js';
-import { SKYTALK } from './weather.js'; import { SHOPS } from './shops.js'; import { buzzWords } from './haptics.js';
+import { SKYTALK } from './weather.js'; import { STREET } from './long.js'; import { SHOPS } from './shops.js'; import { buzz } from './haptics.js';
 
 const TINT = ['#fffaf0', '#fff0d6', '#effaf4', '#fff0ee'];
 // when each word of a line is spoken, in seconds: an even pace, a breath at a comma, a longer one at a stop
@@ -12,8 +12,8 @@ export class Talk {
   // how long a line needs: to be said, and then to be looked at once more
   time(s, k = 1) { const w = s.split(' '), at = pace(w, k); return at[at.length - 1] + 1.3 + s.length * .014; }
   // key replaces whatever that key was saying
-  say(key, who, text, { tint = 0, dur, prio = 1, cls = '', up = 0, name = '' } = {}) {
-    this.hush(key, true); const k = prio > 2 ? .88 : 1, w = text.split(' '), at = pace(w, k), el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; if (name) { const n = document.createElement('b'); n.textContent = name; el.append(n); } w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; s.style.animationDelay = at[i].toFixed(2) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 0 && cls !== 'mind') buzzWords(w.length, w.length > 1 ? at[w.length - 1] / (w.length - 1) * 1000 : 200);
+  say(key, who, text, { tint = 0, dur, prio = 1, cls = '', up = 0, now = 0 } = {}) {
+    this.hush(key, true); const k = prio > 2 ? .88 : 1, w = text.split(' '), at = pace(w, k).map((t, i, A) => i < now ? 0 : t - (now ? A[Math.min(now, A.length - 1)] * .8 : 0)), el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; if (i < now) s.style.animation = 'none'; else s.style.animationDelay = at[i].toFixed(2) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 1 && cls !== 'mind') buzz('word');
     const o = { key, who, el, t: 0, dur: Math.max(dur || 0, this.time(text, k) + .8), prio, up, w: 0, h: 0, a: 0, x: 0, y: 0, n: this.n = (this.n || 0) + 1 }; this.b.push(o); return o;
   }
   hush(key, quick) { for (const o of this.b) if (o.key === key && !o.out) { o.out = true; o.dur = Math.min(o.dur, o.t + (quick ? .22 : .6)); } }
@@ -27,7 +27,7 @@ export class Talk {
       o.f = Math.min(1, (o.dur - o.t) / .5, o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
     }
     // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
-    live.sort((a, b) => b.n - a.n); const put = this.avoid ? this.avoid() : []; for (const o of live) { if (o.out || o.f <= 0) continue; for (let g = 0; g < 4; g++) { const c = put.find(p => Math.abs(p.tx - o.tx) < (p.w + o.w) / 2 + 6 && o.ty > p.ty - p.h - 5 && o.ty - o.h < p.ty + 5); if (!c) break; o.ty = c.ty - c.h - 6; } if (o.ty - o.h < 8) o.f = 0; else put.push(o); }
+    live.sort((a, b) => b.n - a.n); const put = []; for (const o of live) { if (o.out || o.f <= 0) continue; for (let g = 0; g < 4; g++) { const c = put.find(p => Math.abs(p.tx - o.tx) < (p.w + o.w) / 2 + 6 && o.ty > p.ty - p.h - 5 && o.ty - o.h < p.ty + 5); if (!c) break; o.ty = c.ty - c.h - 6; } if (o.ty - o.h < 8) o.f = 0; else put.push(o); }
     for (const o of live) { o.a = damp(o.a, o.f, 9, dt); if (!o.x) { o.x = o.tx; o.y = o.ty; } o.x = damp(o.x, o.tx, 14, dt); o.y = damp(o.y, o.ty, 9, dt); o.el.style.transform = `translate3d(${(o.x - o.w / 2).toFixed(1)}px,${(o.y - o.h).toFixed(1)}px,0)`; o.el.style.opacity = o.a.toFixed(3); }
   }
 }
@@ -43,6 +43,8 @@ export class Director {
     const free = r.shuffle(SHOPS.map(x => x.id).filter(x => !front.has(x) && !used.has(x) && !sellers.includes(x))), who = () => r.pick(['merchant', 'plain', 'clerk', 'muslim', 'marwari', 'parsi', 'woman']), cast = (l, b) => [0, 1].map(j => { let k = j && b ? b : who(); while (k === 'woman' && l.some((t, i) => i % 2 === j && /my (own )?wife/i.test(t))) k = who(); return k; });
     // hints: most are honest, some are not, and none is labelled
     const G = r.shuffle(Object.keys(market)).sort((a, b) => Math.abs(market[b].f - 1) - Math.abs(market[a].f - 1)).slice(0, 6); G.slice(0, 5).forEach((g, k) => { const up = market[g].f > 1, tell = r.chance(.70) ? up : !up, at = free.pop(); if (!at) return; const l = r.pick(HINTS[g][tell ? 'up' : 'down']), h0 = k < 4 ? 5.5 : 9; this.it.push({ at, h: [h0, 15.5], hint: g, kinds: cast(l), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); });
+    // and the long talks, which are not about anything. Different ones each day, until they have all been had
+    if (!s.street || s.street.length < 6) s.street = r.shuffle(STREET.map((_, i) => i)).concat(s.street || []); for (let k = 0; k < 6; k++) { const at = free.pop(), q = STREET[s.street.pop()]; if (!at || !q) break; this.it.push({ at, h: [5.5, 16], kinds: q.k, who: [], say: q.l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }
     r.shuffle(PAIRS).slice(0, 5).forEach((l, k) => { const at = free.pop(); if (!at) return; this.it.push({ at, h: k < 3 ? [5.5, 12] : k < 5 ? [11, 17] : [16, 22], kinds: cast(l, r.chance(.2) && 'british'), who: [], say: l.map((t, j) => [j % 2, t]), st: 0, i: -1, t: 0 }); }); for (const i of this.it) if (i.h[0] > 14) i.h = [12.6 + Math.min(1.8, (i.h[0] - 14) * .3), 17]; this.boot = true; return wed;
   }
   far(p, P, d = 19) { return Math.abs(p.z - P.z) > d || this.boot; }
@@ -63,7 +65,7 @@ export class Director {
       else if (it.st === 2) {
         it.far = D > 11; it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
         for (const [k, a] of it.act.entries()) { const on = cur && cur[0] === k && it.t > .4; a.say = on ? 1 : 0; if (a.isPlayer) continue; a.talk = damp(a.talk || 0, on ? 1 : .05, 6, dt); const o = cur && cur[0] !== k ? it.act[cur[0]] : it.act[(k + 1) % it.act.length]; if (o && o !== a) { const y = Math.atan2(o.x - a.x, o.z - a.z); if (a.rig === 'sit') { let df = (y - a.home) % TAU; if (df > Math.PI) df -= TAU; if (df < -Math.PI) df += TAU; a.yaw = dampAngle(a.yaw, a.home + clamp(df, -.8, .8), 4, dt); } else a.yaw = dampAngle(a.yaw, y, 4, dt); } }
-        if (it.t <= 0) { it.i++; if (it.i >= it.say.length) { it.st = 3; it.t = 12; for (const a of it.act) a.say = 0; this.bark = Math.max(this.bark, 3.5); this.rested = it.far ? 4 : 16; if (!it.far) { this.heard++; if (it.hint && this.r.chance(.45)) this.T.say('you', P, this.r.pick(THOUGHT.listen), { cls: 'mind', prio: 2 }); } } else { const [k, t] = it.say[it.i]; it.t = this.T.time(t) + .25; if (!it.far) this.T.say('scene' + k, it.act[k], t, { tint: k, prio: 2 }); } }
+        if (it.t <= 0) { it.i++; if (it.i >= it.say.length) { it.st = 3; it.t = 12; for (const a of it.act) a.say = 0; this.bark = Math.max(this.bark, 3.5); this.rested = it.far ? 2 : 6; if (!it.far) { this.heard++; if (it.hint && this.r.chance(.45)) this.T.say('you', P, this.r.pick(THOUGHT.listen), { cls: 'mind', prio: 2 }); } } else { const [k, t] = it.say[it.i]; it.t = this.T.time(t) + .25; if (!it.far) this.T.say('scene' + k, it.act[k], t, { tint: k, prio: 2 }); } }
       }
       else if (it.st === 3) { it.t -= dt; for (const a of it.act || []) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .1, 3, dt); if (a.keeper) a.busy = false; } if (it.t < 0 && D > 18 && it.act) { this.strike(it); it.st = 4; } }
     }
