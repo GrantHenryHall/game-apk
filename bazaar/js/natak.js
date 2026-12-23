@@ -1,6 +1,6 @@
 // Natak Road: the players' quarter. Everybody here is somebody else after six. The plan of it is here, the fourteen places in natak-shops.js,
 // the brushwork in natak-kit.js, the tram road in natak-road.js and whoever moves on it in natak-ride.js.
-import { rng, TAU, PI, HALF, ROAD, STREETS } from './util.js';
+import { rng, PI, HALF, LEAN, ROAD, STREETS } from './util.js';
 import { GD, tube } from './kit.js';
 import { WARES } from './shops.js';
 import { road, roofs, DIRT } from './natak-road.js';
@@ -36,7 +36,7 @@ const masks = q => { for (const [x, c, e] of [[-1.15, CREAM, 1], [1.15, RED, -1]
 const top = (k, p, s, y) => big(p, s, y, 0, -1.7, q => { if (s.top === 'face') { for (const x of [-1.6, 1.6]) q.rod([x, 0, -.1], [x, 1, -.1], .08, { l: 'planks', c: 0xb07040 }, 5); q.push().move(0, 2.7, 0); face(q, 3, { w: 1.4, h: 1.35, back: s.c1, sari: s.c2 }); frame(q, 4.2, 4.05); q.pop(); } else if (s.top === 'masks') masks(q); else wash(q, s.r); });
 function* fillers(k) {
   const f = Object.create(k); f.board = () => { }; let i = 0; for (const o of PLAN) if (!o.id) {
-    const zc = o.z0 - o.w / 2, m = S2.slope(zc), a = Math.atan(m), r = rng(5200 + i * 41), saw = .06 + r() * .08, s = { bal: 'A', rail: 'jali', trim: 0xfff0d0, front: ['cusp', 'post', 'iron'][i % 3], back: ['shelfcloth', 'posters', 'shelfbottle', 'carved'][i % 4], paint: o.sh, paint2: GOLD, skin: 'plaster', D: 7, a: '', id: 'x' + i, i, r, zc, z: zc, x: mid(zc) + o.side * (HALF * Math.hypot(1, m) + .05), yaw: o.side < 0 ? PI / 2 + a - saw : -PI / 2 + a + saw, wares: (p, q, w, y) => WARES[o.ware](p, q, w, y), emblem: top, ...o }; i++; f.house(s); yield;
+    const zc = o.z0 - o.w / 2, m = S2.slope(zc), a = Math.atan(m), r = rng(5200 + i * 41), saw = .06 + r() * .08, s = { bal: 'A', rail: 'jali', trim: 0xfff0d0, front: ['cusp', 'post', 'iron'][i % 3], back: ['shelfcloth', 'posters', 'shelfbottle', 'carved'][i % 4], paint: o.sh, paint2: GOLD, skin: 'plaster', D: 7, a: '', id: 'x' + i, i, r, zc, z: zc, x: mid(zc) + o.side * (HALF * Math.hypot(1, m) + .05), yaw: o.side < 0 ? PI / 2 + a - saw : -PI / 2 + a + saw, wares: (p, q, w, y) => WARES[o.ware](p, q, w, y), emblem: top, ...o }; i++; FILL[PLAN.indexOf(o)] = s; f.house(s); yield;
   }
 }
 // ---- strings of paper over the road, one tune of three colors
@@ -51,10 +51,19 @@ const GROUND = DIRT + /* glsl */`{ float st=(1.-smoothstep(5.2,6.6,abs(u)))*smoo
   float ring=length((q-vec2(${TENT.x.toFixed(1)},${TENT.z.toFixed(1)}))); alb=mix(alb,vec3(.46,.30,.17)*(.85+n3*.3),(1.-smoothstep(12.,17.,ring))*.55);
   float aud=smoothstep(-177.,-175.5,q.x)*(1.-smoothstep(-158.,-156.5,q.x))*smoothstep(-21.,-19.5,q.y)*(1.-smoothstep(-9.5,-8.,q.y)); vec2 mt=vec2(q.x*.42,q.y*.62); vec2 mf=fract(mt); float mh=fract(sin(dot(floor(mt),vec2(12.98,78.2)))*43758.5), me=smoothstep(.05,.09,min(min(mf.x,1.-mf.x),min(mf.y,1.-mf.y))); vec3 mc=mix(vec3(.50,.36,.18),mh>.6?vec3(.46,.12,.08):vec3(.14,.32,.31),step(.35,mh)*.75)*(.9+.2*step(.5,fract(q.x*3.))); alb=mix(alb,mc,aud*me*.7*(1.-smoothstep(.6,.75,n)));
   vec2 pc=q*4.6; vec2 pi=floor(pc); float ph=fract(sin(dot(pi,vec2(41.3,17.7)))*9137.3); vec2 pf=fract(pc)-.5; float bit=step(.93,ph)*(1.-smoothstep(.16,.22,max(abs(pf.x+pf.y*.5),abs(pf.y)))); float hh=fract(ph*97.); vec3 cc=hh<.33?vec3(.62,.10,.05):hh<.66?vec3(.08,.38,.36):vec3(.78,.52,.10); alb=mix(alb,cc,bit*st*.75); }`;
+// ---- whoever has a bare wall to the south has let it: a face three metres high, and bills up to where a boy can reach
+function* walls(k) {
+  const r = rng(888); let n = 0; for (const [i, s] of PLAN.entries()) {
+    const q = PLAN[i - 1], open = !q || q.side !== s.side || q.gap || s.z0 < ROAD.z - 5 && q.z0 > ROAD.z; if (!open || s.id === 'edward' || s.id === 'natak' || s.id === 'circus') continue; const zc = s.z0 - s.w / 2, a = Math.atan(S2.slope(zc)), h = k.shops[s.id] || FILL[i], p = k.pen(s.z0, h.x); if (!h) continue;
+    p.move(h.x, 0, h.z).ry(h.yaw).lean(LEAN).move(-s.side * (s.w / 2 + .05), 0, -3.4).ry(-s.side * PI / 2); bills(p, -2.9, 2.9, .5, 2.5, .02, r); p.push().move(0, 4.6, .02); const [b, c] = [[TURQ, RED], [GOLD, TURQ], [ROSE, GOLD], [RED, TURQ]][n++ % 4]; face(p, 2.7, { w: 1.9, h: 1.42, back: b, sari: c, rays: b === GOLD ? CREAM : GOLD, e: .16 }); frame(p, 5.1, 3.85); p.pop(); yield;
+  }
+}
+const FILL = [];
 function* build(k) {
-  const r = rng(1931), side = (z, s, d) => mid(z) + s * (HALF + d); yield* road(k); yield* fillers(k); strings(k); yield; wire(k); yield;
+  const r = rng(1931), side = (z, s, d) => mid(z) + s * (HALF + d); yield* road(k); yield* fillers(k); yield* walls(k); strings(k); yield; wire(k); yield;
   for (const [i, [s, z]] of GAPS.entries()) { const x = side(z, s, 1.5); if (i % 2) shade(near(k, x), x, z, 'neem', { H: 7.6, R: 2.9, side: s, r: rng(60 + i) }); else gulmohar(near(k, x), x, z, { H: 7, R: 3.2, side: s, r: rng(80 + i) }); yield; const p = k.pen(z - 1, x); p.move(side(z, s, 4), 0, z - 1.4); bills(p, -3, 3, .1, 2.4, 0, r); yield; }
   for (const [x, z, kind] of [[-180, -100, 1], [-190, -101, 0], [-192, -130, 0], [-179, -17.5, 2], [-181, -10, 2], [-153, -16, 2]]) { if (kind === 1) gulmohar(near(k, x), x, z, { H: 7, R: 3.4, side: -1, r: rng(x * -3) }); else if (kind === 0) shade(near(k, x), x, z, 'mango', { H: 7.5, R: 3, side: -1, r: rng(x * -5) }); else coco(near(k, x), x, z, 8.5, rng(x * -7)); yield; }
+  for (const [a, b, z, h] of [[-195, -181, -168, [5, 8]], [-195, -181, -178, [6, 9]], [-161, -146, -176, [6, 9]], [-195, -146, -188, [8, 12]], [-195, -182, -154, [4, 7]], [-195, -182, -141, [4, 7]], [-195, -181, -66, [4, 7]], [-195, -181, -50, [5, 8]], [-195, -181, -34, [4, 7]], [-157, -146, -36, [4, 7]], [-157, -146, -52, [5, 8]]]) { roofs(k, a, b, z, r, h); yield; }
   k.wire = { x: -181, z: -127.4, yaw: 0 }; k.damoo = { x: side(-124, -1, 1.2), z: -124, yaw: PI / 2 };
 }
 export default { id: 'second', shops: SHOPS, box: [-196, -10, 8, -194], ground: { dirt: GROUND }, build, life(ctx) { return ride(ctx); } };
