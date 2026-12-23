@@ -62,7 +62,7 @@ export class Haggle {
   }
   // somebody is on the bench, waiting for the other one to finish
   queue(dt, P) {
-    const w = this.w, a = w.a, b = this.seat(a); a.talk = damp(a.talk || 0, 0, 5, dt); if (this.on && !this.c) { if (w.sat) this.sit(w, false); this.w = null; this.c = w; w.st = 'step'; w.t = 0; this.pickGood(w); return; }
+    const w = this.w, a = w.a, b = this.seat(a); a.talk = damp(a.talk || 0, 0, 5, dt); if (this.on && !this.c && !this.tr.later) { if (w.sat) this.sit(w, false); this.w = null; this.c = w; w.st = 'step'; w.t = 0; this.pickGood(w); return; }
     if (w.st === 'come') { const q = w.way[0]; if (q) { if (this.walk(a, q[0], q[1], w.base ? 1.3 : 2.1, dt) < .5) w.way.shift(); return; } if (this.walk(a, b.x, b.z, 1.9, dt) < .3) { w.st = 'wait'; w.t = 0; } return; }
     w.t = (w.t || 0) + dt; if (!w.sat) { gait(a, 0, dt, 6); a.yaw = dampAngle(a.yaw, this.Y.yaw, 5, dt); if (w.t > .7) this.sit(w, true); } else { const c = this.c, h = this.Y.yaw; let y = h; if (c && this.engaged) { y = Math.atan2(c.a.x - a.x, c.a.z - a.z); let d = (y - h) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; y = h + clamp(d, -.9, .9); } a.yaw = dampAngle(a.yaw, y, 2.5, dt); }
   }
@@ -75,7 +75,7 @@ export class Haggle {
   serve(dt, P, D) {
     const c = this.c, a = c.a, T = this.T; if (c.st === 'step') {
       if (!this.on || D > FAR) { this.c = null; if (!this.w) { this.w = c; c.st = 'come'; c.way = []; } else this.off(c); return; } const pl = this.local(P), k = pl.x > .5 ? -1 : 1, far = a.scale < 1 ? .85 : 1; /* never behind the lantern that hangs over the step */ c.side = k; const q = this.loc(pl.x + (k > 0 ? 1.55 : -1.3) * far, clamp(pl.z + (k > 0 ? .95 : 1.2), 2.7, 4.2)); c.q = q; c.t += dt; { const m = this.loc(clamp(pl.x + .95 * k, -2.3, 3.3), 1.6); this.desk = m; }
-      const w = this.local(a), behind = (w.x - pl.x) * k < .5; if (behind && Math.hypot(a.x - q.x, a.z - q.z) > 1) { const m = this.loc(pl.x + .4 * k, Math.max(pl.z, 2.6) + 1.7); if (this.walk(a, m.x, m.z, 1.9, dt) > .5) return; } if (this.walk(a, q.x, q.z, 1.9, dt) > .22) return; if (P.walk > .25) return; this.L.solid.push(a); return this.begin(c, P);
+      const w = this.local(a), behind = (w.x - pl.x) * k < .5; if (behind && Math.hypot(a.x - q.x, a.z - q.z) > 1) { const m = this.loc(pl.x + .4 * k, Math.max(pl.z, 2.6) + 1.7); if (this.walk(a, m.x, m.z, 1.9, dt) > .5) return; } if (this.walk(a, q.x, q.z, 1.9, dt) > .22) return; if (P.walk > .25 || this.tr.later) return gait(a, 0, dt, 6); this.L.solid.push(a); return this.begin(c, P);
     }
     this.body(c, P, dt); c.sp -= dt; c.t -= dt; this.fx.mark(c.at.x + c.ux * .92, c.at.z + c.uz * .92, .34, [.07, .20, .13], 0); if (c.st === 'talk' || c.st === 'back') { const f = this.feet(c, P, dt); if (f > 0) return this.agree(c, P); if (f < 0) return this.refuse(c, P, D); if (D > 7.5) return this.part(c, 'no', 'left'); }
     if (c.st === 'greet') { c.at = { x: P.x, z: P.z }; if (D > FAR) { this.end(c); return; } if (c.t <= 0 && P.walk < .25) this.name(c, P); } else if (c.t <= 0) this.go(c, P);
