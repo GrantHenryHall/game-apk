@@ -80,7 +80,7 @@ export class TramLine {
       if (c.pass && (c.x - s.x) * d > 4) this.on1(c); return c.sp * d * dt;
     }
     if (c.st === 'stop') { const s = c.stop; const near = this.on !== c && Math.abs(P.x - c.x) < 6.4 && Math.abs(P.z - zAt(d, c.x)) < 4.6 && P.walk > .3 && ((zAt(d, c.x) - P.z) * P.vz + (clamp(P.x, c.x - 2, c.x + 2) - P.x) * P.vx) > .3; if (near && c.t < 15) return 0;
-      const mine = this.on === c, still = mine && c.rode > 1.6 && this.stood > .9 && Math.abs(P.v) < 1.0; if (mine && !still && c.t < 40) return 0; // he may only be passing through
+      const mine = this.on === c, still = mine && c.rode > 1.6 && this.stood > (Math.abs(P.v) < 1.0 ? .9 : 1.7); if (mine && !still && c.rode < 12) return 0; // he may only be passing through, but whoever stands, inside or on the step, is a passenger
       if (c.t < (s.end ? 4.2 : still ? 3.6 : s.id === 'main' && !mine ? 5.5 : 7)) return 0; if (c.who.some(a => a.st === 'off' || a.st === 'up' && (a.leg || c.t < 9)) && c.t < 14) return 0; if (mine && this.porters.some(a => a.car !== c || Math.abs(a.v) > .9) && c.rode < 9) return 0;
       if (mine && !this.ready(c)) { if (!c.did.held && c.t > 11) { c.did.held = 1; this.speak(c, c.guard, this.one(CALLS.held), 1); } return 0; }
       if (s.end) { c.st = 'turn'; c.t = 0; c.did = {}; return 0; } if (this.ahead(c)[0] < 3) return 0; this.go(c); return 0;
