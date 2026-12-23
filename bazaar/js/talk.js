@@ -57,13 +57,15 @@ export class Director {
   local(s, a) { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return (a.x - s.x) * c - (a.z - s.z) * n; }
   strike(it) { if (!it.act) return; for (const a of it.act) { if (a.isPlayer) continue; a.say = 0; a.busy = false; if (!a.keeper) this.L.remove(a); } it.act = null; }
   update(dt, P, hour, locked, night) {
-    let audible = false; this.rested = Math.max(0, (this.rested || 0) - dt); const run = this.it.find(i => i.st === 2);
+    let audible = false; this.rested = Math.max(0, (this.rested || 0) - dt); const run = this.it.find(i => i.st === 2 && !i.far);
     for (const it of this.it) {
       const s = this.w.shops[it.at], D = it.act ? Math.hypot(it.x - P.x, it.z - P.z) : 99;
       if (it.st < 2 && this.rested > 0) { if (it.st === 1) for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .2, 2, dt); if (it.st === 1) continue; } if (it.st === 0 && hour > it.h[0] - .5) { const vis = it.visit !== undefined ? this.w.shops[it.who[it.visit]] : null; if (this.far(s, P) && (!vis || this.far(vis, P, 16))) this.stage(it, P); else if (hour > it.h[1]) it.st = 4; }
-      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.8 : 8.4; if (hour >= it.h[0] && D < need && !locked && (!run || run.far) && !this.hold) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
+      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.8 : 8.4; if (hour >= it.h[0] && D < need && !locked && !run && !this.hold) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
       else if (it.st === 2) {
-        it.far = D > 11; it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
+        const was = it.far; it.far = D > 11 || !!(run && run !== it); // walk off, and they wait for you; come back, and that line is said again
+        if (it.far) { for (const a of it.act) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .2, 2, dt); } if (!was) for (const k of [0, 1, 2]) if (!run || run === it) this.T.hush('scene' + k); if (D > 36) { it.st = 3; it.t = 1; } continue; } if (was) { it.i = Math.max(-1, it.i - 1); it.t = .3; }
+        it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
         for (const [k, a] of it.act.entries()) { const on = cur && cur[0] === k && it.t > .4; a.say = on ? 1 : 0; if (a.isPlayer) continue; a.talk = damp(a.talk || 0, on ? 1 : .05, 6, dt); const o = cur && cur[0] !== k ? it.act[cur[0]] : it.act[(k + 1) % it.act.length]; if (o && o !== a) { const y = Math.atan2(o.x - a.x, o.z - a.z); if (a.rig === 'sit') { let df = (y - a.home) % TAU; if (df > Math.PI) df -= TAU; if (df < -Math.PI) df += TAU; a.yaw = dampAngle(a.yaw, a.home + clamp(df, -.8, .8), 4, dt); } else a.yaw = dampAngle(a.yaw, y, 4, dt); } }
         if (it.t <= 0) { it.i++; if (it.i >= it.say.length) { it.st = 3; it.t = 12; for (const a of it.act) a.say = 0; this.bark = Math.max(this.bark, 3.5); this.rested = it.far ? 2 : 6; if (!it.far) { this.heard++; if (it.hint && this.r.chance(.45)) this.T.say('you', P, this.r.pick(THOUGHT.listen), { cls: 'mind', prio: 2 }); } } else { const [k, t] = it.say[it.i]; it.t = this.T.time(t) + .25; if (!it.far) this.T.say('scene' + k, it.act[k], t, { tint: k, prio: 2 }); } }
       }
