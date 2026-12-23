@@ -57,6 +57,7 @@ export class TramLine {
   // ---- the running of it ------------------------------------------------------------------------------------------------------
   next(c) { const L = STOPS[c.dir], f = (s) => (s.x - c.x) * c.dir; return L.find(s => f(s) > .6) || L[L.length - 1]; }
   wanted(c, s) { if (s.end) return true; if (this.on === c) return s.id !== 'halt' || c.ask; if (s.id === 'main') return true; return Math.abs(this.P.x - s.x) < 15 && Math.abs(this.P.z - Z) < 16 || s.wait.length > 0 && c.i % 2 === 0; }
+  railOf(c) { return zAt(c.dir, c.x); }
   // how many metres are free ahead of the bumper, and whether what is there is somebody who may be rung at
   ahead(c) {
     const d = c.dir, z = zAt(d, c.x + d * HALF), n = c.x + d * (HALF + .1), P = this.P, L = this.L; let best = 99, who = 0; const see = (x, zz, R, w) => { const e = (x - n) * d - R; if (e > -1.2 && e < best && Math.abs(zz - zAt(d, x)) < 1.2) { best = Math.max(0, e); who = w; } };
