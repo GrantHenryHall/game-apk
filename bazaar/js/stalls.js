@@ -2,6 +2,7 @@
 import { rng, TAU, PI, lerp, clamp, damp, mixHex, cx, slope, WALK, CROSS } from './util.js';
 import { look } from './life.js';
 import { K } from './shops.js';
+import { dome } from './raj.js';
 
 // colors that have been out in the sun
 const MAD = 0xc0503a, TUR = 0xe6a83e, IND = 0x51689f, LEAF = 0x7f9c58, RANI = 0xcf5c86, TEAL = 0x4a9690, CREAM = 0xf2e0b8, SAFF = 0xe8863c, PLUM = 0x8c4a6c, SUN = [MAD, TUR, IND, LEAF, RANI, TEAL, SAFF, PLUM];
@@ -186,7 +187,7 @@ function chhatri(p, R = 1.45) {
 function stoneHaathi(p, c = 0xe8c498) {
   const o = { l: 'plaster', c }, g = { l: 'plaster', c: 0xc8684c }; p.box(0, 0, 0, 1.0, .5, 1.7, { l: 'plinth', s: .9 }); p.box(0, .5, 0, 1.1, .08, 1.8, SS); p.push().move(0, .58, 0); p.ball(0, .72, -.12, .37, o, .36, .56, 12); p.ball(0, .92, .50, .27, o, .29, .27, 10); for (const s of [-1, 1]) { p.ball(s * .1, 1.12, .52, .12, o, .1, .12, 7); for (const z of [-.45, .22]) p.lathe(s * .2, 0, z, [[.14, 0], [.13, .05], [.115, .3], [.15, .6]], o, 9); p.push().move(s * .26, .95, .42).ry(s * .55); p.ball(0, -.06, 0, .05, o, .24, .19, 8); p.pop(); p.rod([s * .12, .76, .68], [s * .16, .7, .95], .035, { c: 0xf4e8d0, r1: .012 }, 6); }
   let q = [0, .9, .74]; for (let i = 1; i <= 7; i++) { const t = i / 7, e = [0, .9 - t * .82, .74 + Math.sin(t * 2.4) * .15 + (i === 7 ? .08 : 0)]; p.rod(q, e, .115 - t * .06, { ...o, r1: .105 - t * .06 }, 8); q = e; } p.rod([0, .85, -.66], [0, .35, -.7], .03, o, 5);
-  p.box(0, .70, -.12, .80, .40, .62, { l: 'panel', c: 0xc85c48, skip: 'b' }); p.box(0, 1.08, -.12, .66, .05, .66, g); p.lathe(0, 1.13, -.12, [[.24, 0], [.27, .05], [.18, .12], [.22, .2], [.12, .28]], o, 10); p.disc(0, 1.03, .73, .12, g, 8, .04); p.pop();
+  p.box(0, .70, -.12, .80, .40, .62, { l: 'panel', c: 0xc85c48, skip: 'b' }); p.box(0, 1.08, -.12, .66, .05, .66, g); p.box(0, 1.12, -.12, .72, .26, .82, { l: 'panel', c: 0x9c1c2c, g: .3, noh: 1 }); p.box(0, 1.38, -.12, .78, .05, .88, br); for (const a of [-.32, .32]) for (const b of [-.5, .26]) p.lathe(a, 1.42, b, [[.035, 0], [.025, .1], [.025, .6], [.05, .66]], br, 5); p.lathe(0, 2.05, -.12, [[.62, 0], [.64, .05], [.5, .1]], { l: 'weave', c: 0xc4243c, g: .3, noh: 1 }, 12); dome(p, 0, 2.12, -.12, .44, 0xd8982c); // a howdah, on show p.disc(0, 1.03, .73, .12, g, 8, .04); p.pop();
 }
 // a palanquin, set down
 function palki(p) {
