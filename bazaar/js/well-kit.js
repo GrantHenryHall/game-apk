@@ -4,10 +4,10 @@ import { rng, TAU, PI, lerp, clamp, mixHex, HALF, LEAN, STREETS } from './util.j
 import { GD } from './kit.js';
 import { K } from './shops.js';
 export const UPV = [0, 1, 1, 0], S3 = STREETS.third, mid = S3.mid;
-export const WASH = { chalk: 0xe2ecf2, sky: 0xaecbe0, neel: 0x7f9fce, moss: 0xb4c094, haldi: 0xecc468, lime: 0xf6f0de, brick: 0xd09a7c, sea: 0x8fc0b8 };
+export const WASH = { chalk: 0xeef6fa, sky: 0xc2dcf0, neel: 0x9cbcec, moss: 0xccd8ac, haldi: 0xf8d684, lime: 0xfaf6e4, brick: 0xe4b49c, sea: 0xa8d8d0 };
 export const OIL = [0x8a5c42, 0x7a5140, 0x94684a, 0x6e4c40], PAINT = { blue: 0x3a70b8, green: 0x3a8a62, sea: 0x2f8c94, ink: 0x44589a, leaf: 0x6a9a50 };
 export const RAGS = [0x3f5fa8, 0xe0a838, 0x7f9c58, 0xc8503c, 0xf0e6d0, 0x4a9690, 0xd87a9c, 0x8a5a8c, 0xe8b860, 0x5a86b8];
-export const TILE = [0xb09c88, 0x9c9484, 0xa8a48c, 0xbca894, 0x8c948c], CLAY = 0xc8744a, STONE = { l: 'stone', c: 0xe2dccc }, LIME = { l: 'plaster', c: 0xeef0ea };
+export const TILE = [0xc4ccc8, 0xaeccc4, 0xccd0bc, 0xb8c8d0, 0xd4c8b4], CLAY = 0xc8744a, STONE = { l: 'stone', c: 0xe2dccc }, LIME = { l: 'plaster', c: 0xeef0ea };
 export const wood = (c, o) => ({ l: 'planks', c, g: .3, noh: 1, ...o });
 
 // ---- plots: down each side of the lane from the near end to the far one. what has an id is a shop, the rest is where people live
@@ -33,7 +33,7 @@ export function frieze(p, y, h, z, d, w, c, paint) { p.box(0, y, z - d / 2, w, h
 // old country tiles: no two courses the same color, and moss where the water stays
 export function tiled(p, a, b, c, d, tint, sub = 1.1, o = {}) {
   const L = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]), w = L(a, b), h = L(a, d), nx = Math.max(1, Math.round(w / sub)), ny = Math.max(1, Math.round(h / sub)), O = { l: 'tiles', noh: 1, ...o }, U = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], V = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], N = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], G = [];
-  for (let j = 0; j <= ny; j++) { const g = []; for (let i = 0; i <= nx; i++) { const s = i / nx, t = j / ny, q = [0, 1, 2].map(k => lerp(lerp(a[k], b[k], s), lerp(d[k], c[k], s), t)), W = p.world(...q), n = Math.sin(W[0] * 1.9 + Math.sin(W[2] * 1.3) * 2) * Math.sin(W[2] * 1.7 + W[0] * .6) * .5 + .5, m = Math.sin(W[0] * 7.7 + W[2] * 5.1) * .5 + .5; g.push(p.v(...q, ...N, s * w * .66, t * h * .66, O, .84 + m * .16, mixHex(mixHex(tint, 0xe0d0b0, m * .3), 0x7c9468, clamp(n * 1.5 - .5) * .85))); } G.push(g); }
+  for (let j = 0; j <= ny; j++) { const g = []; for (let i = 0; i <= nx; i++) { const s = i / nx, t = j / ny, q = [0, 1, 2].map(k => lerp(lerp(a[k], b[k], s), lerp(d[k], c[k], s), t)), W = p.world(...q), n = Math.sin(W[0] * 1.9 + Math.sin(W[2] * 1.3) * 2) * Math.sin(W[2] * 1.7 + W[0] * .6) * .5 + .5, m = Math.sin(W[0] * 7.7 + W[2] * 5.1) * .5 + .5; g.push(p.v(...q, ...N, s * w * .66, t * h * .66, O, .84 + m * .16, mixHex(mixHex(tint, 0xf4dcc0, m * .35), 0x8cc484, clamp(n * 1.6 - .5) * .9))); } G.push(g); }
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) p.face(G[j][i], G[j][i + 1], G[j + 1][i + 1], G[j + 1][i], O);
 }
 export function eave(p, y, z0, z1, drop, w, tile, c, fr = 1) { // country tiles, and a wooden fringe below them
@@ -69,11 +69,11 @@ export function gable(p, x, y0, h, z0, z1, d, o) { const A = p.v(x, y0, z0, d, 0
 export const H1 = 3.15, H2 = 2.85;
 export function house(k, s) {
   const r = s.rr, W = s.w, D = s.D, p = k.pen(s.zc, s.px); p.move(s.px, 0, s.zc).ry(s.yaw).lean(LEAN);
-  const wash = s.wash || r.pick(Object.values(WASH)), c = s.oil || r.pick(OIL), paint = s.paint || r.pick(Object.values(PAINT)), paint2 = s.paint2 || r.pick(Object.values(PAINT)), tile = s.tile || r.pick(TILE), n = s.fl ? s.fl.length : s.up, y1 = H1 + n * H2; Object.assign(s, { wash, oil: c, paint, paint2, tile, top: y1 });
-  const wall = { l: 'patina', c: wash, sub: 1.3 }, side = { ...wall, c: mixHex(wash, 0xf0f4f4, .3), sub: 1.8 };
+  const wash = s.wash || r.pick(Object.values(WASH)), lit = q => s.side > 0 ? mixHex(q, 0xffffff, .2) : q, c = lit(s.oil || r.pick(OIL)), paint = lit(s.paint || r.pick(Object.values(PAINT))), paint2 = lit(s.paint2 || r.pick(Object.values(PAINT))), tile = s.tile || r.pick(TILE), n = s.fl !== undefined ? s.fl.length : s.up, y1 = H1 + (n ? n * H2 : .75); Object.assign(s, { wash, oil: c, paint, paint2, tile, top: y1 });
+  const wall = { l: 'patina', c: wash, sub: 1.3 }, side = { l: 'plaster', c: mixHex(wash, 0xffffff, .2), sub: 1.8 };
   // the body: two side walls, the back, the plain front behind whatever is hung on it
   p.quad([W / 2, 0, 0], [W / 2, 0, -D], [W / 2, y1, -D], [W / 2, y1, 0], side); p.quad([-W / 2, 0, -D], [-W / 2, 0, 0], [-W / 2, y1, 0], [-W / 2, y1, -D], side); p.quad([W / 2, 0, -D], [-W / 2, 0, -D], [-W / 2, y1, -D], [W / 2, y1, -D], { l: 'plaster', c: 0xc8c4b8, sub: 3 }); p.quad([-W / 2, H1, 0], [W / 2, H1, 0], [W / 2, y1, 0], [-W / 2, y1, 0], wall);
-  (s.ground || ground)(k, p, s, r, W, c, paint, paint2); let y = H1; for (let f = 0; f < n; f++, y += H2) FLOOR[s.fl ? s.fl[f] : r.pick('GVWB')](k, p, s, r, y, W, f, n);
+  (s.ground || ground)(k, p, s, r, W, c, paint, paint2); if (!n || (s.fl && 'WBN'.includes(s.fl[0]))) eave(p, H1 + (n && s.fl[0] === 'B' ? .34 : .56), .02, n ? 1.72 : 1.35, .5, W, tile, c); let y = H1; for (let f = 0; f < n; f++, y += H2) FLOOR[s.fl ? s.fl[f] : r.pick('GVWB')](k, p, s, r, y, W, f, n);
   for (const q of [-1, 1]) p.box(q * (W / 2 - .07), .4, .03, .16, y1 - .4, .12, wood(c, { skip: 'kbt' })); // the frame shows at the corners
   if (s.south) southwall(p, s, r, D, y1); ROOF[s.roofk || (s.roofk = r.pick('TFS'))](k, p, s, r, y1, W, D);
   if (s.vine) { const x = -s.side * (W / 2 - .4), m = Math.round(y1 * 5); for (let i = 0; i < m; i++) { const t = i / m; p.bush(x + r.f(-.55, .55) * (.5 + t), .4 + t * (y1 - .2), .25 + r() * .7 * (1 - Math.abs(t - .5)), .42, { l: s.vine, w: .25 }, 2, r); } }
@@ -88,7 +88,7 @@ function ground(k, p, s, r, W, c, paint, paint2) {
   const step = x => p.box(x, 0, 1.78, 1.5, .24, .5, { l: 'stone', c: 0xe4dccc });
   if (s.open) { // a shop: the wall is gone, there is a room full of things
     const in_ = { l: 'planks', c: 0x906850, sh: .5, noh: 1 }, a = W / 2 - .03; p.quad([-W / 2, Y0, -1.5], [W / 2, Y0, -1.5], [W / 2, H1, -1.5], [-W / 2, H1, -1.5], { l: s.back || 'planks', c: s.backc || 0xffffff, s: .42, sh: .62, e: .32, noh: 1, sub: 1.6 }); p.quad([-a, Y0, .1], [-a, Y0, -1.5], [-a, H1, -1.5], [-a, H1, .1], in_); p.quad([a, Y0, -1.5], [a, Y0, .1], [a, H1, .1], [a, H1, -1.5], in_); p.quad([-W / 2, Y0 + .01, .1], [W / 2, Y0 + .01, .1], [W / 2, Y0 + .01, -1.5], [-W / 2, Y0 + .01, -1.5], { ...in_, c: 0xa07850, sh: .8 });
-    step(s.stepx || 0); p.push(); s.wares(p, r, W, Y0, k, s); p.pop(); k.lantern(p, (s.lampx || 0) + r.f(-.3, .3), 2.2, .7, .9, s); return;
+    step(s.stepx || 0); p.push(); s.wares(p, r, W, Y0, k, s); p.pop(); k.lantern(p, (s.lampx || 0) + r.f(-.3, .3), 2.2, .7, .9, s); if (s.side > 0) for (const q of [-1, 1]) k.lantern(p, q * W * .33, 2.25, .95, .8, s); return;
   }
   p.quad([-W / 2, Y0, 0], [W / 2, Y0, 0], [W / 2, H1, 0], [-W / 2, H1, 0], { l: 'patina', c: mixHex(s.wash, 0xffffff, .15), sub: 1.4, sh: .92 }); board(p, 0, Y0, .012, W - .1, .5, 'plain', mixHex(s.paint, s.wash, .45)); // a dado, against damp
   const dx = s.dx !== undefined ? s.dx : r.pick([-1, 1]) * W * .16; door(p, dx, Y0, 0, 1.15, 2.0, c, paint, r); step(dx); for (const q of [-1, 1]) { const x = dx + q * (W * .16 + 1.35); if (Math.abs(x) < W / 2 - .7) win(p, x, 1.25, 0, .85, 1.1, c, paint2, r); }
@@ -114,7 +114,7 @@ export const FLOOR = {
   V(k, p, s, r, y, W, f) {
     const d = s.out ? s.out[f] : 1.15, w = W - .06, m = Math.max(3, Math.round(W / 1.9)), c = s.oil, X = i => -w / 2 + .1 + i * (w - .2) / m, bal = { l: 'baluster', cut: 1, two: 1, c }; slab(p, y, d, w, c, X, m, f, { l: 'planks', c: 0xb89070 });
     const dx = r.pick([-1, 1]) * W * .14; board(p, dx, y + .08, .03, .95, 1.95, 'teakdoor', mixHex(s.paint, 0xffffff, .35), undefined, { g: .2 }); for (const q of [-1, 1]) p.box(dx + q * .54, y + .08, .06, .12, 2.0, .1, wood(c, { skip: 'kb' })); p.box(dx, y + 2.05, .07, 1.4, .18, .16, { l: 'carved', c, noh: 1, s: 1.6 }); for (const q of [-1, 1]) { const x = dx + q * W * .29; if (Math.abs(x) < W / 2 - .55) win(p, x, y + .7, 0, .72, 1.05, c, s.paint2, r); }
-    for (let i = 0; i <= m; i++) { col(p, X(i), y + .08, d - .1, 2.18, .82, c, s.paint2, 6); if (i < m) cusp(p, X(i) + .05, X(i + 1) - .05, y + 1.56, .68, d - .08); } rail(p, -w / 2 + .1, w / 2 - .1, y + .1, d - .08, mixHex(c, s.paint, s.rail === undefined ? .35 : s.rail), .78, s.railk || 'baluster'); for (const q of [-1, 1]) p.quad([q * w / 2, y + .1, q > 0 ? d - .08 : 0], [q * w / 2, y + .1, q > 0 ? 0 : d - .08], [q * w / 2, y + .88, q > 0 ? 0 : d - .08], [q * w / 2, y + .88, q > 0 ? d - .08 : 0], bal, [0, 1, 1, 0]);
+    for (let i = 0; i <= m; i++) { col(p, X(i), y + .08, d - .1, 2.18, .82, c, s.paint2, 6); if (i < m) cusp(p, X(i) + .05, X(i + 1) - .05, y + 1.56, .68, d - .08); } rail(p, -w / 2 + .1, w / 2 - .1, y + .1, d - .08, mixHex(c, s.paint, s.mixr === undefined ? .35 : s.mixr), .78, s.railk || 'baluster'); for (const q of [-1, 1]) p.quad([q * w / 2, y + .1, q > 0 ? d - .08 : 0], [q * w / 2, y + .1, q > 0 ? 0 : d - .08], [q * w / 2, y + .88, q > 0 ? 0 : d - .08], [q * w / 2, y + .88, q > 0 ? d - .08 : 0], bal, [0, 1, 1, 0]);
     frieze(p, y + 2.24, .28, d + .02, .26, w, c, s.paint); eave(p, y + 2.82, -.02, d + .2, .36, w + .06, s.tile, c); const t = r(); if (t < .4) swing(p, -dx * 1.2, y + .08, d * .5, 2.1, 0x9a6a4a, 1.15); else if (t < .75) washing(p, -w / 2 + .5, w / 2 - .4, y + 2.0, d - .3, r, 5, .8);
     for (let i = 0; i < 3; i++) pot(p, r.f(-w / 2 + .3, w / 2 - .3), y + .08, d - .3, .9, r, r.pick(['leaf', 'mogra', 'bougain', 'mango'])); for (let i = 0; i < 2; i++) { const x = r.f(-w / 2 + .6, w / 2 - .6); p.cloth([x - .36, y + .1, d + .06], [x + .36, y + .1, d + .06], [x + .36, y + .92, d - .02], [x - .36, y + .92, d - .02], { l: r.pick(['weave', 'bandhani', 'leher']), c: r.pick(RAGS), w: .35, two: 1, rip: 3, amp: .04, s: .7 }, 0, 4, 3, 'top'); }
     if (r.chance(.62)) k.people.push({ ...k.perch(p, r.f(-w / 2 + .6, w / 2 - .6), y + .08, d - .42), yaw: s.yaw + r.f(-.5, .5), kind: r.pick(['woman', 'woman', 'child', 'man']) });
@@ -143,7 +143,7 @@ export const ROOF = {
   // T: a long roof of country tiles, its ridge along the lane
   T(k, p, s, r, y, W, D) {
     const e = .45, h = s.pitch || 1.7, m = -D * .42, a = W / 2 + .16; tiled(p, [-a, y - .12, e], [a, y - .12, e], [a, y + h, m], [-a, y + h, m], s.tile, 1.1, { noh: 0 }); tiled(p, [a, y - .12, -D - .5], [-a, y - .12, -D - .5], [-a, y + h, m], [a, y + h, m], s.tile, 1.8, { noh: 0 }); p.quad([a, y - .16, e], [-a, y - .16, e], [-a, y + .1, .1], [a, y + .1, .1], wood(s.oil, { sh: .6 }));
-    for (const q of [-1, 1]) { gable(p, q * W / 2, y, h - .06, 0, -D, q, { l: 'patina', c: mixHex(s.wash, 0xf0f4f4, .3) }); p.rod([q * a, y - .08, e], [q * a, y + h, m], .06, wood(s.oil), 4); } p.push().move(-a, y + h, m).rz(-PI / 2); p.lathe(0, 0, 0, [[.13, 0], [.13, a * 2]], { l: 'tiles', c: mixHex(s.tile, 0xffffff, .3), noh: 1 }, 6); p.pop(); fringe(p, y - .1, e + .01, a, s.oil);
+    for (const q of [-1, 1]) { gable(p, q * W / 2, y, h - .06, 0, -D, q, { l: 'plaster', c: mixHex(s.wash, 0xffffff, .2) }); p.rod([q * a, y - .08, e], [q * a, y + h, m], .06, wood(s.oil), 4); } p.push().move(-a, y + h, m).rz(-PI / 2); p.lathe(0, 0, 0, [[.13, 0], [.13, a * 2]], { l: 'tiles', c: mixHex(s.tile, 0xffffff, .3), noh: 1 }, 6); p.pop(); fringe(p, y - .1, e + .01, a, s.oil);
     const on = (x, t) => [x, lerp(y - .1, y + h, t), lerp(e, m, t)]; if (s.gourd !== 0 && r.chance(.6)) { const x0 = r.f(-W / 3, W / 3); for (let i = 0; i < 16; i++) { const q = on(x0 + r.f(-1.3, 1.3), r.f(.1, .9)); p.bush(q[0], q[1] + .12, q[2], .5, { l: i % 5 ? 'leaf' : 'mango', w: .12 }, 2, r, .4); } for (let i = 0; i < 4; i++) { const q = on(x0 + r.f(-1.1, 1.1), r.f(.2, .8)); p.ball(q[0], q[1] + .16, q[2], .2, { c: r.pick([0xe0a040, 0xc8c070, 0xe8b860]), g: .3, noh: 1 }, .16, .2, 7); } }
     if (r.chance(.5)) { const [X, Y, Z] = on(r.f(-W / 4, W / 4), .45); p.box(X, Y - .2, Z, 1.1, .8, .9, { ...LIME, c: s.wash, noh: 1 }); holes(p, X, Y - .02, Z + .45, 2, 1, s.wash); p.quad([X - .7, Y + .5, Z + .7], [X + .7, Y + .5, Z + .7], [X + .7, Y + .95, Z - .6], [X - .7, Y + .95, Z - .6], { l: 'tiles', c: s.tile, noh: 1 }); k.perches.push(k.perch(p, X, Y + .72, Z + .2)); }
     k.perches.push(k.perch(p, r.f(-W / 3, W / 3), y + h + .12, m)); if (s.emblem) s.emblem(k, p, s, y + h * .3, r);
