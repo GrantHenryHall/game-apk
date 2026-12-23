@@ -19,6 +19,7 @@ canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
 .say{position:absolute;left:0;top:0;margin:0;max-width:min(58%,232px);width:max-content;font:500 13.5px/1.24 Alegreya,Georgia,serif;letter-spacing:.008em;text-align:center;text-wrap:balance;will-change:transform,opacity;opacity:0;
  text-shadow:0 0 1.5px #1c0d06,0 0 2px #1c0d06,0 0 3px #1c0d06,0 1px 4px rgba(28,13,6,.95),0 0 8px rgba(28,13,6,.85),0 0 15px rgba(28,13,6,.7),0 0 26px rgba(28,13,6,.45)}
 .say span{display:inline-block;animation:w .38s cubic-bezier(.2,.6,.3,1) both}
+.say.quick span{animation-duration:.1s}
 .mind{font-style:italic;color:#fff!important}
 @keyframes w{from{opacity:0;transform:translateY(.32em)}to{opacity:1;transform:none}}
 #night{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em;padding:12%;padding-bottom:16%}

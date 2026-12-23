@@ -13,7 +13,7 @@ export class Talk {
   time(s, k = 1) { const w = s.split(' '), at = pace(w, k); return at[at.length - 1] + 1.3 + s.length * .014; }
   // key replaces whatever that key was saying
   say(key, who, text, { tint = 0, dur, prio = 1, cls = '', up = 0, now = 0 } = {}) {
-    this.hush(key, true); const k = prio > 2 ? .88 : 1, w = text.split(' '), at = pace(w, k).map((t, i, A) => i < now ? 0 : t - (now ? A[Math.min(now, A.length - 1)] * .8 : 0)), el = document.createElement('p'); el.className = 'say ' + cls; el.style.color = TINT[tint]; w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; if (i < now) s.style.animation = 'none'; else s.style.animationDelay = at[i].toFixed(2) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 1 && cls !== 'mind') buzz('word');
+    this.hush(key, true); const k = prio > 2 ? .88 : 1, quick = prio > 2, w = text.split(' '), at = quick ? w.map((_, i) => i < now ? 0 : .06 + (i - now) * .022) : pace(w, k), el = document.createElement('p'); el.className = 'say ' + (quick ? 'quick ' : '') + cls; el.style.color = TINT[tint]; w.forEach((t, i) => { const s = document.createElement('span'); s.textContent = t; if (i < now) s.style.animation = 'none'; else s.style.animationDelay = at[i].toFixed(2) + 's'; el.append(s, ' '); }); this.layer.append(el); if (prio > 1 && cls !== 'mind') buzz('word');
     const o = { key, who, el, t: 0, dur: Math.max(dur || 0, this.time(text, k) + .8), prio, up, w: 0, h: 0, a: 0, x: 0, y: 0, n: this.n = (this.n || 0) + 1 }; this.b.push(o); return o;
   }
   hush(key, quick) { for (const o of this.b) if (o.key === key && !o.out) { o.out = true; o.dur = Math.min(o.dur, o.t + (quick ? .22 : .6)); } }
@@ -24,11 +24,11 @@ export class Talk {
     for (let i = this.b.length - 1; i >= 0; i--) {
       const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w || o.W !== W) { o.W = W; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
       const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((13.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
-      o.f = Math.min(1, (o.dur - o.t) / .5, o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
+      o.f = Math.min(1, (o.dur - o.t) / .5, o.prio > 2 ? 1 : o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
     }
     // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
     live.sort((a, b) => b.n - a.n); const put = []; for (const o of live) { if (o.out || o.f <= 0) continue; for (let g = 0; g < 4; g++) { const c = put.find(p => Math.abs(p.tx - o.tx) < (p.w + o.w) / 2 + 6 && o.ty > p.ty - p.h - 5 && o.ty - o.h < p.ty + 5); if (!c) break; o.ty = c.ty - c.h - 6; } if (o.ty - o.h < 8) o.f = 0; else put.push(o); }
-    for (const o of live) { o.a = damp(o.a, o.f, 9, dt); if (!o.x) { o.x = o.tx; o.y = o.ty; } o.x = damp(o.x, o.tx, 14, dt); o.y = damp(o.y, o.ty, 9, dt); o.el.style.transform = `translate3d(${(o.x - o.w / 2).toFixed(1)}px,${(o.y - o.h).toFixed(1)}px,0)`; o.el.style.opacity = o.a.toFixed(3); }
+    for (const o of live) { o.a = o.prio > 2 && !o.out ? damp(o.a, o.f, 40, dt) : damp(o.a, o.f, 9, dt); if (!o.x) { o.x = o.tx; o.y = o.ty; } o.x = damp(o.x, o.tx, 14, dt); o.y = damp(o.y, o.ty, 9, dt); o.el.style.transform = `translate3d(${(o.x - o.w / 2).toFixed(1)}px,${(o.y - o.h).toFixed(1)}px,0)`; o.el.style.opacity = o.a.toFixed(3); }
   }
 }
 

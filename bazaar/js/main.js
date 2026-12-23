@@ -33,7 +33,7 @@ async function boot(saved) {
   const sig = new Signatures(w, fx, life);
   { // nobody walks through his own counter, or up the side of the derasar's steps
     for (let x = -2.5; x < 3.5; x += .5) { const p = w.loc(w.shops.you, x, 1.62); w.obst.push([p.x, p.z, .3]); } const D = w.derasar; if (D) for (let i = -3; i <= 3; i++) w.obst.push([D.foot[0] - .45 * Math.sin(D.yaw) + Math.cos(D.yaw) * i * .75, D.foot[1] - .45 * Math.cos(D.yaw) - Math.sin(D.yaw) * i * .75, .32]); }
-  const trade = new Trade({ w, L: life, fx, T: talk, s, P, hour: s.hour, save, snd: (n, x, z) => snd.at(n, x === undefined ? 0 : x - P.x, z === undefined ? 0 : z - P.z), top: () => headTop(Math.max(0, Math.min(s.load.length, porters.length * 4 - 1))), });
+  const trade = new Trade({ close: () => endDay(), w, L: life, fx, T: talk, s, P, hour: s.hour, save, snd: (n, x, z) => snd.at(n, x === undefined ? 0 : x - P.x, z === undefined ? 0 : z - P.z), top: () => headTop(Math.max(0, Math.min(s.load.length, porters.length * 4 - 1))), });
   fx.mark(0, 9, .01, [0, 0, 0]);
   const dir = new Director(life, w, talk, s), chat = new Chat({ L: life, T: talk, s, P, done: () => save() }); life.sfx = (n, x, z) => snd.at(n, x - P.x, z - P.z);
 

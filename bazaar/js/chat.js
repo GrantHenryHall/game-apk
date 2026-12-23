@@ -14,7 +14,7 @@ export class Chat {
     this.now = (this.now || 0) + dt; this.gap -= dt; const P = this.P, c = this.cur, s = this.s; s.talk = s.talk || {}; s.told = s.told || {};
     if (c) {
       const d = Math.hypot(c.a.x - P.x, c.a.z - P.z); if (d > 9.5 || c.a.hidden) { s.told[c.id] = Math.max(0, c.i); this.rest[c.id] = this.now + 6; this.gap = 1.6; this.drop(); return false; }
-      if (blocked) { if (c.i >= 0 && this.said) { this.T.hush('chat0'); this.T.hush('chat1'); this.said = false; c.a.say = 0; } this.t = .5; return true; }
+      if (blocked) { if (c.i >= 0 && this.said) { c.i--; this.T.hush('chat0'); this.T.hush('chat1'); this.said = false; c.a.say = 0; } this.t = .5; return true; }
       this.t -= dt; const L = c.L[c.i]; if (L) { const on = this.t > .5; c.a.say = !L[0] && on ? 1 : 0; c.a.talk = c.a.say ? 1 : (c.a.talk || 0) * .9; }
       if (this.t <= 0) {
         if (++c.i >= c.L.length) { s.talk[c.id] = (s.talk[c.id] || 0) + 1; delete s.told[c.id]; c.a.say = 0; this.rest[c.id] = this.now + (s.talk[c.id] % ALL[c.id].length ? 1.4 : 60); this.gap = 1.8; this.cur = null; this.n++; this.done && this.done(); return false; }
