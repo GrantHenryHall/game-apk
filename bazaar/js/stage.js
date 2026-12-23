@@ -68,7 +68,7 @@ const PLAY = {
   },
 };
 // everything smaller: a few people before somebody's door, and a few more who have stopped to look
-const OWN = { 2: 'well', 5: 'crossing', 7: 'clock', 8: 'circus', 10: '*', 11: 'peep', 13: 'natak' }; // these are staged by themselves
+const OWN = { 2: 'well', 5: 'crossing', 7: 'clock', 10: '*' }; // these are staged by themselves
 function tableau(S, sc) {
   const q = new Scene(S, 'tab' + sc.day + sc.at), r = S.r, s = S.shop(sc.at), A = S.arc, C = [], p = (x, z) => S.w.loc(s, x, z); let k = 0; for (const id of sc.who) {
     if (id === sc.at) { C.push(S.L.keepers[id]); continue; } if (CAST2[id] || S.L.keepers[id]) { const e = A.where && A.where(id); if (e) { C.push(id); continue; } } const x = [-1.5, 1.5, -2.35, 2.35, -.9, .9][k % 6], z = [2.5, 2.6, 3.3, 3.3, 4.6, 4.7][k % 6], at = p(x, z); k++; let a;

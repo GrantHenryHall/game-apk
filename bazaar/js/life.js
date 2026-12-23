@@ -59,7 +59,7 @@ export class Life {
   // another street has been built: its shopkeepers sit down, and its people come out on their balconies
   addStreet(k) {
     const r = rng(k.id.length * 77), put = (id, x, y, z, yaw, l, o) => { const a = look(l, r); Object.assign(a, { x, y, z, yaw, home: yaw }, o); this.list.push(a); return a; };
-    for (const id in k.shops) { const c = CAST2[id], s = k.shops[id], q = s.keeper; if (!c || s.empty) continue; const sit = s.seated === undefined ? c.seated : s.seated, a = put(id, q.x, q.y !== undefined ? q.y : .45 + (sit ? .1 : 0), q.z, q.yaw === undefined ? s.yaw : q.yaw, c.look, { keeper: id }); if (sit) { a.rig = 'sit'; a.mask -= a.mask % 2; } this.keepers[id] = a; if (a.y < .2) this.solid.push(a); }
+    for (const id in k.shops) { const c = CAST2[id], s = k.shops[id], q = s.keeper; if (!c || s.empty) continue; const sit = s.seated === undefined ? c.seated : s.seated, a = put(id, q.x, q.y !== undefined ? q.y : .45 + (sit ? .1 : 0), q.z, q.yaw === undefined ? s.yaw : q.yaw, c.look, { keeper: id }); if (sit) { if (a.rig === 'woman') { a.her = a.mask; a.mask = mask('hair', 'shawl'); a.face = 2; a.front = 7; } a.rig = 'sit'; a.mask -= a.mask % 2; } this.keepers[id] = a; if (a.y < .2) this.solid.push(a); }
     if (k.shops.circus && CAST2.damoo) { const s = k.shops.circus, p = k.damoo || k.loc(s, -1.9, 2.5), a = this.keepers.damoo = put('damoo', p.x, 0, p.z, p.yaw === undefined ? s.yaw : p.yaw, CAST2.damoo.look, { keeper: 'damoo' }); this.solid.push(a); }
     for (const p of k.people) { const a = look([p.kind === 'man' ? r.pick(['plain', 'merchant', 'clerk']) : p.kind === 'child' ? r.pick(['boy', 'girl']) : p.kind || 'woman', {}], r); Object.assign(a, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, home: p.yaw, idle: 1, pose: p.pose !== undefined ? p.pose : r.chance(.4) ? 2 : 0 }); this.list.push(a); }
     const C = [[0x8a98b0, 0x2f7a6a, 0x4a5262, 0xe8c0a0, 0xffffff], [0xb0b8c4, 0x5a4a8a, 0x5a6272, 0, 0], [0xf4f0e8, 0xf4f0e8, 0xe8e0d8, 0, 0], [0x24222c, 0x2a2a34, 0x1a1820, 0, 0]]; for (const p of k.perches) if (r.chance(.6)) for (let j = r.i(1, 3); j--;) this.list.push({ rig: 'bird', c: r.pick(C), x: p.x + j * .3 - .2, y: p.y, z: p.z + r.f(-.1, .1), yaw: r() * TAU, scale: 1.35, ph: r() * 6, walk: 0 });
@@ -127,7 +127,7 @@ export class Life {
   }
   dressAs(k) { return dress(k, this.r); }
   // ---- actors for scenes --------------------------------------------------------------------------------------
-  actor(id, seed) { if (this.keepers[id]) { const k = this.keepers[id], a = { ...k, rig: k.rig === 'sit' ? 'man' : k.rig, y: 0, clone: k, keeper: null, buyer: null, _lx: undefined, pose: 0 }; if (k.rig === 'sit') a.scale = k.scale; k.hidden = true; return a; } const c = CAST[id] || ['plain', {}]; return look(c, seed ? rng(seed) : this.r); }
+  actor(id, seed) { if (this.keepers[id]) { const k = this.keepers[id], a = { ...k, rig: k.rig === 'sit' ? k.her ? 'woman' : 'man' : k.rig, mask: k.her || k.mask, y: 0, clone: k, keeper: null, buyer: null, _lx: undefined, pose: 0 }; if (k.rig === 'sit') a.scale = k.scale; k.hidden = true; return a; } const c = CAST[id] || ['plain', {}]; return look(c, seed ? rng(seed) : this.r); }
   place(a, x, z, yaw) { Object.assign(a, { x, z, y: 0, yaw, home: yaw }); this.list.push(a); this.solid.push(a); }
   remove(a) { for (const L of [this.list, this.solid]) { const i = L.indexOf(a); if (i >= 0) L.splice(i, 1); } if (a.clone) a.clone.hidden = false; }
   // ---- each frame ------------------------------------------------------------------------------------------------
