@@ -7,7 +7,7 @@ export class Wonders {
   constructor(ctx) { Object.assign(this, ctx); this.r = rng(1926); this.gap = 0; this.all = [new Pigeons(this), new Swing(this)]; this.body = null;
     const fx = this.fx, scarf = fx.moveScarf; fx.moveScarf = (p, dt, t) => { const b = this.body; scarf.call(fx, b ? { ...b, scale: ((b.y || 0) + .69 * b.scale) / 1.42 } : p, dt, t); }; } // when somebody else is drawn in his place, his shawl goes with that one
   // nobody else has the floor
-  get free() { return !(this.chat && this.chat.cur) && !(this.trade && this.trade.haggling) && !this.talk.busy(2); }
+  get free() { return !(this.chat && this.chat.cur) && !(this.trade && this.trade.haggling) && !this.L.roadblock; }
   speak(a, text, o = {}) { if (!a || a.hidden || !this.free || Math.hypot(a.x - this.P.x, a.z - this.P.z) > 11) return false; this.talk.say(o.key || 'wonder0', a, text, { prio: 1, tint: 1, ...o }); return true; }
   // a place to put a small sound, so far away. null when there is no sound at all
   out(x, z, g = 1) {
