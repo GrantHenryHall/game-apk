@@ -18,7 +18,7 @@ export class Trade {
     this.mood = {}; for (const b in BUYERS) this.mood[b] = r.f(.92, 1.16) * (1 + Math.min(.16, Math.max(0, s.rep || 0) * .02)); for (const z of this.Z) { z.sold = z.got = z.hn = 0; z.hag = 1; z.q = 0; } this.zone = null; s.open = s.purse;
     // one promise a day: somebody needs something, and by when
     const C = []; for (const b in BUYERS) for (const g of BUYERS[b].wants) if (PRICE[g] * m[g].L * 2.1 <= s.purse) C.push([b, g]); s.order = null; if (C.length) { const [b, g] = r.pick(C); s.order = { b, g, n: Math.max(2, Math.min(2 + (s.stage > 1 ? 1 : 0), Math.floor(s.purse / (PRICE[g] * m[g].L * 1.1)))), got: 0, by: 14 }; }
-    const O = s.order, Q = this.q = [`${cap(num(Math.round(s.purse)))} rupees, and the whole ${s.day === 1 ? 'morning' : 'day'}.`]; if (s.day <= 2) Q.push(...RULES); if (O) Q.push(`${WHOM[O.b][0]} wants ${num(O.n)} ${UNIT[O.g]} before two o'clock. ${WHOM[O.b][1]}`); if (s.stage < 4) Q.push(`${cap(rs(Math.max(1, Math.ceil(this.grow[s.stage] - this.net()))))} more, and the shop has ${HOUSE[s.stage]}.`); this.qg = 1.6; return m;
+    const O = s.order, Q = this.q = [`${cap(num(Math.round(s.purse)))} rupees, and the whole morning.`]; if (s.day <= 2) Q.push(...RULES); if (O) Q.push(`${WHOM[O.b][0]} wants ${num(O.n)} ${UNIT[O.g]} before noon. ${WHOM[O.b][1]}`); if (s.stage < 4) Q.push(`${cap(rs(Math.max(1, Math.ceil(this.grow[s.stage] - this.net()))))} more, and the shop has ${HOUSE[s.stage]}.`); this.qg = 1.6; return m;
   }
   endDay() { const s = this.s; for (const g in s.m) s.lv[g] = Math.pow(s.m[g].L * s.m[g].f, .45); }
   price(g) { const m = this.s.m[g]; return PRICE[g] * m.L * lerp(1, m.f, smooth(9.6, 14.6, this.hour)); }
@@ -46,7 +46,7 @@ export class Trade {
   marks() {
     const s = this.s, O = s.order, full = s.load.length + this.out >= this.cap(), t = this.t; for (const z of this.Z) {
       if (z.k !== 'buy' && z.k !== 'sell' || Math.abs(z.z - this.P.z) > 60 || !z.who || z.who.hidden) continue; const a = z.who, y = (a.y || 0) + (a.rig === 'sit' ? 2.0 : 2.95) * (a.scale || 1) + Math.sin(t * 1.8 + z.z) * .10, on = z === this.zone;
-      if (z.k === 'buy') { const ok = !full && s.purse >= this.quote(z); if (ok && !on) this.fx.mark(z.x, z.z, 1.45, GOLD); if (ok) this.fx.good(z.g, a.x, y, a.z, t * .9, 2.1); continue; }
+      if (z.k === 'buy') { const ok = !full && s.purse >= this.quote(z); if (ok && !on) this.fx.mark(z.x, z.z, 1.45, GOLD); if (ok && !on) this.fx.good(z.g, z.x, 1.25 + Math.sin(t * 1.8 + z.z) * .12, z.z, t * .9, 2.0); continue; }
       const l = this.best(z), want = O && O.b === z.b; if ((l || want) && !on) this.fx.mark(z.x, z.z, want ? 1.75 : 1.45, want ? ROSE : GREEN); const W = want && !z.wants.includes(O.g) ? [O.g, ...z.wants] : z.wants; W.forEach((g, i) => { const have = s.load.some(q => q.g === g), big = want && g === O.g; this.fx.good(g, a.x + (i - (W.length - 1) / 2) * .85, y + (have || big ? .12 : 0), a.z, t * (have ? 1.3 : .5) + i, big ? 2.4 : have ? 2.0 : 1.25); });
     }
   }
@@ -56,7 +56,7 @@ export class Trade {
     let q = null, bd = 9; if (!busy) for (const z of this.Z) { const d = Math.hypot(P.x - z.x, P.z - z.z); if (d < z.R * (z === this.zone ? 1.18 : 1) && d / z.R < bd && !(z.who && z.who.hidden)) { bd = d / z.R; q = z; } }
     if (q !== this.zone) { this.leave(); this.zone = q; this.dwell = 0; this.p = 0; this.n = 0; this.pitched = false; this.sum = 0; this.cost = 0; this.wait = 0; }
     this.pk = Math.max(this.p, this.pk - dt * .3); if (this.later > 0 && (this.later -= dt) <= 0 && this.zone && this.zone.k === 'sell' && this.paid) this.T.say('you', P, `I paid ${rs(coin(this.paid)).replace(/ rupees?$/, '')}.`, { cls: 'mind', prio: 3 });
-    const O = this.s.order; if (O && hour > O.by && !busy) { this.s.order = null; this.s.rep = Math.max(0, (this.s.rep || 0) - 1); this.q.push('Two o\'clock. Somebody else has taken it there.'); }
+    const O = this.s.order; if (O && hour > O.by && !busy) { this.s.order = null; this.s.rep = Math.max(0, (this.s.rep || 0) - 1); this.q.push('Too late now. Somebody else has taken it there.'); }
     if (!busy) { this.marks(); if (this.q.length && this.ready() && !(q && this.dwell > .2) && !this.T.busy(2) && (this.qg -= dt) < 0) { this.T.say('you', P, this.q.shift(), { cls: 'mind', prio: 2 }); this.qg = .7; } }
     const still = P.walk < .22; this.flash = Math.max(0, (this.flash || 0) - dt * 1.7); let show = 0; if (q) { this.dwell = still ? this.dwell + dt : Math.max(0, this.dwell - dt * 3); if (still || this.dwell > .1) show = this.act(q, dt, P); if (q.who && q.who.home !== undefined && this.dwell > .2) q.who.say = this.T.has('trade') && !this.mute ? 1 : 0; }
     this.a = damp(this.a, show, 7, dt); const z = this.zone || this.last; if (z) { this.last = z; const C = z.k === 'buy' ? BUYC : z.k === 'sell' ? SELLC : z.k === 'home' ? CLOSE : CALM; this.fx.setRing(z.k === 'cat' ? c.x : z.x, z.k === 'cat' ? c.z : z.z, this.p, this.a, ...C); this.fx.rm.uniforms.f.value = this.flash; }

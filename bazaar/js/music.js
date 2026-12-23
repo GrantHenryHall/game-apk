@@ -23,14 +23,14 @@ export const RAGAS = {
     S: "m - - x G m P~m - | D - P\" m G~m - r - | S - x n, r - n,\" S | r - G m P - m\" G", M: "m - x G r% - - S | n, - D,\" n, r - S - | D, - n, S r - n,\" S | r - G m P - m\" G",
     A: ["m - P D n - D\" n | S' - - x n r' S' - | r'% - S' n D - n\" D | P - m P D - n D", "S' - - n D~n - D P | m - P D P m G m | r% - - S r - n,\" S | r - G m P - m\" G"],
     ti: "P D n D P G m", jh: ["m m P m D P m G m P D n D P m G", "n n S' S' r' S' n D n D P m G r G P"] },
-  deshkar: { bpm: [84, 104], jb: 150, u: .40, up: 'S G P D', dn: 'D P G R S', two: 'flute', long: 1,
+  deshkar: { bpm: [116, 134], jb: 156, u: .36, up: 'S G P D', dn: 'D P G R S', two: 'flute', lively: 1, op: "/:3 S' D~S':4 P D~P~G:4 R~S:3 x",
     al: ["/:2 D:5 P G~P~D:5 P:2 x G P G~R~S:6 x x:2", "S G P D~S'~D:6 P:2 x G P D P~G:3 R~S:5 x x:2", "S D, S~R~S:4 G:2 P~G:4 x D, S~G~R~S:6 x x", "P D S'~R'~S':6 x D S'~D:4 P G P~D~P:4 G R~S:6 x x:2"],
     fl: ["G P D:3 S'~D:5 P G P~D~P:5 G R~S:6", "S':3 D S'~D~P:6 G P~G:4 R~S:6"],
     jo: ["S x G x P x D x S' D P G P D P x", "D x P x G P D P G x R x S x x x"],
     S: "D - - x P D S' D | P - G\" P D~P - G - | R - S x S - G\" P | S' - D P D P G P", M: "D - P G P - - x | G - R\" S D, - S - | S - G P G - G\" P | S' - D P D P G P",
     A: ["P - G\" P S' - - x | D - S' R' S' - - - | D S' R' G' R' - S' - | D - S' D P - G P", "S' - - D S' R'~S' - D | P - G P D~S' - D P | G - R S S - G\" P | S' - D P D P G P"],
     ti: "S' D P G P D", jh: ["D D P D S' S' D P D P G P G R S P", "S' S' R' S' G' R' S' D S' D P G P D S' P"] },
-  sarang: { bpm: [86, 102], jb: 146, u: .40, up: 'S R m P N', dn: 'n P m R S', two: 'harmonium',
+  sarang: { bpm: [114, 130], jb: 152, u: .36, up: 'S R m P N', dn: 'n P m R S', two: 'harmonium', lively: 1, op: "/:3 R m P n~P:4 m P~m~R:4 S:3 x",
     al: ["R~m~R:6 N, S:4 x R m P~m:3 R:2 N,~S:6 x x:2", "R m P:4 x n~P:4 m P m~R:4 N, R~S:6 x x:2", "n, P, N,:2 S:2 R:4 m R~m~R:3 S N, S:6 x x", "m P N:2 S':5 x R'~S':3 n~P:4 m P n~P~m:4 R:3 S:6 x x:2"],
     fl: ["R m P:3 n~P:5 m P~m~R:5 N, S:6"], jo: ["N, x S x R x m x P m R m R x S x", "R m P x n P m x P m R x N, x S x"],
     S: "R - - x m P n P | m - R\" m R~S - N, - | S - x P, N, - S\" R | m - P n P m R\" S", M: "R - m R S - - x | N, - P,\" N, S - R - | m - R S N, - S\" R | m - P n P m R\" S",
@@ -66,14 +66,20 @@ export const RAGAS = {
     S: "R - - x g% - m R | S - d,\" n, S - R - | g% - m R S - n,\" S | R - m P n P g m", M: "R - S - d,% - n, P, | m, - P,\" d, n, - S - | R - g m R S n,\" S | R - m P n P g m",
     A: ["m - P\" d n - S' - | S' - - x n S' R' - | g'% - m' R' S' - d n | P - m P d - n -", "S' - - R' S' - d n | P - m P g% - m - | R - S - S - n,\" S | R - m P n P g m"],
     ti: "n P m P g m R", jh: [] },
-  desh: { bpm: [74, 94], jb: 140, u: .42, up: 'S R m P N', dn: 'n D P m G R S', two: 'santoor', long: 1,
+  desh: { bpm: [110, 128], jb: 150, u: .36, up: 'S R m P N', dn: 'n D P m G R S', two: 'santoor', lively: 1, op: "/:3 R m P N S':3 n~D~P:4 m~G~R:3 S:3 x",
     al: ["/:2 R m P:3 n~D~P:6 x D m~G~R:6 G N,~S:6 x x:2", "S R m~G~R:5 x P m~G~R:4 G S N,~S:6 x x:2", "R m P N:2 S':6 x R'~n~D:4 P:2 D m~G~R:5 G N,~S:6 x x:2", "P, N, S~R:4 m P~m~G~R:5 x n D P:3 m~G~R:5 S:6 x x:2"],
     fl: ["R m P:2 N S':5 n~D~P:5 D m~G~R:6 S:5"], jo: ["R x m x P x N x S' n D P m G R x", "R m P x D m G R G x N, x S x x x"],
     S: "R - - x m P D m | G~R - R\" m P - D m | G - R - G - N,\" S | R - m P n D m\" G", M: "R - G R G - S - | N, - P,\" N, S - R - | m - G R G - N,\" S | R - m P n D m\" G",
     A: ["m - P\" N N - S' - | N - S' R' S' - - x | R' - m' G' R' - S' - | n - D P m - P N", "S' - - R' n - D P | D - m G R - m P | D m G R G - N,\" S | R - m P n D m\" G"],
     ti: "n D P m G R", jh: ["R R m R P m D m G R m P n D P G", "P N S' S' R' S' n D P D m G R m P G"] },
+  khamaj: { bpm: [118, 138], jb: 158, u: .36, up: 'S G m P D N', dn: 'n D P m G R S', two: 'santoor', lively: 1, op: "/:3 G m P D n~D:3 P D m~G:4 R~S:3 x",
+    al: ["/:2 G m P:3 D n~D:4 P D m~G:5 x R~S:5 x x:2", "S' n~D:4 P D~P m~G:5 x G m P D~m~G:4 R~S:5 x x:2"], fl: ["G m P:3 D n~D:4 P m~G:5 R~S:5", "S':3 n D~n~D:4 P D~m~G:5 R~S:5"],
+    jo: ["G x m x P x D x n D P m G m P x", "S' x n D P x m G m P D m G R S x"],
+    S: "G - - x m P D m | G - R\" S G~m - G - | S - G m P - D\" n | D - P m G m P\" m", M: "G - m G R - S - | N, - S\" G R - S - | S G m P D - n\" D | P - D m G m P\" m",
+    A: ["m - D\" N S' - - x | N - S' R' S' - n - | S' G' m' G' R' - S' - | n - D P m - D N", "S' - - R' S'~n - D P | m - P D m - G - | S - G m P - D\" n | D - P m G m P\" m"],
+    ti: "D n D P D m G", jh: ["G G m G P m G m D D P D n D P m", "S' S' R' S' G' R' S' n D P D n D P m G"] },
 };
-export const SLOTS = { morning: ['ahir', 'deshkar'], noon: ['sarang'], after: ['bhim'], dusk: ['yaman', 'puriya'], night: ['bageshri', 'darbari'], rain: ['desh'] };
+export const SLOTS = { morning: ['deshkar', 'khamaj'], noon: ['sarang'], after: ['khamaj', 'desh'], dusk: ['yaman', 'puriya'], night: ['bageshri', 'darbari'], rain: ['desh'] };
 const DAY = [[0, 'night'], [4.5, 'morning'], [11.3, 'noon'], [14.3, 'after'], [17.2, 'dusk'], [20.5, 'night']];
 
 // ---- the strings: made partial by partial, so that they are exactly in tune, and so that the buzz of the bridge can be drawn --------------
@@ -96,7 +102,7 @@ export function makeKit() {
   { const a = wire(hz(12), 1.7, { t60: 2.0, damp: 4200, pick: .09, p: .62, J: .5, fc: [6500, 2600, .2], rise: .006, fall: .4, click: 1.1 }), b = wire(hz(24), 1.7, { t60: 1.7, damp: 5200, pick: .1, p: .7, J: .3, fc: [7000, 3000, .2], rise: .006, fall: .4, click: .8 }), d = SR * .009 | 0; for (let i = a.length - 1; i >= d; i--) a[i] = a[i] * .9 + b[i - d] * .8; K.chik = level(a, .17, .005, .2); }
   for (const s of [-5, -7, -12, -24]) K.tan[s] = level(wire(hz(s), 5.2, { t60: 8, damp: 2400, pick: .29, p: 1.02, J: .42, fc: [s < -20 ? 2100 : 2700, 700, 1.7], up: .30, rise: .22, fall: 2.1, bw: .8 }), .16, .1, 1.2);
   for (const s of [0, 7, 14, 21]) { const f = hz(s + 12), L = []; for (const dt of [-.0008, 0, .0009]) for (let k = 1; k <= 8; k++) if (f * k < 14000) L.push([f * k * Math.sqrt(1 + .00012 * k * k) * (1 + dt), .33 / Math.pow(k, .95), 2.0 / Math.pow(k, .62)]); K.santoor.push([s, modes(1.8, L, .2, .003)]); }
-  const T = K.tb, F = SA; // the small drum is tuned to Sa, and its overtones, alone among drums, are in tune
+  const T = K.tb, F = SA; T.man = modes(.9, [[3120, .5, .75], [3141, .45, .7], [4870, .34, .4], [7310, .22, .22], [9150, .12, .12]], .5, .001); T.shut = modes(.09, [[3120, .5, .05], [4870, .5, .04], [7310, .4, .03]], .8, .002); T.ghu = modes(.16, [[5230, .4, .07], [6120, .4, .09], [7480, .35, .06], [8630, .3, .05], [9900, .2, .04]], 1, .012, .95); // the small drum is tuned to Sa, and its overtones, alone among drums, are in tune
   T.na = modes(.7, [[F, .10, .16], [F * 2, .80, .55], [F * 3, .70, .42], [F * 4, .36, .28], [F * 5, .24, .18], [F * 7.1, .12, .06]], .6, .0022); T.tin = modes(.95, [[F, .85, .85], [F * 2, .36, .46], [F * 3, .16, .26], [F * 4, .07, .14]], .3, .002); T.tun = modes(1.2, [[F, 1, 1.15, .03], [F * 2, .14, .4], [F * 3, .05, .2]], .16, .003);
   T.te = modes(.10, [[F * 1.32, .34, .05], [F * 2.7, .3, .035], [F * 5.1, .16, .02]], 1.3, .006, .62); T.ke = modes(.12, [[168, .5, .05], [390, .34, .03], [720, .2, .02]], 1.2, .008, .30);
   for (const [k, f0, f1, tc, bk] of [['ge', 84, 99, .10, 0], ['gee', 80, 136, .12, 1]]) { const n = SR * .85 | 0, d = new Float32Array(n); let p = 0, y = 0; for (let i = 0; i < n; i++) { const t = i / SR, g = 1 - Math.exp(-Math.max(0, t - .03) / tc), f = f0 + (f1 - f0) * g * (bk ? Math.exp(-Math.max(0, t - .24) / .22) : 1) + 46 * Math.exp(-t / .009); p += TAU * f / SR; y += (r() * 2 - 1 - y) * .16; d[i] = Math.tanh((Math.sin(p) + .34 * Math.sin(p * 2 + .4) + .12 * Math.sin(p * 3)) * 2.1 * Math.exp(-t / .24) * Math.min(1, i / 40)) + y * 1.1 * Math.exp(-t / .006); } let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / 2000) / m; T[k] = d; }
@@ -153,6 +159,13 @@ export class Music {
     const SL = [['Dha . . . Dhin . . . Dhin . . Te Dha . . .', 'Dha . . Te Dhin . . . Dhin . Ge . Dha . Ti Te', 'Dha . . . Dhin . Te . Dhin . . . Dha Te Ti Ke'], ['Dha . . . Dhin . . Ge Dhin . . . Dha . . Te', 'Dha . Te Te Dhin . . . Dhin . . Ge Dha . Te .', 'Dha . . Ge Dhin . . . Dhin . Te Te Dha . . .'], ['Dha . . . Tin . . . Tin . . Te Ta . . .', 'Dha . . . Tin . Te . Tin . . . Ta . Ti Te', 'Dha . . Te Tin . . . Tin . . . Ta Te Ti Ke'], ['Ta . . . Dhin . . Ge Dhin . . . Dha . . Ge', 'Ta . Te Te Dhin . . . Dhin . Gee . Dha . . .', 'Ta . . . Dhin . . . Dhin . Te Te Dha . Ge Ge']];
     const FA = [['Dha . . . Dhin . . . Dhin . . . Dha . Te .', 'Dha . Te . Dhin . . . Dhin . Te . Dha . . .'], ['Dha . . . Dhin . Ge . Dhin . . . Dha . . .'], ['Dha . . . Tin . . . Tin . . . Ta . Te .'], ['Ta . . . Dhin . . . Dhin . Ge . Dha . Ge .']]; for (let v = 0; v < 4; v++) this.bols(t0, st, r.pick((fast ? FA : SL)[v]).split(' ').filter((_, i) => v * 16 + i < upto), g, v * 16);
   }
+  // keherwa, eight to the bar, the way it is played for a wedding and not for a judge. st = a quarter of a beat
+  groove(z, st, g, from = 0, upto = 64) {
+    const V = ['Dha . Ge . Na . Te . Na . Ke . Dhin . Na .', 'Dha . Ge Te Na . Te . Na . Ke Te Dhin . Na .', 'Dha . Ge . Na Te Te . Na . Ke . Dhin Ge Na .', 'Dha Te Ge . Na . Te Te Na . Ke . Dhin . Na Ge'], E = ['Dha . Ge . Na . Te . Dha Te Te Ke Dha Ge Na Ge', 'Dha . Ge Te Na Te Ge Na Dha . Gee . Dha Te Te Ke'];
+    for (let v = 0; v < 4; v++) { this.bols(z, st, (v === 3 ? r.pick(E) : v === 0 ? V[0] : r.pick(V)).split(' ').filter((_, i) => v * 16 + i < upto && v * 16 + i >= from), g * 1.1, Math.max(from, v * 16)); }
+    this.bells(z, st, from, upto);
+  }
+  bells(z, st, from = 0, upto = 64) { const T = this.k.tb; for (let i = Math.ceil(from / 2) * 2; i < upto; i += 2) { const t = z + i * st + (r() - .5) * .005, k = i % 8; this.at(t, () => { this.play(T.ghu, t, 1 + (r() - .5) * .05, (k === 4 ? .17 : k === 0 ? .11 : .07) * (.85 + r() * .3), this.sn[1]); if (k === 0) this.play(T.shut, t, 1, .07, this.sn[0]); if (k === 4) this.play(T.man, t, 1 + (r() - .5) * .002, .10, this.sn[0]); this.note(t, 'bells', k); }); } }
   rela(t0, st, g, from, to) { const C = ['Dha Te Te Dha Te Te Dha Te', 'Dha Te Ge Na Dha Te Te Ke', 'Ta Te Te Ta Te Te Ta Te', 'Dha Ge Te Te Ge Na Dhin Na', 'Te Te Ke Te Ge Na Ge Na'], o = []; let k = 0; while (o.length < to - from) { o.push(...C[[0, 0, 1, 3, 2, 2, 1, 4][k++ % 8]].split(' ')); } this.bols(t0, st, o.slice(0, to - from), g, from); }
   // said three times; the last word falls on the first beat of the next round, and is left for that round to say. n = steps in the round
   tihai(n, len, room) { const per = Math.min(Math.floor((room - (len - 1)) / 2), len + 6), a = n - (len - 1) - 2 * per; return [a, a + per, a + 2 * per]; }
@@ -178,13 +191,13 @@ export class Music {
   swift(z, st, S, a, g) { S.forEach((s, i) => { const t = z + (a + i) * st + (r() - .5) * .005; this.at(t, () => this.pluck(t, this.one(s), st * 1.1, g * ((a + i) % 4 === 0 ? .95 : (a + i) % 2 === 0 ? .74 : .62))); }); }
   // one round of sixteen beats. what: gat | toda | tihai | jhala | close
   round(z, { what, l, bpm, two, fill, g = 1 }) {
-    const R = this.R, b = 60 / bpm, h = b / 2, q = b / 4, home = line(R.S)[0].p[0].s, muk = line(R.S).find(o => o.i >= 22 && o.p).p[0].s, end = z + 16 * b; this.tal = true; if (this.sams) this.sams.push([z, what, bpm]);
+    const R = this.R, up = R.lively, th = (st, g, fast, a, e) => up ? this.groove(z, st, g, a, e) : this.theka(z, st, g, fast, e), b = 60 / bpm, h = b / 2, q = b / 4, home = line(R.S)[0].p[0].s, muk = line(R.S).find(o => o.i >= 22 && o.p).p[0].s, end = z + 16 * b; this.tal = true; if (this.sams) this.sams.push([z, what, bpm]);
     const third = room => { const w = run(R.ti), S = this.tihai(64, w.length, room), T = []; S.forEach((a, k) => { this.swift(z, q, k === 2 ? w.slice(0, -1) : w, a, .92 + k * .06); T.push(a + w.length - 1); if (k < 2) { const x = z + (a + w.length + .8) * q; this.at(x, () => this.chik(x, .26, .5)); } }); if (this.tihs) this.tihs.push(['sitar', T]); return S[0]; };
-    if (what === 'gat') { this.tune16(z, h, l, 0, 32, g); if (two) this.second(z, h, l, two); if (fill) { const a = this.tabTihai(z, q, .58, 26); this.theka(z, q, .56, 0, a); } else this.theka(z, q, .56, bpm > 100); }
-    else if (what === 'toda') { this.tune16(z, h, R.S, 0, 2, 1); this.swift(z, q, this.tan(36, home, muk, R), 8, .86); for (const k of [4, 6]) this.at(z + k * q, () => this.chik(z + k * q, .22, .5)); this.tune16(z, h, R.S, 22, 32, 1); this.theka(z, q, .5, bpm > 96); }
-    else if (what === 'tihai') { const a = third(34); this.tune16(z, h, R.S, 0, 1, 1); this.swift(z, q, this.tan(a - 6, home, run(R.ti)[0], R), 4, .88); this.theka(z, q, .5, bpm > 96, 32); this.rela(z, q, .40, 32, 37); this.tabTihai(z, q, .6, 26); }
-    else if (what === 'jhala') { const N = line(l), last = fill ? 8 : 16; N.forEach(o => { const B = o.i; if (B >= last || !o.p) return; const three = B % 4 >= 2 && !fill; for (let j = 0; j < 4; j++) { const t = z + (B + j / 4) * b + (r() - .5) * .004, k = three ? (B % 4 === 2 ? j % 3 === 0 : j === 2) : j === 0; if (k) this.at(t, () => this.pluck(t, this.one(o.p[0].s), q * 3.4, j ? .72 : .92)); else this.at(t, () => this.chik(t, j === 2 ? .22 : .16, .22)); } }); if (fill) { third(32); this.theka(z, q, .56, 1, 32); this.tabTihai(z, q, .62, 26); } else { this.theka(z, q, .56, 1, 48); this.rela(z, q, .42, 48, 64); } }
-    else { this.tune16(z, h, R.S, 0, 14, .92); third(30); this.theka(z, q, .5, bpm > 96, 32); this.tabTihai(z, q, .56, 26); }
+    if (what === 'gat') { this.tune16(z, h, l, 0, 32, g); if (two) this.second(z, h, l, two); if (fill) { const a = this.tabTihai(z, q, .58, 26); th(q, .56, 0, 0, a); if (up) this.bells(z, q, Math.ceil(a / 2) * 2, 64); } else th(q, .56, bpm > 100); }
+    else if (what === 'toda') { this.tune16(z, h, R.S, 0, 2, 1); this.swift(z, q, this.tan(36, home, muk, R), 8, .86); for (const k of [4, 6]) this.at(z + k * q, () => this.chik(z + k * q, .22, .5)); this.tune16(z, h, R.S, 22, 32, 1); th(q, .5, bpm > 96); }
+    else if (what === 'tihai') { const a = third(34); this.tune16(z, h, R.S, 0, 1, 1); this.swift(z, q, this.tan(a - 6, home, run(R.ti)[0], R), 4, .88); th(q, .5, bpm > 96, 0, 32); this.rela(z, q, .40, 32, 37); this.tabTihai(z, q, .6, 26); }
+    else if (what === 'jhala') { const N = line(l), last = fill ? 8 : 16; N.forEach(o => { const B = o.i; if (B >= last || !o.p) return; const three = B % 4 >= 2 && !fill; for (let j = 0; j < 4; j++) { const t = z + (B + j / 4) * b + (r() - .5) * .004, k = three ? (B % 4 === 2 ? j % 3 === 0 : j === 2) : j === 0; if (k) this.at(t, () => this.pluck(t, this.one(o.p[0].s), q * 3.4, j ? .72 : .92)); else this.at(t, () => this.chik(t, j === 2 ? .22 : .16, .22)); } }); if (fill) { third(32); th(q, .56, 1, 0, 32); this.tabTihai(z, q, .62, 26); } else { th(q, .56, 1, 0, 48); this.rela(z, q, .42, 48, 64); } }
+    else { this.tune16(z, h, R.S, 0, 14, .92); third(30); th(q, .5, bpm > 96, 0, 32); this.tabTihai(z, q, .56, 26); }
     return end;
   }
   second(z, st, l, k) { const N = line(l); if (k === 'santoor') { N.forEach(o => { if (!o.p) return; const t = z + o.i * st + .012; this.at(t, () => this.santoor(t, o.p[o.p.length - 1].s, o.d * st, .19, o.d > 2)); }); return; } let ph = []; const say = () => { if (ph.length) { const P = ph; this.at(z + P[0].i * st - .05, () => this.voice(k, P, z, st, this.vg(k) * .72)); } ph = []; }; for (const o of N) { if (o.k) { say(); continue; } ph.push({ ...o, f: o.f.replace('"', '') }); if (o.d > 2 || o.i + o.d >= 32 || (o.i + o.d) % 16 === 0) say(); } say(); }
@@ -192,6 +205,8 @@ export class Music {
   rest(t0, { len = 6 } = {}) { const s = line(this.R.S)[0].p[0].s; this.tal = false; if (this.sams) this.sams.push([t0, 'rest', 0]); this.at(t0, () => { this.pluck(t0, this.one(s), 3.4, .95, .5); this.bol(t0, 'Dha', .6); }); for (const [d, g] of [[.03, .26], [.7, .2], [.95, .13], [2.2, .14]]) this.at(t0 + d, () => this.chik(t0 + d, g)); this.at(t0 + 1.5, () => this.sweep(t0 + 1.5, .13, true)); this.at(t0 + 3.6, () => this.hush(t0 + 3.6)); return t0 + len; }
   // ---- the order of the evening
   program(R, n, again) {
+    // the lively ones: one phrase alone, and then the drum is in and stays in
+    if (R.lively) { const [b0, b1] = R.bpm, g = (l, x, o = {}) => ({ k: 'round', what: 'gat', l, bpm: lerp(b0, b1, x), ...o }), two = R.two; return [{ k: 'alap', l: R.op }, { k: 'entry', bpm: b0 }, g(R.S, 0), g(R.S, .1, { two }), g(R.M, .2, { fill: 1 }), g(R.A[0], .3, { two }), g(R.A[1], .4, { two, fill: 1 }), { k: 'round', what: 'toda', bpm: lerp(b0, b1, .5) }, ...((n + again) % 2 ? [g(R.M, .55, { two }), g(R.S, .6)] : [g(R.S, .6, { two })]), g(R.A[0], .75, { two }), g(R.A[1], .85, { two }), { k: 'round', what: 'tihai', bpm: b1 }, { k: 'round', what: 'jhala', l: R.jh[0], bpm: R.jb }, { k: 'round', what: 'jhala', l: R.jh[1], bpm: R.jb * 1.02 }, { k: 'round', what: 'jhala', l: R.jh[0], bpm: R.jb * 1.04, fill: 1 }, { k: 'rest', len: 3.6 }]; }
     const [b0, b1] = R.bpm, A = R.al, a = i => ({ k: 'alap', l: A[i % A.length] }), gat = (l, x, o = {}) => ({ k: 'round', what: 'gat', l, bpm: lerp(b0, b1, x), ...o }), F = [], T = R.two;
     if (again) F.push(a(n * 2 + 2 + again), { k: 'solo', l: R.fl[again % R.fl.length] }, a(n + again + 3)); else if (R.long) F.push(a(n % 2 ? 2 : 0), { k: 'solo', l: R.fl[n % R.fl.length] }, a(n % 2 ? 4 : 3)); else F.push(a(n % 2 ? 1 : 0), ...(R.jb ? R.fl.length > 1 ? [{ k: 'solo', l: R.fl[n % R.fl.length] }] : [] : [a(2)]));
     if (R.long || !R.jb || again) R.jo.slice(0, 2).forEach((l, i) => F.push({ k: 'jor', l, bpm: lerp(b0, b1, .3 + i * .6) * (R.jb ? 1.04 : 1) }));

@@ -21,8 +21,10 @@ float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec3 tm(vec2 u){ vec3 c=texture(t,u).rgb; return c/(1.+max(c.r,max(c.g,c.b))); }
 vec3 clean(vec2 u){ // smooth the stair-steps the multisampling leaves behind
   vec2 p=1./uRes; vec3 M=tm(u); float a=L(tm(u+vec2(-1,-1)*p)),b=L(tm(u+vec2(1,-1)*p)),c=L(tm(u+vec2(-1,1)*p)),d=L(tm(u+vec2(1,1)*p)),m=L(M); float lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d)));
-  if(hi-lo>max(.022,hi*.07)){ vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d)); float k=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.004)); D=clamp(D*k,-6.,6.)*p; vec3 A=.5*(tm(u+D*(1./3.-.5))+tm(u+D*(2./3.-.5))), B=A*.5+.25*(tm(u-D*.5)+tm(u+D*.5)); float l=L(B); M=(l<lo||l>hi)?A:B; }
-  return M/max(1.-max(M.r,max(M.g,M.b)),.02); }
+  if(hi-lo>max(.022,hi*.07)){ vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d)); float k=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.004)); D=clamp(D*k,-3.,3.)*p; vec3 A=.5*(tm(u+D*(1./3.-.5))+tm(u+D*(2./3.-.5))), B=A*.5+.25*(tm(u-D*.5)+tm(u+D*.5)); float l=L(B); M=(l<lo||l>hi)?A:B; }
+  else { vec3 n4=(tm(u+vec2(1,0)*p)+tm(u-vec2(1,0)*p)+tm(u+vec2(0,1)*p)+tm(u-vec2(0,1)*p))*.25; M=max(M+(M-n4)*.35,0.); }
+  { float w=L(tm(u+vec2(1.5,0)*p))+L(tm(u-vec2(1.5,0)*p))+L(tm(u+vec2(0,1.5)*p))+L(tm(u-vec2(0,1.5)*p)); float l=L(M),s=clamp((l-w*.25)*.42,-.05,.05); M*=1.+s/max(l,.06); }
+  M=min(M,.985); return M/max(1.-max(M.r,max(M.g,M.b)),.02); }
 void main(){
   vec2 c0=vUv-.5; float far=smoothstep(.60,1.02,vUv.y);
   vec3 c=clean(vUv), s=texture(soft,vUv).rgb, w=texture(wide,vUv).rgb;

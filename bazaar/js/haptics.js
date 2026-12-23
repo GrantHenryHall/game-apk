@@ -7,7 +7,7 @@ function tap() { try { if (!lab) { lab = document.createElement('label'); lab.st
 function go(p, r) { if (!H.on) return; const t = Date.now(); if (t < until && r < rank) return; const L = typeof p === 'number' ? [p] : p, len = L.reduce((a, b) => a + b, 0); until = t + len; rank = r; H.log && H.log.push(p); if (can) try { N.vibrate(p); } catch (e) { } else if (ios) { let at = 0, last = -99; L.forEach((v, i) => { if (i % 2 === 0 && at - last > 70) { last = at; setTimeout(tap, at); } at += v; }); } }
 export function buzz(name, near = 1) { const k = K[name]; if (!k || near < .25) return; go(near > .6 || typeof k[1] !== 'number' ? k[1] : Math.max(20, k[1] * near | 0), k[0]); }
 // someone is talking: one touch for each word as it appears, the first a little firmer
-export function buzzWords(n, gap, delay = 0) { const p = []; for (let i = 0; i < Math.min(n, 24); i++) p.push(i ? 21 : 34, Math.max(24, gap - 21)); p.pop(); if (delay > 0) setTimeout(() => go(p, 2), delay); else go(p, 2); }
+export function buzzWords(n, gap, delay = 0) { const p = []; for (let i = 0; i < Math.min(n, 24); i++) p.push(i ? 21 : 34, Math.max(24, Math.round(gap - 21))); p.pop(); if (delay > 0) setTimeout(() => go(p, 2), delay); else go(p, 2); }
 // a bargain closing: the ring fills, and it presses harder as it goes
 export function buzzRing(p) { go(Math.round(24 + 46 * p), 2); }
 let met = false; export function hello() { if (met) return; met = true; go([60, 70, 110], 3); }

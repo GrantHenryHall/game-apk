@@ -16,8 +16,8 @@ export const V = { pagdi: 1, turban: 2, fez: 3, topi: 4, cap: 5, hair: 6, skull:
   veil: 1, bun: 2, pot: 3, wbasket: 4, hat: 5, parasol: 6, flowers: 7, wshawl: 8, gujarati: 9, nauvari: 10, gown: 11, plait: 12 };
 export const mask = (...n) => n.reduce((m, k) => m + Math.pow(2, V[k]), 0);
 // how far the legs turn for each metre walked, for a person of scale 1 at an easy pace
-export const STRIDE = 4.5;
-export function gait(a, s, dt, k = 7) { const S0 = a.scale || 1, w = Math.min(1.1, Math.sqrt(s / (1.15 * S0))); a.walk += ((s > .04 ? w : 0) - a.walk) * (1 - Math.exp(-k * dt)); a.ph += s * dt * STRIDE / S0 / Math.max(.55, a.walk); }
+export const STRIDE = 3.5;
+export function gait(a, s, dt, k = 7) { const S0 = a.scale || 1, w = Math.min(1.1, Math.sqrt(s / (1.15 * S0))); if (!(a.walk >= 0)) a.walk = 0; if (!(Math.abs(a.ph) < 1e9)) a.ph = 0; a.walk += ((s > .04 ? w : 0) - a.walk) * (1 - Math.exp(-k * dt)); a.ph += s * dt * STRIDE / S0 / Math.max(.55, a.walk); }
 
 // ---- a small tailor. rings: [y, half width, half depth, z, x, shade, fold, half depth behind]
 const fold = (t, n, h) => .66 * Math.cos(n * t + h + .7 * Math.sin(t * 2 + h)) + .34 * Math.cos((n + 3) * t + h * 2.1);
@@ -176,16 +176,16 @@ void main(){ int part=int(aMat.x+.5), sl=int(aMat.y+.5), va=int(aMat.z+.5); vec3
   float a=0.; if(part==4) a=sin(ph)*.5*w; else if(part==5) a=-sin(ph)*.5*w; else if(part==2) a=-sin(ph+.5)*.5*w; else if(part==3) a=sin(ph+.5)*.5*w; else if(part==1) a=sin(ph*2.)*.05*w+sin(uTime*.6+sd)*.07+tk; if(part>0&&part<6){ R=rx(a); p=pv+R*(p-pv); n=R*n; } if(part==9){ R=rz(sin(uTime*2.1+sd)*.35); p=pv+R*(p-pv); n=R*n; } p.y+=abs(cos(ph))*.03*w;`
   : `
   float s=sin(ph), co=cos(ph), t=uTime+sd, a=0., b=0., inw=0., still=1.-clamp(w,0.,1.);
-  if(part==4||part==5){ float k=part==4?1.:-1.; a=k*s*.40*w; float kn=max(0.,-k*cos(ph+.35))*.72*w+.03; float q=smoothstep(uPiv[11].y+.09,uPiv[11].y-.07,p.y); vec3 kp=vec3(pv.x,uPiv[11].y,0.); R=rx(kn*q); p=kp+R*(p-kp); n=R*n; }
-  if(part==2||part==3){ float k=part==2?-1.:1.; bool lf=part==2; float fw=max(0.,-k*s); a=k*s*.27*w+sin(t*1.1)*.015+.02; b=-.20-.22*w*fw-.05*w;
+  if(part==4||part==5){ float k=part==4?1.:-1.; a=k*s*.53*w; float kn=max(0.,-k*cos(ph+.35))*.66*w+.03; float q=smoothstep(uPiv[11].y+.09,uPiv[11].y-.07,p.y); vec3 kp=vec3(pv.x,uPiv[11].y,0.); R=rx(kn*q); p=kp+R*(p-kp); n=R*n; }
+  if(part==2||part==3){ float k=part==2?-1.:1.; bool lf=part==2; float fw=max(0.,-k*s); a=k*s*.33*w+sin(t*1.1)*.015+.02; b=-.20-.22*w*fw-.05*w;
     float g=tk*(.55+.45*sin(t*1.9+k*1.4)); a-=g*(lf?.16:.42); b-=g*(lf?.45:1.05); inw=g*.35;
     if(pose==0&&!lf&&((int(iMs.x+.5)>>20)&1)==1){ a=.03; b=-.22; } if(pose==1&&lf){ a=-2.42+.03*s*w; b=-.52; } if(pose==2){ a=-.30; b=-1.12; inw=.55; } if(pose==3&&!lf){ a=-.28; b=-1.42; } if(pose==4){ a=-.55+.05*sin(t*3.2+k); b=-.85+.08*sin(t*3.2+k); inw=.35; } if(pose==5&&!lf){ a=-1.9+.25*sin(t*4.); b=-.75; } if(pose==6){ a=-2.45+k*.15+.05*s*w; b=-.45; } if(pose==7&&lf){ a=-2.6; b=-.35; } if(pose==8){ a=.40; b=0.; }
     float q=smoothstep(uPiv[10].y+.07,uPiv[10].y-.07,p.y); vec3 el=vec3(pv.x+(lf?1.:-1.)*.038,uPiv[10].y,0.); R=rx(b*q); if(pose==8) R=rz((lf?-1.:1.)*.86*q)*rx(.10*q); if(inw>0.) R=ry((lf?-1.:1.)*inw*q)*R; p=el+R*(p-el); n=R*n; }
-  if(part==6){ float q=clamp((.95-p.y)*1.25,0.,1.); float sd2=clamp(p.x*7.,-1.,1.); p.z-=s*sd2*.115*w*q*q; p.x+=co*.012*w*q; p.z-=.030*w*q; p.x+=sin(t*1.3+p.z*9.)*.004*q; p.x*=1.+.05*w*q; }
+  if(part==6){ float q=clamp((.95-p.y)*1.25,0.,1.); float sd2=clamp(p.x*7.,-1.,1.); p.z-=s*sd2*.215*w*q*q; p.z+=max(0.,-s*sd2)*.10*w*smoothstep(.75,.45,p.y)*smoothstep(.12,.4,p.y); p.y+=max(0.,sd2*co)*.045*w*q*q; p.x+=co*.026*w*q; p.z-=.030*w*q; p.x+=sin(t*1.3+p.z*9.)*.004*q; p.x*=1.+.05*w*q; }
   if(part==1){ float nod=tk*sin(t*2.6)*.055+sin(t*.5)*.025; if(pose==7) nod=-.5; mat3 H=ry(sin(t*.31)*sin(t*.17+1.)*.55*still+sin(t*1.7)*.07*tk-s*.03*w)*rx(nod); vec3 c=(p-pv)*iMs.z; p=pv+H*c; n=H*n; }
   if(part==2||part==3||part==4||part==5){ R=rx(a); p=pv+R*(p-pv); n=R*n; }
   if(part==0||part==1||part==2||part==3){ float q=smoothstep(uPiv[9].y-.05,uPiv[9].y+.35,p.y); R=ry(s*.055*w*q); p=R*p; n=R*n; }
-  if(part!=4&&part!=5&&part!=8){ mat3 L=rz(s*.016*w+sin(t*.23)*.012*still)*rx(.022*w); p=L*p; n=L*n; } p.y-=.058*w*w*s*s; p.x+=co*.010*w; if(part<4) p.y+=sin(t*1.4)*.004*still;
+  if(part!=4&&part!=5&&part!=8){ mat3 L=rz(s*.016*w+sin(t*.23)*.012*still)*rx(.022*w); p=L*p; n=L*n; } p.y-=.070*w*w*s*s; p.x+=co*.016*w; if(part<4) p.y+=sin(t*1.4)*.004*still;
   if(part==7){ p.y+=(iMs.z-1.)*.33; }`}
   p*=iMs.y; mat3 Y=ry(iPos.w); p=Y*p+iPos.xyz; n=Y*n; vN=n; vP=p; vS=aCol.a; vLp=iLp; ${depth ? '' : 'vec3 c=slot(sl); ' + (kind === 'person' ? 'if(sl==7) c=vec3(.74,.57,.36); else if(sl==6) c=vec3(.33,.19,.12); else if(sl==11) c=vec3(.52,.10,.09); else if(sl==10) c=vec3(.105,.085,.085);' : '') + ' vC=c*c;' + (kind === 'person' ? ' if(sl<3||sl==13||sl==5) vC=mix(vec3(dot(vC,vec3(.32,.54,.14))),vC,.72)*.86;' : '')} vG=${kind === 'person' ? '(sl==7)?.85:(sl==3)?.09:(sl==6)?.30:(sl==4)?.20:(sl==10)?.16:(sl==0&&(by&7)==5)?.30:.035' : '0.'}; ${kind === 'person' ? '' : 'vG=(sl==7)?.92:(sl==5||sl==0||sl==2||sl==13)?.22:(sl==10||sl==6)?.45:.12;'}
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
@@ -227,7 +227,7 @@ const BRIGHT = [MADDER, TURMERIC, TEAL, RANI, INDIGO, PLUM, KUSUM, LEAF, 0xd8b05
 // a colour someone asked for, after a season of washing
 export function dye(h) { let [R, G, B] = hex(h); const M = Math.max(R, G, B), m = Math.min(R, G, B), s = M ? (M - m) / M : 0; if (s < .22) return h; const k = Math.min(1, .62 / s), g = R * .35 + G * .5 + B * .15, V0 = M > .86 ? .86 / M : 1; [R, G, B] = [R, G, B].map(c => clamp((M - (M - c) * k) * V0 * .95 + g * .05)); return Math.round(R * 255) << 16 | Math.round(G * 255) << 8 | Math.round(B * 255); }
 export function dress(kind, r) {
-  const p = r.pick, ch = r.chance, sk = p(SKIN), base = { rig: 'man', scale: r.f(1.12, 1.24), head: r.f(.99, 1.05), grey: ch(.2) ? r.f(.5, 1) : 0, ph: r() * 6, pat: 0 }, o = (c, ...n) => ch(c) ? n : [];
+  const p = r.pick, ch = r.chance, sk = p(SKIN), base = { rig: 'man', walk: 0, scale: r.f(1.12, 1.24), head: r.f(.99, 1.05), grey: ch(.2) ? r.f(.5, 1) : 0, ph: r() * 6, pat: 0 }, o = (c, ...n) => ch(c) ? n : [];
   switch (kind) {
     case 'merchant': { const k = r(); return { ...base, front: k < .55 ? 1 : 3, c: [p([0xf2e6d0, 0xf2e6d0, 0xe6d2ac, 0xd8c4a0, 0xefe4d4, 0x3a3844, 0x6a2a30, 0x35524e, 0xb8a488]), p(WHITES), p([MADDER, MADDER, 0x843034, 0xb8432c, TURMERIC, 0xf0e4cc]), sk, p([0xf0e4d0, 0xf0e4d0, MADDER, 0xe8d8b0, LEAF])], mask: mask('pagdi', 'coat', 'dhoti', 'tache', ...o(.5, 'shawl'), ...o(.35, 'belly'), ...o(.25, 'specs'), ...o(.3, 'cane'), ...o(.45, 'rich')) }; }
     case 'marwari': return { ...base, front: 3, c: [p(WHITES), p(WHITES), p([TURMERIC, MADDER, KUSUM, RANI, 0xd8b050]), sk, 0xf0e4d0], mask: mask('turban', 'coat', 'dhoti', 'tache', ...o(.6, 'sash'), ...o(.3, 'belly'), ...o(.3, 'rich')) };
