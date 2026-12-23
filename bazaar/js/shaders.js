@@ -7,12 +7,12 @@ export const U = { // shared by reference between every material
   uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() },
   uFogDen: { value: .02 }, uMist: { value: 0 }, uRim: { value: new THREE.Color() }, uLampK: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 },
   uSM: { value: new THREE.Matrix4() }, uShadow: { value: null }, uCam: { value: new THREE.Vector3() }, uTex: { value: null },
-  uHole: { value: new THREE.Vector3(0, 0, 0) }, uHoleR: { value: new THREE.Vector2(1, 1) }, uWind: { value: 1 }, uHero: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uHole: { value: new THREE.Vector3(0, 0, 0) }, uHoleR: { value: new THREE.Vector2(1, 1) }, uWind: { value: 1 }, uFall: { value: 0 }, uCloud: { value: .1 }, uDrift: { value: new THREE.Vector2() }, uHero: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 const LAMPCOL = 'vec3(1.0,0.56,0.22)';
 
 export const LIGHT = /* glsl */`
-uniform float uTime,uFogDen,uMist,uLampK,uNight,uWet; uniform vec3 uSun,uSunCol,uSky,uGnd,uFog,uFogSun,uRim,uCam; uniform mat4 uSM; uniform vec4 uHero;
+uniform float uTime,uFogDen,uMist,uLampK,uNight,uWet,uFall,uCloud; uniform vec2 uDrift; uniform vec3 uSun,uSunCol,uSky,uGnd,uFog,uFogSun,uRim,uCam; uniform mat4 uSM; uniform vec4 uHero;
 uniform highp sampler2DShadow uShadow;
 float sunShadow(vec3 wp, vec3 N){
   vec3 p=(uSM*vec4(wp+N*.07,1.)).xyz; vec2 e=abs(p.xy-.5)*2.; float edge=max(e.x,e.y); if(edge>1.||p.z>1.) return 1.;
@@ -20,11 +20,11 @@ float sunShadow(vec3 wp, vec3 N){
   r+=texture(uShadow,p+vec3(-.6,-1.6,0.)*t); r+=texture(uShadow,p+vec3(1.6,-.6,0.)*t); r+=texture(uShadow,p+vec3(.6,1.6,0.)*t); r+=texture(uShadow,p+vec3(-1.6,.6,0.)*t); r+=texture(uShadow,p+vec3(-2.4,-1.9,0.)*t)*.5; r+=texture(uShadow,p+vec3(2.2,1.9,0.)*t)*.5; r+=texture(uShadow,p+vec3(1.8,-2.4,0.)*t)*.5; r+=texture(uShadow,p+vec3(-1.8,2.4,0.)*t)*.5; r/=6.;
   return mix(r,1.,smoothstep(.86,1.,edge));
 }
-float clouds(vec2 p){ p=p*.045+vec2(uTime*.012,uTime*.007); float a=sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9+1.)); a+=.5*sin(p.x*6.3+p.y*4.1); return smoothstep(-.9,.25,a); }
+float clouds(vec2 p){ p=p*.045+uDrift*.35; float a=sin(p.x*3.1+sin(p.y*2.3))*sin(p.y*2.7+sin(p.x*1.9+1.)); a+=.5*sin(p.x*6.3+p.y*4.1); return smoothstep(-.9,.25,a); }
 // the PS2 trick: a fake horizon reflected in anything shiny
 vec3 fakeEnv(vec3 R){ float h=smoothstep(-.12,.10,R.y); vec3 sky=mix(uFog*1.25,uSky*2.2+uSunCol*.10,smoothstep(0.,.8,R.y)); vec3 c=mix(uGnd*.35,sky,h); float s=max(dot(R,uSun),0.); return c+uSunCol*(pow(s,40.)*2.2+pow(s,6.)*.18); }
 vec3 shade(vec3 alb, vec3 N, vec3 wp, float ao, float gloss, vec3 lamp, float emis, float sh){
-  vec3 V=normalize(uCam-wp); float nl=dot(N,uSun), d=max(nl,0.); sh*=mix(.90,1.,clouds(wp.xz));
+  vec3 V=normalize(uCam-wp); float nl=dot(N,uSun), d=max(nl,0.); sh*=mix(1.-uCloud,1.,clouds(wp.xz));
   vec3 amb=mix(uGnd,uSky,N.y*.5+.5); float ao2=ao*ao*(1.6-.6*ao);
   vec3 c=alb*(uSunCol*d*sh*mix(.55,1.,ao)+amb*ao2);
   // warm bounce: sunlit ground throws colour back up into the shade
@@ -40,7 +40,7 @@ vec3 shade(vec3 alb, vec3 N, vec3 wp, float ao, float gloss, vec3 lamp, float em
 vec3 fogged(vec3 c, vec3 wp){ // clear at your feet, gold and white further up the street
   vec3 q=wp-uCam; float d=length(q); q/=d; float s=pow(max(dot(q,uSun)*.5+.5,0.),3.); vec3 col=mix(uFog,uFogSun,s);
   float f=1.-exp(-pow(max(d-43.,0.)*uFogDen,1.3)); f*=mix(1.,.80,smoothstep(0.,14.,wp.y));
-  if(uMist>.01){ vec2 m=wp.xz*vec2(.13,.075)+vec2(uTime*.030,uTime*.018); float w=sin(m.x*2.1+sin(m.y*1.7+uTime*.05)*1.3)*sin(m.y*2.6+sin(m.x*1.3)*1.6)*.5+.5; w=w*.62+.38*(sin(m.x*5.3+m.y*3.1+uTime*.06)*sin(m.y*6.1-m.x*2.2)*.5+.5); float far=smoothstep(41.,75.,d); f=1.-(1.-f)*(1.-uMist*w*w*(.16+.62*far)*exp(-max(wp.y,0.)*.17)); }
+  if(uMist>.01){ vec2 m=wp.xz*vec2(.13,.075)+uDrift; float w=sin(m.x*2.1+sin(m.y*1.7+uTime*.05)*1.3)*sin(m.y*2.6+sin(m.x*1.3)*1.6)*.5+.5; w=w*.62+.38*(sin(m.x*5.3+m.y*3.1+uTime*.06)*sin(m.y*6.1-m.x*2.2)*.5+.5); float far=smoothstep(41.,75.,d); f=1.-(1.-f)*(1.-uMist*w*w*(.16+.62*far)*exp(-max(wp.y,0.)*.17)); }
   return mix(c,col,clamp(f,0.,.94));
 }
 `;
@@ -97,7 +97,7 @@ void main(){ vec2 q=vP.xz; // a dust road that sixty years of carts, feet and mo
   float st=smoothstep(.62,.80,sin(q.x*1.7+sin(q.y*.9)*1.3+4.)*sin(q.y*.83+cos(q.x*1.1)*1.5)*.5+.5+(n3-.5)*.35); alb*=1.-st*.09;                                                                                                      // old stains: water, oil, tea
   float fleck=step(.985,fract(sin(dot(floor(q*13.),vec2(12.98,78.2)))*43758.5)); alb=mix(alb,vec3(.60,.48,.28),fleck*.28*smoothstep(.8,2.6,au+n));                                                                                   // chaff and straw
   float pud=smoothstep(.60,.74,sin(q.x*.9+sin(q.y*.43)*1.7)*sin(q.y*.37+cos(q.x*.5))*.5+.5+n*.1); float wet=clamp(uWet*(.55+pud*.45),0.,1.); vec3 N=vec3(0.,1.,0.);
-  if(uWet>.01){ vec2 c=fract(q*1.6)-.5; vec2 id=floor(q*1.6); float s=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5); float t=fract(uTime*1.3+s); float rr=length(c+vec2(s-.5,fract(s*7.)-.5)*.4); N.xz+=normalize(c+1e-4)*sin((rr-t*.42)*60.)*smoothstep(.06,.0,abs(rr-t*.42))*(1.-t)*.5*uWet; N=normalize(N);}
+  if(uFall>.01){ vec2 c=fract(q*1.6)-.5; vec2 id=floor(q*1.6); float s=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5); float t=fract(uTime*1.3+s); float rr=length(c+vec2(s-.5,fract(s*7.)-.5)*.4); N.xz+=normalize(c+1e-4)*sin((rr-t*.42)*60.)*smoothstep(.06,.0,abs(rr-t*.42))*(1.-t)*.5*uFall; N=normalize(N);}
   float sh=sunShadow(vP,vN); alb*=mix(1.,.55,wet); vec3 c=shade(alb,N,vP,vCol.a,mix(.08,.62,wet),vLamp,0.,sh);
   vec3 V=normalize(uCam-vP); vec3 R=reflect(-V,N); vec3 e=fakeEnv(R); float fr=.10+.9*pow(1.-max(dot(N,V),0.),3.); c=mix(c,c*.6+e*vCol.a*.9+vLamp*vLamp*uLampK*vec3(3.,1.5,.5),wet*fr);
   vec2 hd=(vP.xz-uHero.xy); c+=alb*uHero.w*exp(-dot(hd,hd)*.35)*vec3(1.,.72,.42);

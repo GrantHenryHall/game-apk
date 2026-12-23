@@ -10,12 +10,12 @@ export class Post {
     this.r = renderer; this.levels = 6; this.down = []; this.up = [];
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); this.quad.frustumCulled = false; this.scene.add(this.quad);
-    this.g = { uExposure: { value: 1 }, uBloom: { value: .5 }, uSoft: { value: .3 }, uShadowTint: { value: new THREE.Color() }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uSat: { value: 1.2 }, uContrast: { value: 1.2 }, uBlack: { value: .02 }, uLeak: { value: new THREE.Vector4(0, 0, 0, 0) }, uLeakPos: { value: new THREE.Vector2(1, 1) }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uTime: { value: 0 }, uFlash: { value: 0 }, uSepia: { value: 0 }, uHdr: { value: 0 }, uDark: { value: 0 } };
+    this.g = { uExposure: { value: 1 }, uBloom: { value: .5 }, uSoft: { value: .3 }, uShadowTint: { value: new THREE.Color() }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uSat: { value: 1.2 }, uContrast: { value: 1.2 }, uBlack: { value: .02 }, uLeak: { value: new THREE.Vector4(0, 0, 0, 0) }, uLeakPos: { value: new THREE.Vector2(1, 1) }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Color(0, 0, 0) }, uTime: { value: 0 }, uFlash: { value: 0 }, uSepia: { value: 0 }, uHdr: { value: 0 }, uDark: { value: 0 }, uHeat: { value: 0 }, uVeil: { value: new THREE.Vector4() }, uVeilV: { value: 0 }, uAir: { value: new THREE.Vector2() } };
     this.mPre = mat(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=min(texture(t,vUv+px*vec2(-1,-1)).rgb,14.)+min(texture(t,vUv+px*vec2(1,-1)).rgb,14.)+min(texture(t,vUv+px*vec2(-1,1)).rgb,14.)+min(texture(t,vUv+px*vec2(1,1)).rgb,14.); o=vec4(c*.25,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.mDown = mat(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture(t,vUv).rgb*4.; c+=texture(t,vUv+px*vec2(-1,-1)).rgb+texture(t,vUv+px*vec2(1,-1)).rgb+texture(t,vUv+px*vec2(-1,1)).rgb+texture(t,vUv+px*vec2(1,1)).rgb; o=vec4(c/8.,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.mUp = mat(`uniform sampler2D t,a; uniform vec2 px; uniform float k; void main(){ vec3 c=vec3(0.); c+=texture(t,vUv+px*vec2(-1,0)).rgb+texture(t,vUv+px*vec2(1,0)).rgb+texture(t,vUv+px*vec2(0,-1)).rgb+texture(t,vUv+px*vec2(0,1)).rgb; c+=2.*(texture(t,vUv+px*vec2(-.5,.5)).rgb+texture(t,vUv+px*vec2(.5,.5)).rgb+texture(t,vUv+px*vec2(.5,-.5)).rgb+texture(t,vUv+px*vec2(-.5,-.5)).rgb); o=vec4(mix(texture(a,vUv).rgb,c/12.,k),1.); }`, { t: { value: null }, a: { value: null }, px: { value: new THREE.Vector2() }, k: { value: .6 } });
     this.mFin = mat(`
-uniform sampler2D t,soft,wide; uniform float uExposure,uBloom,uSoft,uSat,uContrast,uBlack,uFade,uTime,uFlash,uSepia,uHdr,uDark; uniform vec3 uShadowTint,uHiTint,uFadeCol; uniform vec4 uLeak; uniform vec2 uLeakPos,uRes;
+uniform sampler2D t,soft,wide; uniform float uExposure,uBloom,uSoft,uSat,uContrast,uBlack,uFade,uTime,uFlash,uSepia,uHdr,uDark,uHeat,uVeilV; uniform vec3 uShadowTint,uHiTint,uFadeCol; uniform vec4 uLeak,uVeil; uniform vec2 uLeakPos,uRes,uAir;
 float L(vec3 c){ return dot(c,vec3(.2627,.678,.0593)); }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec3 tm(vec2 u){ vec3 c=texture(t,u).rgb; return c/(1.+max(c.r,max(c.g,c.b))); }
@@ -25,13 +25,17 @@ vec3 clean(vec2 u){ // smooth the stair-steps the multisampling leaves behind
   else { vec3 n4=(tm(u+vec2(1,0)*p)+tm(u-vec2(1,0)*p)+tm(u+vec2(0,1)*p)+tm(u-vec2(0,1)*p))*.25; M=max(M+(M-n4)*.35,0.); }
   { float w=L(tm(u+vec2(1.5,0)*p))+L(tm(u-vec2(1.5,0)*p))+L(tm(u+vec2(0,1.5)*p))+L(tm(u-vec2(0,1.5)*p)); float l=L(M),s=clamp((l-w*.25)*.42,-.05,.05); M*=1.+s/max(l,.06); }
   M=min(M,.985); return M/max(1.-max(M.r,max(M.g,M.b)),.02); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y); }
 void main(){
-  vec2 c0=vUv-.5; float far=smoothstep(.60,1.02,vUv.y);
-  vec3 c=clean(vUv), s=texture(soft,vUv).rgb, w=texture(wide,vUv).rgb;
+  vec2 c0=vUv-.5; float far=smoothstep(.60,1.02,vUv.y); vec2 sv=vUv;
+  if(uHeat>0.){ float a=uHeat*(.18+.82*smoothstep(.42,1.,vUv.y)); sv+=vec2(sin(vUv.y*170.-uTime*6.1+sin(vUv.x*23.+uTime*1.7)*2.),sin(vUv.y*96.-uTime*4.3+vUv.x*31.)*.6)*a*vec2(.0026,.0012); }  // air rising off a hot road
+  vec3 c=clean(sv), s=texture(soft,vUv).rgb, w=texture(wide,vUv).rgb;
     vec3 hot=max(s-.80,0.)*.95+max(w-.62,0.)*.8; c+=hot*uBloom;  // blown highlights bleed
   c=mix(c,max(c,s*.92+w*.12),uSoft);                       // diffusion filter over the lens
   c+=uLeak.rgb*uLeak.a*exp(-pow(length((vUv-uLeakPos)*vec2(.8,1.)),2.)*3.2);
   float top=(max(c.r,max(c.g,c.b))*.65+L(c)*.35)*.90; c*=uExposure;
+  if(uVeil.a>0.){ // what the air is carrying: dust in long torn streaks, or fog in slow heaps
+    vec2 p=vec2(c0.x*uRes.x/uRes.y,c0.y); float st=mix(1.,.34,uVeilV); vec2 q=vec2(p.x*st+p.y*.22*uVeilV,p.y*mix(1.,1.9,uVeilV)); float n=vn(q*3.1-uAir*vec2(1.,.16))*.5+vn(q*7.3-uAir*vec2(1.9,.2)+7.)*.3+vn(q*19.-uAir*vec2(3.4,.3)+3.)*.2; float m=smoothstep(.28,.78,n); c=mix(c,uVeil.rgb*(.72+.5*m),clamp(uVeil.a*(.30+1.15*m)*(.72+.5*vUv.y),0.,.92)); }
   vec3 x=1.-exp(-c*1.18); x=mix(x,min(c,1.),.30);           // shoulder, then let it clip
   x=pow(max(x,0.),vec3(1./2.2));
   float l=L(x); x=mix(vec3(l),x,uSat);                        // rich
