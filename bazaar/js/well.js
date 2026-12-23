@@ -7,6 +7,7 @@ import { house, plots, tiled, TILE, UPV, S3, mid, WASH, PAINT, RAGS, CLAY, matka
 import { road, gate, near } from './well-road.js';
 import { SHOP } from './well-shops.js';
 import { square, light, SPOTS, W as WELL, TREE } from './well-square.js';
+import { life } from './well-life.js';
 import { shade, coco, banana, supari, limb, pad } from './trees.js';
 import { toran, lantern } from './raj.js';
 
@@ -119,5 +120,6 @@ function* behind(k) {
 }
 export default {
   id: 'third', shops: SHOPS, box: [4, 92, -2, -232], ground: { dirt: DIRT, half: 9 },
+  life,
   *build(k) { light(k); yield* road(k); gate(k, -95.6); yield; for (const s of PLOTS) if (!s.id) { house(k, s); yield; } yield* square(k); yield* between(k); yield* behind(k); },
 };
