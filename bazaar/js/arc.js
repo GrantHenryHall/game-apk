@@ -1,9 +1,9 @@
 // The long story: what day of it this is, what has happened, who has told you what, and who has walked over to which street today.
 // It never waits for you, and it never asks you to do anything. What you hear only changes its color.
 import * as U from './util.js'; import { CAST2 } from './cast.js';
-import { MAIN } from './saga-main.js'; import { SECOND } from './saga-second.js'; import { THIRD } from './saga-third.js'; import { LEELA } from './saga-leela.js'; import { GUESTS } from './saga-guests.js';
+import { MAIN } from './saga-main.js'; import { MAIN2 } from './saga-main2.js'; import { SECOND } from './saga-second.js'; import { SECOND2 } from './saga-second2.js'; import { THIRD } from './saga-third.js'; import { LEELA } from './saga-leela.js'; import { GUESTS } from './saga-guests.js';
 import { WHERE, SCENES, NEWS, DAWNS2, HAIL, RESUME, IDLE } from './saga-days.js';
-export const SAGA = [...MAIN, ...SECOND, ...THIRD, ...LEELA, ...GUESTS]; export { IDLE, RESUME };
+export const SAGA = [...MAIN, ...MAIN2, ...SECOND, ...SECOND2, ...THIRD, ...LEELA, ...GUESTS]; export { IDLE, RESUME };
 const BY = {}; for (const v of SAGA) (BY[v.who] = BY[v.who] || []).push(v); export { BY };
 const N = 'nobody one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split(' ');
 export class Arc {
@@ -32,6 +32,7 @@ export class Arc {
   spot(e) { const mid = z => U.STREETS && U.STREETS.main ? U.STREETS.main.mid(z) : U.cx(z); if (e.at === 'dock') return { x: mid(e.dz) + e.dx, z: e.dz, yaw: e.yaw === undefined ? Math.PI : e.yaw }; const s = this.shop(e.at); if (!s) return null; const p = this.w.loc(s, e.dx === undefined ? 1.35 : e.dx, e.dz === undefined ? 2.25 : e.dz); return { x: p.x, z: p.z, yaw: s.yaw + (e.turn || 0) }; }
   // people cross the city while you are looking somewhere else
   walk(P) {
+    if (this.day() > 16 && !this.has('signed')) this.set(['signed', 'sign.late']); // it was settled without you
     const L = this.L, d = this.day(), fresh = this.last !== d || this.t++ < 4, far = p => fresh || Math.hypot(p.x - P.x, p.z - P.z) > 27; this.last = d;
     for (const id of MOVERS) {
       const e = this.where(id), h = this.here[id], key = e ? [].concat(e.at) + ':' + e.day : ''; if (h && L.keepers[id] && L.keepers[id] !== h.a && !h.a.clone) { h.a.clone = L.keepers[id]; L.keepers[id].hidden = true; }
@@ -40,6 +41,14 @@ export class Arc {
       const p = this.spot(e); if (!p || !far(p)) continue; const a = L.keepers[id] ? L.actor(id) : this.look(CAST2[id].look, U.rng([...id].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))); a.guest = id; a.walk = 0; a.ph = 0; L.place(a, p.x, p.z, p.yaw); this.here[id] = { key, a, at: e.at, own: !HOME[id] };
     }
   }
+  // somebody else has to come into it: he comes round the corner, and walks up
+  enter(id, by, P) {
+    const L = this.L, h = this.here[id]; if (h && h.gone) return null; let a = h && h.a; if (h && h.key === 'visit') return a;
+    if (!a || Math.hypot(a.x - P.x, a.z - P.z) > 16) { if (a) { L.remove(a); delete this.here[id]; } else if (!L.keepers[id] && !CAST2[id]) return null; a = L.keepers[id] ? L.actor(id) : this.look(CAST2[id].look, U.rng(id.length * 77)); a.guest = id; a.walk = 0; a.ph = 0; const dx = P.x - by.x, dz = P.z - by.z, d = Math.hypot(dx, dz) || 1; L.place(a, P.x + dx / d * 3 + (dz > 0 ? 0 : 0), P.z + (dz < -1 ? -9 : 9), 0); }
+    this.here[id] = { key: 'visit', a, at: 'visit' }; const n = Object.values(this.here).filter(q => q.key === 'visit').length, c = Math.cos(by.yaw || 0), s = Math.sin(by.yaw || 0), ox = n % 2 ? 1.5 : -1.6, oz = 1.9 + n * .1; a.to = { x: by.x + ox * c + oz * s, z: by.z - ox * s + oz * c }; a.by = by; return a;
+  }
+  // a step along the way; true when they have got there
+  come(a, dt) { const t = a.to; if (!t) return true; const dx = t.x - a.x, dz = t.z - a.z, d = Math.hypot(dx, dz); if (d < .15) { a.to = null; a.walk = 0; a.home = Math.atan2(a.by.x - a.x, a.by.z - a.z); a.yaw = a.home; return true; } const v = Math.min(d, dt * 3.1); a.x += dx / d * v; a.z += dz / d * v; a.yaw = a.home = Math.atan2(dx, dz); a.walk = 1; a.ph += v * 2.2; return d < 4.5; }
   actor(id) { const h = this.here[id], L = this.L; if (h) return h.gone ? null : h.a; return id === 'tram' ? (L.tramman ? L.tramman() : L.keepers.tram) : L.buyers[id] || L.keepers[id]; }
   // ---- for whoever sets the stage
   // what happens today, in the street, with a body: { day, place, at, who, what, lines }

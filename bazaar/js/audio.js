@@ -27,7 +27,7 @@ export class Sound {
   tick(s) { // {hour, rain, dens, z, listening, dt}
     if (!this.on || this.c.state !== 'running') return; const c = this.c, now = c.currentTime, set = (n, v) => n.a.gain.setTargetAtTime(v, now, .6), day = !s.night, W = s.sky || {}, bz = s.dens * (1 - s.rain * .5) * (W.name === 'fog' ? .5 : W.name === 'heat' ? .7 : 1);
     this.crowd.forEach((b, i) => { const w = .55 + .45 * Math.sin(now * (.7 + i * .43) + i * 2) * Math.sin(now * (1.9 + i * .7)); b.a.gain.setTargetAtTime(bz * [.085, .06, .022][i] * (.5 + w * .7), now, .12); b.b.frequency.setTargetAtTime([340, 620, 1150][i] * (1 + .14 * Math.sin(now * (2.3 + i))), now, .1); }); const sea = clamp(1 - -s.z / 34); set(this.sea, sea * (.12 + .06 * Math.sin(now * .7))); set(this.rainB, s.rain * .05); set(this.rainL, s.rain * .10); { const w = W.dust ? .17 : W.gust ? .13 : W.bolt ? .10 : W.heat ? .004 : .012; this.wind.a.gain.setTargetAtTime(w * (.62 + .38 * Math.sin(now * .43) * Math.sin(now * 1.13 + 1)) , now, .5); this.wind.b.frequency.setTargetAtTime(W.dust ? 420 + 190 * Math.sin(now * .61) : 260 + (W.gust ? 160 : 60) * Math.sin(now * .5), now, .6); }
-    this.band.tick(now, s.night ? 21 : s.hour, s.rain, (s.listening ? .62 : 1) * (W.bolt ? .8 : 1));
+    this.band.tick(now, s.night ? 21 : s.hour, s.rain, (s.listening ? .62 : 1) * (W.bolt ? .8 : 1), s.place);
     if (day && s.rain < .3 && !W.dust && !W.heat && r() < s.dt * (s.hour < 8 ? .5 : .12)) { const t = now, f = r.f(1700, 2900), g = .012; for (let i = 0; i < r.i(2, 5); i++) this.tone(t + i * .11, f * r.f(.9, 1.2), .09, g, 'sine', this.fx, .01, f * r.f(.8, 1.4), .4); }
   }
   // ---- one-shot sounds; x,z relative to the listener
