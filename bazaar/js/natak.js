@@ -55,7 +55,7 @@ const GROUND = DIRT + /* glsl */`{ float st=(1.-smoothstep(5.2,6.6,abs(u)))*smoo
 function* walls(k) {
   const r = rng(888); let n = 0; for (const [i, s] of PLAN.entries()) {
     const q = PLAN[i - 1], open = !q || q.side !== s.side || q.gap || s.z0 < ROAD.z - 5 && q.z0 > ROAD.z; if (!open || s.id === 'edward' || s.id === 'natak' || s.id === 'circus') continue; const zc = s.z0 - s.w / 2, a = Math.atan(S2.slope(zc)), h = k.shops[s.id] || FILL[i], p = k.pen(s.z0, h.x); if (!h) continue;
-    p.move(h.x, 0, h.z).ry(h.yaw).lean(LEAN).move(-s.side * (s.w / 2 + .05), 0, -3.4).ry(-s.side * PI / 2); bills(p, -2.9, 2.9, .5, 2.5, .02, r); p.push().move(0, 4.6, .02); const [b, c] = [[TURQ, RED], [GOLD, TURQ], [ROSE, GOLD], [RED, TURQ]][n++ % 4]; face(p, 2.7, { w: 1.9, h: 1.42, back: b, sari: c, rays: b === GOLD ? CREAM : GOLD, e: .16 }); frame(p, 5.1, 3.85); p.pop(); yield;
+    p.move(h.x, 0, h.z).ry(h.yaw).lean(LEAN).move(s.side * (s.w / 2 + .05), 0, -3.4).ry(s.side * PI / 2); bills(p, -2.9, 2.9, .5, 2.5, .02, r); p.push().move(0, 4.6, .02); const [b, c] = [[TURQ, RED], [GOLD, TURQ], [ROSE, GOLD], [RED, TURQ]][n++ % 4]; face(p, 2.7, { w: 1.9, h: 1.42, back: b, sari: c, rays: b === GOLD ? CREAM : GOLD, e: .16 }); frame(p, 5.1, 3.85); p.pop(); yield;
   }
 }
 const FILL = [];
