@@ -29,6 +29,7 @@ export const css = (h, a = 1) => `rgba(${h >> 16 & 255},${h >> 8 & 255},${h & 25
 export const LEN = 198;
 export const HALF = 4.25;    // facade line
 export const WALK = 2.7;    // where a person can walk
+export const wide = z => WALK + 1.8 * smooth(-8.2, -5.2, z); // and further to either side, down at the water
 export const CROSS = [-84, -93.5]; // the tram crossing
 export const cx = z => 3.0 * Math.sin(z * 0.037 + 0.4) + 1.3 * Math.sin(z * 0.081 + 1.0) - 2.2;
 export const slope = z => (cx(z + 0.1) - cx(z - 0.1)) / 0.2;

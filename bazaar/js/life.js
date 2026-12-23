@@ -3,7 +3,9 @@ import { rng, TAU, PI, lerp, clamp, smooth, damp, dampAngle, cx, slope, LEN, HAL
 import { dress, dye, mask, gait, V } from './people.js';
 const has = (a, k) => Math.floor((a.mask || 0) / Math.pow(2, V[k])) % 2;
 import { bullockCart, victoria, tram } from './vehicles.js';
-import { CAST, BUYERS } from './stories.js';
+import { CAST, BUYERS } from './stories.js'; import { DOCKLOOK, LANELOOK } from './circles.js';
+// who stands where on the quay: [from the middle, z]
+const QUAY = { lobo: [-3.9, -5.7], gomes: [3.7, -5.9], okada: [-4.3, -2.9], delacourt: [3.8, -2.6], irina: [-4.4, -.2], whitlock: [4.1, .4], suleiman: [-3.1, 2.9], halvorsen: [2.8, 3.1] };
 import { SHOPS } from './shops.js';
 
 const HATS = ['pagdi', 'turban', 'fez', 'topi', 'cap', 'hair', 'skull', 'parsi', 'boater', 'pheta'];
@@ -29,7 +31,10 @@ export class Life {
     { const s = world.shops.broker, p = world.loc(s, 2.2, 1.0), a = look(['merchant', { c: [0x7a8a6a, 0xfffaf0, 0x2a7a50, 0xd6a47e], grey: .9, specs: 1, belly: 0 }], r); Object.assign(a, { x: p.x, z: p.z, y: .55, yaw: s.yaw, home: s.yaw, rig: 'sit', keeper: 'broker2' }); this.keepers.broker2 = a; this.list.push(a); }
     for (const p of world.people) { const a = look([p.kind === 'man' ? r.pick(['plain', 'merchant', 'clerk']) : p.kind === 'child' ? r.pick(['boy', 'girl']) : 'woman', {}], r); Object.assign(a, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, home: p.yaw, idle: 1, pose: r.chance(.4) ? 2 : a.rig === 'man' && !a.child && r.chance(.4) ? 8 : 0 }); if (a.pose === 8 && has(a, 'cane')) a.pose = 0; this.list.push(a); }
     // those who buy
-    this.buyers = {}; for (const id in BUYERS) { const b = BUYERS[id]; let a; if (b.keeper) a = this.keepers[b.at]; else { a = look(b.look, r); const s = world.shops[b.at], p = world.loc(s, b.x, 2.05); Object.assign(a, { x: p.x, z: p.z, yaw: s.yaw, home: s.yaw }); this.list.push(a); this.solid.push(a); } a.buyer = id; this.buyers[id] = a; }
+    this.buyers = {}; for (const id in BUYERS) { const b = BUYERS[id]; if (b.at === 'lane') continue; let a; if (b.at === 'dock') a = this.quayman(id, b.look, r); else if (b.keeper) a = this.keepers[b.at]; else { a = look(b.look, r); const s = world.shops[b.at], p = world.loc(s, b.x, 2.05); Object.assign(a, { x: p.x, z: p.z, yaw: s.yaw, home: s.yaw }); this.list.push(a); this.solid.push(a); } a.buyer = id; this.buyers[id] = a; }
+    for (const id in DOCKLOOK) this.keepers[id] = this.quayman(id, DOCKLOOK[id], r);
+    { const z = CROSS[1] - 1.3, a = this.carman = look(LANELOOK.tram, r); Object.assign(a, { x: cx(z) + 3.3, z, y: 0, yaw: -PI / 2 + .5, home: -PI / 2 + .5 }); this.list.push(a); this.solid.push(a); }
+    { const a = this.himself = look(LANELOOK.old, r); Object.assign(a, { hidden: true, busy: true, walk: 0, ph: 0 }); this.list.push(a); this.ht = 34; }
     // carts and carriages
     this.veh = []; const V1 = (v, beasts, o) => { v.beasts = beasts.map(([rig, x, z, c, sc]) => { const a = { rig, c, ox: x, oz: z, x: 0, z: 0, yaw: 0, ph: r() * 6, scale: sc || 1 }; this.list.push(a); return a; }); v.riders = (o.riders || []).map(([k, x, y, z, pose]) => { const a = look(k, r); Object.assign(a, { rig: a.rig === 'woman' ? 'woman' : 'sit', ox: x, oy: y, oz: z, pose: pose || 0 }); if (a.rig === 'sit') a.mask -= a.mask % 2; this.list.push(a); return a; }); Object.assign(v, o, { wait: 0 }); this.veh.push(v); return v; };
     V1(bullockCart(group, casters), [['bull', -.42, 1.5, [0xf8f0e0, 0, 0x18988a, 0]], ['bull', .42, 1.5, [0xe8d4b8, 0, 0xd83a2c, 0]]], { off: -.95, dir: 1, speed: .62, len: [-2.7, 2.5], riders: [[['plain', { hat: 'turban', c: [0xf4ecd8, 0xf0e4cc, 0xf0a010, 0xd2a07a] }], 0, 1.02, -.36]], bz: -20 });
@@ -39,6 +44,22 @@ export class Life {
     this.cow = { rig: 'bull', c: [0xf4e0c8, 0, 0xe8a030, 0], x: cx(-46.5) + .5, z: -46.5, yaw: 1.9, scale: .92, ph: 0, walk: 0, tz: -46.5, t: 20 }; this.list.push(this.cow); this.goats = [[-134, 1.9, 0xf0e4d0], [-135, 2.2, 0x6a4a38], [-29.5, -2.1, 0xc8a078]].map(([z, x, c], i) => { const a = { rig: 'goat', c: [c, 0, 0, 0], x: cx(z) + x, z, yaw: i * 2, scale: i === 1 ? .75 : 1, ph: 0, walk: 0, hz: z, hx: x, t: i * 3 }; this.list.push(a); return a; });
     this.cat = { rig: 'cat', c: [0xf08a28, 0, 0, 0], x: 0, z: 0, yaw: 0, scale: 1.35, ph: 0, walk: 0, spot: -1, t: 0, follow: 0 }; this.list.push(this.cat); this.moveCat(true);
     this.birds(r); this.N = Math.round(26 * quality); this.procession = null; this.extras = [];
+  }
+  quayman(id, k, r) { const [dx, z] = QUAY[id], a = look(k, r), yaw = dx < 0 ? PI / 2 - .3 : -PI / 2 + .3; Object.assign(a, { x: cx(z) + dx, z, y: 0, yaw, home: yaw }); this.list.push(a); this.solid.push(a); return a; }
+  tramman() { return this.away ? this.carman2 : this.carman; }
+  // the people of the lane where the minutes went
+  openLane() {
+    const Q = this.w.lane, r = rng(39), put = (id, x, y, z, yaw, k, o) => { const a = look(k, r); Object.assign(a, { x, y, z, yaw, home: yaw }, o); this.list.push(a); return a; };
+    for (const id in Q.shops) { const s = Q.shops[id], n = id === 'clock' ? 'clock39' : id, q = s.keeper; this.keepers[n] = put(n, q.x, q.y || 0, q.z, q.yaw === undefined ? s.yaw : q.yaw, LANELOOK[id]); }
+    { const e = Q.end; this.keepers.old = put('old', cx(e.z + 2.6) - 1.7, 0, e.z + 2.6, .5, LANELOOK.old, {}); this.solid.push(this.keepers.old); }
+    { const t = Q.stop; this.carman2 = put('tram', cx(t.z) + 2.5, 0, t.z - .4, -PI / 2, LANELOOK.tram); this.solid.push(this.carman2); }
+    (Q.idle || []).forEach((q, i) => { const a = look([['woman', 'boy', 'plain', 'girl', 'merchant', 'parsi'][i % 6], {}], r); Object.assign(a, { x: q.x, y: q.y || 0, z: q.z, yaw: q.yaw, home: q.yaw, idle: 1, pose: i % 3 === 0 ? 2 : 0 }); this.list.push(a); });
+  }
+  // an old man, bareheaded, always some way ahead; when you come up to where he was, there is only a little chalk in the air
+  himselfTick(dt, P, night) {
+    const a = this.himself; if (a.hidden) { this.ht -= dt; if (this.ht > 0 || this.away || P.walk < .4 || P.z > -14 || P.z < -LEN + 46) return; a.z = P.z - 27; a.side = this.r.chance(.5) ? 2.1 : -2.1; a.x = cx(a.z) + a.side; a.hidden = false; a.yaw = PI; a.lt = 0; return; }
+    a.lt += dt; const v = a.lt > 5 && a.lt < 7.5 ? 0 : 1.05; a.z -= v * dt; a.x = cx(a.z) + a.side; a.yaw = dampAngle(a.yaw, v ? PI : 0, 3, dt); gait(a, v, dt, 6); a.pose = 0;
+    if (Math.hypot(a.x - P.x, a.z - P.z) < 12.5 || a.lt > 26 || this.away) { a.hidden = true; this.ht = this.r.f(70, 130); for (let i = 0; i < 16; i++) this.fx.puff(a.x + this.r.f(-.3, .3), .2 + i * .09, a.z + this.r.f(-.2, .2), { c: [.95, .95, 1], al: .3, l: 2.2, s: .14 }); }
   }
   // ---- pigeons ----------------------------------------------------------------------------------------
   birds(r) {
@@ -105,7 +126,7 @@ export class Life {
   remove(a) { for (const L of [this.list, this.solid]) { const i = L.indexOf(a); if (i >= 0) L.splice(i, 1); } if (a.clone) a.clone.hidden = false; }
   // ---- each frame ------------------------------------------------------------------------------------------------
   update(dt, P, hour, night, wet) {
-    this.t += dt; this.night = night; this.walkersTick(dt, P, hour, wet); this.vehTick(dt, P, hour); this.tramTick(dt, P, hour); this.processionTick(dt, P); for (const f of this.flocks) if (Math.abs(f.z - P.z) < 55) this.flockTick(f, dt, P, night);
+    this.t += dt; this.night = night; this.walkersTick(dt, P, hour, wet); this.himselfTick(dt, P, night); if (this.away !== this.was) { this.was = this.away; const h = !!this.away; for (const v of this.veh) { v.g.visible = !h; for (const a of v.beasts.concat(v.riders)) a.hidden = h; } if (h) { this.tram.on = false; this.tram.g.visible = false; for (const a of this.tram.riders) a.hidden = true; } } if (!this.away) { this.vehTick(dt, P, hour); this.tramTick(dt, P, hour); } this.processionTick(dt, P); for (const f of this.flocks) if (Math.abs(f.z - P.z) < 55) this.flockTick(f, dt, P, night);
     for (const a of this.list) if (a.home !== undefined && !a.say && !a.busy) { const d = Math.hypot(P.x - a.x, P.z - a.z); const want = d < 2.6 && !a.idle ? Math.atan2(P.x - a.x, P.z - a.z) : a.home; let df = (want - a.home) % TAU; if (df > PI) df -= TAU; if (df < -PI) df += TAU; a.yaw = dampAngle(a.yaw, a.home + clamp(df, -1, 1) * (a.rig === 'sit' ? .5 : .9), 3, dt); a.talk = damp(a.talk || 0, 0, 5, dt); }
     { const c = this.cow; c.t -= dt; if (c.t < 0) { c.t = this.r.f(18, 40); c.tz = -46.5 + this.r.f(-5, 5); c.tx = this.r.f(-.9, .9); } const dz = c.tz - c.z, dx = cx(c.tz) + (c.tx || .5) - c.x, d = Math.hypot(dx, dz), pd = Math.hypot(P.x - c.x, P.z - c.z); const v = d > .15 && pd > 1.3 ? .42 : 0; if (v) { c.x += dx / d * v * dt; c.z += dz / d * v * dt; c.yaw = dampAngle(c.yaw, Math.atan2(dx, dz), 1.6, dt); } c.walk = damp(c.walk, v ? .6 : 0, 4, dt); c.ph += v * dt * 5; }
     for (const g of this.goats) { g.t -= dt; if (g.t < 0) { g.t = this.r.f(3, 9); g.tx = g.hx + this.r.f(-.5, .5); g.tz = g.hz + this.r.f(-1.6, 1.6); } if (g.tz !== undefined) { const dx = cx(g.tz) + g.tx - g.x, dz = g.tz - g.z, d = Math.hypot(dx, dz), v = d > .1 ? .8 : 0; if (v) { g.x += dx / d * v * dt; g.z += dz / d * v * dt; g.yaw = dampAngle(g.yaw, Math.atan2(dx, dz), 6, dt); } g.walk = damp(g.walk, v ? 1 : 0, 6, dt); g.ph += v * dt * 9; } }

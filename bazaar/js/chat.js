@@ -1,17 +1,17 @@
 // Standing beside someone who has a good deal to say. They begin as you come near; if you stop, they go on.
 // Where each of them had got to is remembered, from one day to the next.
-import { TALKS, AGAIN } from './talks.js'; import { LONG } from './long.js';
-const ALL = {}; for (const id in TALKS) ALL[id] = LONG[id] ? [TALKS[id][0], LONG[id], ...TALKS[id].slice(1)] : TALKS[id]; // a few words first, then the long one
+import { TALKS, AGAIN } from './talks.js'; import { LONG } from './long.js'; import { CIRCLE, DOCK, LANETALK } from './circles.js';
+const ALL = { ...DOCK, ...LANETALK }; for (const id in TALKS) ALL[id] = [TALKS[id][0], ...(CIRCLE[id] || []), LONG[id], ...TALKS[id].slice(1)].filter(Boolean); // a few words first, then the long ones
 import { rng } from './util.js';
 // long thoughts are said a breath at a time
 const breathe = t => { const S = t.match(/[^.?!]+[.?!]+\s*/g) || [t], out = []; let b = ''; for (const s of S) { if (b && (b + s).length > 96) { out.push(b.trim()); b = ''; } b += s; } if (b.trim()) out.push(b.trim()); return out; };
 export class Chat {
   constructor(o) { Object.assign(this, o); this.r = rng(Date.now() & 0xffff); this.cur = null; this.t = 0; this.gap = 2; this.rest = {}; this.li = 0; this.n = 0; }
-  who() { const L = this.L, A = []; for (const id in TALKS) { const a = L.buyers[id] || L.keepers[id]; if (a && !a.hidden && !a.busy) A.push([id, a]); } return A; }
+  who() { const L = this.L, A = []; for (const id in ALL) { const a = id === 'tram' ? L.tramman() : L.buyers[id] || L.keepers[id]; if (a && !a.hidden && !a.busy) A.push([id, a]); } return A; }
   lines(id) { const T = ALL[id], c = T[((this.s.talk || {})[id] || 0) % T.length], out = []; for (const l of c) { const me = l[0] === '>'; for (const b of breathe(me ? l.slice(1) : l)) out.push([me ? 1 : 0, b]); } return out; }
   drop() { const c = this.cur; if (c) { c.a.say = 0; this.T.hush('chat0'); this.T.hush('chat1'); this.P.say = 0; } this.cur = null; }
   update(dt, still, blocked) { // blocked: a bargain is being struck, or somebody else has the floor
-    this.now = (this.now || 0) + dt; this.gap -= dt; const P = this.P, c = this.cur, s = this.s; s.talk = s.talk || {}; s.told = s.told || {};
+    this.now = (this.now || 0) + dt; this.gap -= dt; const P = this.P, c = this.cur, s = this.s; if (!s.talk || s.tv !== 2) { const o = s.talk || {}; for (const k in o) o[k] = Math.min(1, o[k]); s.talk = o; s.told = {}; s.tv = 2; } s.told = s.told || {};
     if (c) {
       const d = Math.hypot(c.a.x - P.x, c.a.z - P.z); if (d > 9.5 || c.a.hidden) { s.told[c.id] = Math.max(0, c.i); this.rest[c.id] = this.now + 6; this.gap = 1.6; this.drop(); return false; }
       if (blocked) { if (c.i >= 0 && this.said) { c.i--; this.T.hush('chat0'); this.T.hush('chat1'); this.said = false; c.a.say = 0; } this.t = .5; return true; }
