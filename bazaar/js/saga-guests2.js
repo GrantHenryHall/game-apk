@@ -2,7 +2,7 @@
 import { read } from './saga-read.js';
 export const GUESTS2 = read(`
 @moti
-# moti.2 | day 12 | to 14 | sets moti.back | call Brother! Do not run away, I have not got a mother today.
+# moti.2 | day 12 | to 14 | after moti.met | sets moti.back | call Brother! Do not run away, I have not got a mother today.
 Look at this face. You did not think you would see it again. I did not think so either.
 [loan.yes] Hold out your hand. One, two, three, four, five. It is Thursday, or it is whatever it is. I had said Monday. I was on the platform on Monday, I had it in my fist, and I thought, he does not expect it. I went and had a glass of something. And I sat there, and do you know, I could not taste it!
 [loan.no] You did not give me anything. I am not complaining. I went without a ticket, I lay down underneath the seat with a crate of ducks. I have come here to tell you something, because you said that you were sorry about my mother, and you looked as if you were.
@@ -17,7 +17,7 @@ She was sitting up in bed shelling peas. She said, who is that? Have you got thi
 So now I do not know what to do. I am forty-four, I have only got the one trade. I tried it yesterday, on a clergyman, I had it all, the shawl was perfect. And I found that I had told him he should write to his mother.
 You do not know of anyone who wants a person with a good voice and no shame?
 
-# moti.3 | day 18 | sets moti.work | call This way for Aden, Marseilles, and London! Oh, it is you. I am honest. Look at my cap.
+# moti.3 | day 18 | after moti.met | sets moti.work | call This way for Aden, Marseilles, and London! Oh, it is you. I am honest. Look at my cap.
 I have got a cap! It says, Inquiries. That Mr. Pym has gone off to sea, and somebody has to sit at the desk. It was the one with the shoes who told him about me. He said, there is a man who can make anybody believe in a place.
 >And do you sell many?
 I have not lied once! I only tell them what it says on the wall. There was a woman here with two boys, she is going to her husband in Mombasa. She was as gray as a dishcloth, she says, is it rough? Well, you know what I would have said. I would have had dolphins. I looked at that woman, and I thought, Motilal. She has had it from everybody already that it is not rough. I said, madam, it is horrible, you will be sick for three days, and so will they. And on the fourth morning you will get up and you will be so hungry that you could eat the rope. I had that from a sailor.
@@ -38,7 +38,7 @@ Until I have finished. And there is another matter. I am to be, it appears that 
 >What did you say?
 I said yes. It seemed the simplest. I put my foot in the tea things. I do not know whether you have ever seen a person come into a room, and known immediately that you were in her way. I have it at stations. One learns to stand up against the wall. She is a remarkable person, I believe that she is cleverer than the Deputy Accountant. I thought, it will be all right, I shall be out a great deal, she need hardly notice. And then I thought, is that what it is supposed to be like? But there was nobody whom one could ask. Forgive me. I do not know why I am telling you this. You have a way of standing there.
 
-# jasu.2 | day 11 | sets jasu.free | call Mr. Shah! Forgive me for shouting. I have been turned down!
+# jasu.2 | day 11 | to 11 | sets jasu.free | call Mr. Shah! Forgive me for shouting. I have been turned down!
 Unanimously! Seventy-two to nothing! I have never been so happy. May I sit on this? Is it anybody's?
 >I had heard something of it.
 She showed me the slate. It had been ruled so well! I looked at that empty column, and do you know, I had a feeling as if somebody had opened a window in the back of my collar. She said, I am so sorry, Mr. Vakil. I said, please, madam, do not mention it, it is the first time that I have ever been consulted. I voted! And then I had to go and tell my mother. I went to the telegraph, I put, regret wedding cancelled, all well. It came to eight words. And I looked at that, and I crossed out regret.
@@ -106,7 +106,7 @@ It took me three goes. It is in the hands, you do not forget it. I got a piece t
 So now I have got to put it all in. I have been at it since the morning, I have used up the pencil. Ten o'clock, constable entered the premises. And then I do not know how to go on. How do you spell, astonished?
 
 @mehta
-# mehta.1 | day 4 | to 9 | sets mehta.met | call Good morning. I am only looking. I have got quite enough pots.
+# mehta.1 | day 4 | to 5 | sets mehta.met | call Good morning. I am only looking. I have got quite enough pots.
 I do not need one. I have nineteen. I come in here for the noise. My house is very quiet in the daytime, she is out at that school from seven.
 >You are Miss Mehta's father.
 Kantilal. You have met her? She will have corrected you. She does it to everybody. She did it to a Commissioner. When she was four, I came home and I said, I have walked a hundred miles today. She went and got the string. She was such a good. She used to sit outside the door when her brother had his lesson, I would come along the passage, and there would be this little back. And I thought, that is a pity, there is a draft. So I had a curtain put up. I believed that I was being kind. I never thought of opening the door.
@@ -212,7 +212,7 @@ I grafted mangoes! Did he not tell you? You take a bit of a good one, and you ti
 I had it written out. The first year. I signed it, and I thought, she will open that, and there will be my name, and she will have to have it in the house. With a child there. It would be like sending somebody a snake. So I put, the Relief Fund. I thought that sounded like a lot of gentlemen round a table. I was proud of that.
 I went to see where it was. I ought to tell you. There is a headland, you can see right out. I went up there to look for it, I thought that there would be something. And there is just the sea, going up and down. I went up every month. I used to shout at it. And one day there was a woman cutting grass, and she said, uncle, who are you talking to? And I told her, I am the manager. I am waiting for them to finish.
 She gave me half of her onion.
-Do you know that there is a pencil in this bowl? No, there was. It is all shavings. It is a funny place to keep them. It is a rather nice blue.
+There was a bit of pencil lead at the bottom of this bowl. It is a funny place to keep one. It is a rather nice blue.
 
 # vithal.4 | day 17 | to 24 | at natak, you | sets vithal.doors | call I have been hit with a pot of cream. It was wonderful. Sit down.
 Can you smell it? It is attar of rose. It went right into the ear. I have not been so happy since I was thirty-five.

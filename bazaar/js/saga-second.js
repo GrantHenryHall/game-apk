@@ -2,7 +2,7 @@
 import { read } from './saga-read.js';
 export const SECOND = read(`
 @edward
-# edward.1 | day 1 | sets edward.met | call You, with the shoulders! Have you got a steady hand?
+# edward.1 | day 1 | to 14 | sets edward.met | call You, with the shoulders! Have you got a steady hand?
 Hold this. Do not drop it, do not sniff it, and if it gets warm, throw it at the wall and run. That is two hundred feet of a man falling off a train.
 >What are you doing to him?
 I am mending him. He broke last night, just at the jump. They all broke out shouting. I had to stand up on a box and tell them that he lives. Glue. No, the small one.
@@ -20,7 +20,7 @@ Listen, how old are you? When I was nineteen, they showed one in a tent on the m
 Then I would sooner not know, would I? There. He is mended. He will go through that place now with a little hop.
 
 @natak
-# natak.1 | day 1 | sets closing | call You may come in as far as the lamp.
+# natak.1 | day 1 | to 11 | sets closing | call You may come in as far as the lamp.
 She does not receive before noon.
 >I beg your pardon. Who does not?
 She. I am only the person who gets her tea. You may stand there. Do not look at the hands, they are not done, look at the chair.
@@ -40,7 +40,7 @@ It takes four men to work that lotus. One of them has been with it since he was 
 What a horrible idea. Who are you? No, do not tell me, tell me tomorrow, I must have something to come down for.
 
 @hoarding
-# hoarding.1 | day 1 | sets hoarding.met | call Hey! Down there! Is her nose straight?
+# hoarding.1 | day 1 | to 10 | sets hoarding.met | call Hey! Down there! Is her nose straight?
 Hey! You! Is her nose straight?
 >From here it is only a wall.
 Go back! Further! Go back until you hit something. Now?
@@ -60,7 +60,7 @@ How does she look?
 I am not here. You have seen nobody. I went for turpentine.
 
 @costume
-# costume.1 | day 1 | sets costume.met | call Do not step on the king.
+# costume.1 | day 1 | to 11 | sets costume.met | call Do not step on the king.
 Mind. You are treading on the king.
 >I am sorry. I took it for a carpet.
 He is that too, on Thursdays. Hold out your arms. No, straight. Mm. Zubeida, he has the shoulders for the Moghul, get me the. Not that one. The maroon.
@@ -74,7 +74,7 @@ The actor has hired it. He has to give it back by midnight, so he had better be 
 I have three opinions. The eldest wants to put in zips. It is a thing with teeth, it is American, a man showed it to us, you pull and it shuts. I told her, a king does not go zip. And what is a woman to do in the last act, when somebody has to tear his robe from grief? Do you want him to unfasten it? Turn round. Mm. No. I thought so. You are not a king at all. You are the one who comes on in the third act, and tells him what it cost.
 
 @tache
-# tache.1 | day 1 | sets tache.met | call Psst. Sir. A word about your lip.
+# tache.1 | day 1 | to 15 | sets tache.met | call Psst. Sir. A word about your lip.
 Come in, come in, shut that, there is a wind. Between the two of us. How long have you had it?
 >Had what?
 The mustache, sir! God forbid that I should say anything. It's a good beginning. It's honest. But you're a man of business, you're going up against fellows with whiskers out to here, and what they see is, forgive me, a boy who has been drinking milk.
@@ -90,7 +90,7 @@ I do! I do, when I go to my wife's people. She was married to me for two years b
 It was terrible! I lie there at night. I think, what else does she know? Now, I've got something here that would be just the thing for you, it's not a big step, it's what I call the Junior Partner. No? It doesn't matter. Tell nobody what I've told you. I've told almost nobody. I have told the barber, and the man with the milk.
 
 @magic
-# magic.1 | day 2 | sets magic.met | call Senhor. You have dropped something. Behind your ear.
+# magic.1 | day 2 | to 11 | sets magic.met | call Senhor. You have dropped something. Behind your ear.
 You will permit me? There. One anna. You should be more careful where you keep your money.
 >It is your anna, I think.
 It is nobody's anna. It has been behind the ears of two governors and a bishop. Professor Alvares, of Margao, Lisbon and the Empire Theater. I have not been to Lisbon. Choose a card, please. Do not show it to me. Look very hard at it.
@@ -108,7 +108,7 @@ Everybody asks me that, and I tell them that it was the bowl of fire. Would you 
 You are doing it again. You are looking at the other hand. I once made something disappear, senhor. Not up the sleeve. I mean that it went. I did it in front of five or six people, in a shipping office, for a joke, and they were kind enough to clap. Take a card. Any card. They are all of them queens, I have mixed up the packs.
 
 @rockets
-# rockets.1 | day 2 | sets rockets.met | call DON'T STRIKE ANYTHING! What do you want?
+# rockets.1 | day 2 | to 5 | sets rockets.met | call DON'T STRIKE ANYTHING! What do you want?
 DON'T STRIKE ANYTHING! Oh. You're not smoking. Sorry. I shout. My father is deaf as a post, and I've been shouting since I was twelve, I shout at the milkman.
 >I do not mind it.
 You will. What do you want, a wedding or a funeral? We do both. We do victories, we've got a crate of those left over from the war, they've gone damp. Don't lean on that, it's an elephant. Well, it will be. It goes off from the tail.
@@ -124,7 +124,7 @@ Because it's the only one that. You'll laugh. There's red up there, and there's 
 Tuesday last I had something, about as long as a sneeze. Then the bucket went. Do you sell copper? No. You'd better go out by the back, there's an inspector who comes on a Thursday, he counts the customers.
 
 @drums
-# drums.1 | day 2 | sets drums.met | call Wait. Walk that again, please.
+# drums.1 | day 2 | to 5 | sets drums.met | call Wait. Walk that again, please.
 Again, please. From the door.
 >I beg your pardon?
 You came in, and you stopped, and there was one step more. After you had stopped. I would like to hear it again.
@@ -142,7 +142,7 @@ I remember what I hear. I have forgotten my wedding, I am told that it was a suc
 It is good. It is dreadfully good. I have been forty years at this, and he has been two, and he sits there and he plays on a bucket. Do not tell him that I said so. He would stop scraping.
 
 @circus
-# circus.1 | day 1 | sets tara.met | call What are you staring at? It's only a rope.
+# circus.1 | day 1 | to 2 | sets tara.met | call What are you staring at? It's only a rope.
 What? It's a rope. It goes from here to there. I walk on it.
 >I was looking at how it is fastened.
 Oh. That's all right, then. It's the first thing I look at. Everybody else says, aren't you frightened, and is that your real hair. It's a wire, really. It's as thick as my thumb, and I do the knots myself, I don't let anybody touch the knots. Have you got anything to eat?
@@ -158,7 +158,7 @@ She bit me. That scar. I'll tell you something, though. There's a place, a bit p
 I thought so. You can come and watch, if you like. Don't clap in the middle. They always clap in the middle, and I want to go down there and hit them.
 
 @damoo
-# damoo.1 | day 1 | sets damoo.met | call STEP IN, sir! You stand before the GREAT DAMOO!
+# damoo.1 | day 1 | to 2 | sets damoo.met | call STEP IN, sir! You stand before the GREAT DAMOO!
 STEP IN! You stand, sir, before the GREAT DAMOO CIRCUS, patronized by four VICEROYS! Eleven lions! Horses that can COUNT! The Human Cannonball, direct from ODESSA!
 >May I see the lions?
 Seven lions.
@@ -178,7 +178,7 @@ What? Oh. Yes. Did she say so? Yes, yes. The Flying Somethings. I give a little 
 It is a big country, sir! People fall off things all over it! You must excuse me, it's time I woke the lion.
 
 @akhara
-# akhara.1 | day 3 | sets bhima.met | call Please to take off your shoes. If it is not a trouble.
+# akhara.1 | day 3 | to 5 | sets bhima.met | call Please to take off your shoes. If it is not a trouble.
 Please to take off your shoes. It is only the earth. We put milk in it, and turmeric, and a little oil. It is fourteen years old, this earth.
 >It is very soft.
 Yes. It has had some hundreds of men dropped on it. Thank you. People come in with their boots on, and I do not like to say. I am going to do my squats, if you will forgive me. I can talk. Two hundred and six.
@@ -202,7 +202,7 @@ I think that I shall begin again from the beginning. It is no trouble. You will 
 There is a mill manager who gives us our milk, forty pints. He likes to come and look at us of a Sunday. He says that we are what is left of the race. I have never known where to look when he says it. One.
 
 @bakery
-# bakery.1 | day 1 | sets baker.met | call Bread is at the back. It has been ready since four.
+# bakery.1 | day 1 | to 13 | sets baker.met | call Bread is at the back. It has been ready since four.
 It has been ready since. What is it now? Nine. Since four. I'm not asleep, I had my eyes shut.
 >I can come back later.
 No, no, later I am asleep. Yazdan, that's me, no, it's my grandfather. Khodadad. I am up at two. I have been up at two for thirty-one years, and nobody ever believes it, they say, but Khodadad, you were not at the wedding. I was at the wedding. I was the one on the chairs.
@@ -218,7 +218,7 @@ They see a light on, and somebody in a white cap, and they nod. I've never asked
 Nobody. Not these days. There was a time there'd be. Well, that's bread. It's a long while ago, now, two men went by here all of one night, round and round, I counted them seven times. I thought that they were going to rob somebody. Do you want the crust, or the soft?
 
 @harmonium
-# harmonium.1 | day 2 | sets vishnu.met | call No! Do not touch that. Not that one.
+# harmonium.1 | day 2 | to 7 | sets vishnu.met | call No! Do not touch that. Not that one.
 Not that one! You may put your finger on any of the others.
 >I was not going to touch it.
 Your hand was in the vicinity. I have been tuning since six o'clock, and there is a tram. There is a tram in E flat, nearly. If it were in E flat I could bear it. Do you hear that? That gate? There is an oil can on the wall there for the use of anybody at all, and in nine years nobody has. I am sorry. You are a customer. Good morning.
@@ -234,7 +234,7 @@ It is a long repair. It is the seventh reed. It buzzes. It is a perfectly ordina
 What is that you have got in your pocket? Keys. I have been hearing them since you came in. Two of them do not get on.
 
 @teeth
-# teeth.1 | day 3 | sets chen.met | call Mr. Shah, is it? You favor the left side. Come in.
+# teeth.1 | day 3 | to 8 | sets chen.met | call Mr. Shah, is it? You favor the left side. Come in.
 Open, please. Wider. When did you last sleep through the night?
 >Aah.
 As long ago as that. This one is all right. This one is thinking about it. Do you eat a great deal of betel?
@@ -254,7 +254,7 @@ Never. I say to them, you were as quiet as a lamb. I have it all in Chinese, my 
 I know it. I meet them on the road, and they raise their hats, and I think, cartwheel. Rinse, please. You did not say anything. You only hummed.
 
 @peep
-# peep.1 | day 1 | sets kadar.met | call See Delhi, see Agra, one pice, see Paris!
+# peep.1 | day 1 | to 3 | sets kadar.met | call See Delhi, see Agra, one pice, see Paris!
 See Delhi, see Agra, see the Kutub Minar! See the fat queen on her elephant! One pice, one eye, come and see! Put your face there, child. No, bend. It was made for smaller people.
 >I see a tower.
 That is Delhi. And I pull the string. And there you have it, there is Agra, and there is the moon on it. Seventy-eight I am, and I have sung this since I was nine. My father pulled the string, and I did the singing. See the Ganges, see the ghats, see the Englishman in his hats! Is it straight? It sticks at Benares.
