@@ -32,6 +32,8 @@ export class Chat {
     this.now += dt; this.gap -= dt; const P = this.P, c = this.cur, s = this.s; if (!s.talk || s.tv !== 3) { if (s.tv !== 2) { const o = s.talk || {}; for (const k in o) o[k] = Math.min(1, o[k]); s.talk = o; } s.told = {}; s.tv = 3; } s.told = s.told || {};
     for (const id in this.arc.here) { const h = this.arc.here[id]; if (h.a && h.a.to) this.arc.come(h.a, dt); }
     if ((this.wt = (this.wt || 0) - dt) < 0) { this.wt = .5; this.arc.walk(P); }
+    // you have stopped in front of somebody who has something to tell you: the two who were talking behind your back can wait
+    this.stood = still ? (this.stood || 0) + dt : 0; if ((this.ft = (this.ft || 0) - dt) < 0) { this.ft = .25; this.want = c ? !c.v.old && Math.hypot(c.a.x - P.x, c.a.z - P.z) < 8 : this.stood > .5 && this.who().some(([id, a]) => (this.rest[id] || 0) < this.now && Math.hypot(a.x - P.x, a.z - P.z) < 5.4 && this.arc.next(id)); }
     if (c) {
       const d = Math.hypot(c.a.x - P.x, c.a.z - P.z); if (d > 9.5 || c.a.hidden || (c.a.guest && !this.L.list.includes(c.a))) { this.rest[c.id] = this.now + 6; this.gap = 1.6; this.drop(); return false; }
       if (blocked) { if (this.said) { if (c.last) c.parts.unshift(c.last); c.last = null; c.w = null; this.quiet(); this.said = false; } this.t = .5; return true; }

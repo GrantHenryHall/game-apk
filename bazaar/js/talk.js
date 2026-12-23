@@ -21,10 +21,10 @@ export class Talk {
   has(key) { return this.b.some(o => o.key === key && !o.out); }
   busy(p) { return this.b.some(o => !o.out && o.prio >= p); }
   update(dt, cam, W, H, P) {
-    const top = Math.max(0, ...this.b.filter(o => !o.out).map(o => o.prio)), live = [];
+    const nigh = a => a === P ? 1 : clamp((13.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5), top = Math.max(0, ...this.b.filter(o => !o.out && nigh(o.who) > .05).map(o => o.prio)), live = []; // only somebody who can be heard may silence the others
     for (let i = this.b.length - 1; i >= 0; i--) {
       const o = this.b[i]; o.t += dt; if (o.t > o.dur) { o.el.remove(); this.b.splice(i, 1); continue; } if (!o.w || o.W !== W) { o.W = W; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
-      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = a === P ? 1 : clamp((13.5 - Math.hypot(a.x - P.x, a.z - P.z)) / 2.5);
+      const a = o.who, s = a.scale || 1; this.v.set(a.x, (a.y || 0) + (a.rig === 'sit' ? 1.22 : a.rig === 'cat' ? .6 : 2.0) * s + (a.pose === 1 || a.pose === 6 ? .45 : 0) + o.up, a.z).applyMatrix4(cam); const x = (this.v.x * .5 + .5) * W, y = (-.5 * this.v.y + .5) * H, near = nigh(a);
       o.f = Math.min(1, (o.dur - o.t) / .5, o.prio > 2 ? 1 : o.t / .1) * near * (o.prio < top ? 0 : 1); o.tx = clamp(x, o.w / 2 + 12, W - o.w / 2 - 12); o.ty = clamp(y, o.h + 16, H - 24); live.push(o);
     }
     // the newest line keeps its place above the speaker; whatever was said before it drifts up out of the way
@@ -68,9 +68,9 @@ export class Director {
     for (const it of this.it) {
       const s = this.arc.shop(it.at), D = it.act ? Math.hypot(it.x - P.x, it.z - P.z) : 99;
       if (it.st < 2 && this.rested > 0) { if (it.st === 1) for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .2, 2, dt); if (it.st === 1) continue; } if (it.st === 0 && hour > it.h[0] - .5) { const vis = it.visit !== undefined ? this.w.shops[it.who[it.visit]] : null; if (this.far(s, P) && (!vis || this.far(vis, P, 16))) this.stage(it, P); else if (hour > it.h[1]) it.st = 4; }
-      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.8 : 8.4; if (hour >= it.h[0] && D < need && !locked && !run && !this.hold) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
+      else if (it.st === 1) { for (const a of it.act) if (!a.isPlayer) a.talk = damp(a.talk || 0, .35 + .35 * Math.sin(this.L.t * .8 + a.x * 3), 2, dt); const need = it.who.includes('YOU') ? 2.8 : 8.4; if (hour >= it.h[0] && D < need && !locked && !run && !this.hold && !this.give) { it.st = 2; it.i = -1; it.t = .25; } else if (hour > it.h[1]) { it.st = 3; it.t = 6; } }
       else if (it.st === 2) {
-        const was = it.far; it.far = D > 11 || !!(run && run !== it); // walk off, and they wait for you; come back, and that line is said again
+        const was = it.far; it.far = D > 11 || !!this.give || !!(run && run !== it); // walk off, and they wait for you; come back, and that line is said again
         if (it.far) { for (const a of it.act) if (!a.isPlayer) { a.say = 0; a.talk = damp(a.talk || 0, .2, 2, dt); } if (!was) for (const k of [0, 1, 2]) if (!run || run === it) this.T.hush('scene' + k); if (D > 36) { it.st = 3; it.t = 1; } continue; } if (was) { it.i = Math.max(-1, it.i - 1); it.t = .3; }
         it.t -= dt; const cur = it.i >= 0 ? it.say[it.i] : null; if (!it.far) audible = true;
         for (const [k, a] of it.act.entries()) { const on = cur && cur[0] === k && it.t > .4; a.say = on ? 1 : 0; if (a.isPlayer) continue; a.talk = damp(a.talk || 0, on ? 1 : .05, 6, dt); const o = cur && cur[0] !== k ? it.act[cur[0]] : it.act[(k + 1) % it.act.length]; if (o && o !== a) { const y = Math.atan2(o.x - a.x, o.z - a.z); if (a.rig === 'sit') { let df = (y - a.home) % TAU; if (df > Math.PI) df -= TAU; if (df < -Math.PI) df += TAU; a.yaw = dampAngle(a.yaw, a.home + clamp(df, -.8, .8), 4, dt); } else a.yaw = dampAngle(a.yaw, y, 4, dt); } }
